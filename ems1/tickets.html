@@ -1730,8 +1730,8 @@ function buildTicketModalHTML(t) {
         ${quickRow('permission_type', 'Permission', esc(t.permission_type) || '—', canEditMeta)}
         ${quickRow('due_datetime', 'Due Date & Time',
             t.due_date ? fmtDate(t.due_date) + (t.due_time ? ', ' + fmtTime(t.due_time) : '') : '—',
-            canEditMeta)}
-        ${quickRow('estimated_time', 'Estimated Time', esc(t.estimated_time) || '—', canEditMeta)}
+            true)}
+        ${quickRow('estimated_time', 'Estimated Time', esc(t.estimated_time) || '—', true)}
         ${quickRow('responsible_2', 'Responsible 2', esc(t.responsible_2) || '—', true, 'link')}
         ${quickRow('total_worked_hrs', 'Total Worked Hrs', esc(t.total_worked_hrs), canEditMeta)}
       </div>
