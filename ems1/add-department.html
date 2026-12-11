@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Add Department</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<script src="menubar.js?=v4" data-page="departments"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+<style>
+:root {
+  --blue-main:  #1a5dc8;
+  --blue-light: #e8f0fd;
+  --text-main:  #111827;
+  --text-muted: #6b7280;
+  --border:     #e5e7eb;
+  --white:      #ffffff;
+  --red:        #dc2626;
+  --red-light:  #fef2f2;
+  --green:      #16a34a;
+  --green-light:#f0fdf4;
+}
+
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f5f6fa; margin: 0; }
+
+.page-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.page-header-left h1 { font-size:22px; font-weight:700; color:var(--text-main); margin:0; }
+.page-header-left p  { font-size:13px; color:var(--text-muted); margin:4px 0 0; }
+.breadcrumb-bar { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); margin-bottom:6px; flex-wrap:wrap; }
+.breadcrumb-bar a { color:var(--blue-main); text-decoration:none; }
+.breadcrumb-bar a:hover { text-decoration:underline; }
+.breadcrumb-bar i { font-size:10px; }
+
+.panel { background:var(--white); border-radius:14px; border:1px solid var(--border); overflow:hidden; animation:fadeUp .4s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+
+.panel-header { padding:18px 24px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+.panel-icon { width:40px; height:40px; border-radius:10px; background:var(--green-light); color:var(--green); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.panel-title { font-size:14px; font-weight:700; color:var(--text-main); }
+.panel-sub   { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.panel-body  { padding:28px 24px; max-width:580px; }
+
+/* Steps */
+.steps-bar  { display:flex; align-items:center; margin-bottom:32px; }
+.step-item  { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.step-line  { flex:1; height:2px; background:var(--border); margin:0 10px; min-width:30px; transition:background .35s; }
+.step-line.done { background:var(--green); }
+.step-circle {
+  width:30px; height:30px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700;
+  border:2px solid var(--border); background:var(--white); color:var(--text-muted);
+  transition:all .3s;
+}
+.step-item.done   .step-circle { background:var(--green);     border-color:var(--green);     color:#fff; }
+.step-item.active .step-circle { background:var(--blue-main); border-color:var(--blue-main); color:#fff; }
+.step-label { font-size:11px; font-weight:600; color:var(--text-muted); white-space:nowrap; transition:color .3s; }
+.step-item.active .step-label { color:var(--blue-main); }
+.step-item.done   .step-label { color:var(--green); }
+
+/* Company card */
+.company-card {
+  display:flex; align-items:center; gap:12px;
+  background:var(--blue-light); border-radius:10px;
+  padding:12px 16px; margin-bottom:20px;
+}
+.company-card .cc-icon {
+  width:36px; height:36px; border-radius:9px;
+  background:var(--blue-main); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; flex-shrink:0;
+}
+.company-card .cc-name { font-size:13px; font-weight:700; color:var(--blue-main); }
+.company-card .cc-sub  { font-size:11px; color:#4a6fa5; margin-top:1px; }
+
+/* Edit-mode banner */
+.edit-banner {
+  display:flex; align-items:center; gap:12px;
+  background:#fffbeb; border:1px solid #fde68a; border-radius:10px;
+  padding:12px 16px; margin-bottom:20px;
+}
+.edit-banner i { color:#d97706; font-size:18px; flex-shrink:0; }
+.edit-banner .eb-title { font-size:13px; font-weight:700; color:#92400e; }
+.edit-banner .eb-sub   { font-size:11.5px; color:#92400e; opacity:.85; margin-top:1px; }
+
+/* Form elements */
+.form-row   { margin-bottom:20px; }
+.form-label { font-size:12px; font-weight:700; color:var(--text-main); margin-bottom:7px; display:block; letter-spacing:.2px; }
+.req { color:var(--red); margin-left:2px; }
+
+.sel-wrap { position:relative; }
+.sel-wrap select {
+  width:100%; appearance:none; -webkit-appearance:none;
+  font-family:'Plus Jakarta Sans', sans-serif;
+  font-size:13.5px; font-weight:500;
+  border:1.5px solid var(--border); border-radius:10px;
+  padding:10px 42px 10px 14px;
+  background:var(--white); color:var(--text-main);
+  cursor:pointer; transition:border-color .2s, box-shadow .2s;
+  outline:none; display:block;
+}
+.sel-wrap select:focus    { border-color:var(--blue-main); box-shadow:0 0 0 3px rgba(26,93,200,.1); }
+.sel-wrap select:disabled { background:#f9fafb; color:var(--text-muted); cursor:not-allowed; }
+.sel-wrap select.is-invalid { border-color:var(--red); }
+.sel-arrow   { position:absolute; right:13px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--text-muted); font-size:14px; }
+.sel-spinner { position:absolute; right:13px; top:50%; transform:translateY(-50%); display:none; }
+.sel-wrap.loading .sel-spinner { display:block; }
+.sel-wrap.loading .sel-arrow   { display:none; }
+
+.txt-input {
+  font-family:'Plus Jakarta Sans', sans-serif; font-size:13.5px;
+  border:1.5px solid var(--border); border-radius:10px;
+  padding:10px 14px; width:100%; color:var(--text-main);
+  transition:border-color .2s, box-shadow .2s; outline:none; background:var(--white);
+  display:block;
+}
+.txt-input:focus    { border-color:var(--blue-main); box-shadow:0 0 0 3px rgba(26,93,200,.1); }
+.txt-input:disabled { background:#f9fafb; color:var(--text-muted); cursor:not-allowed; }
+.txt-input.err      { border-color:var(--red); }
+
+.invalid-msg      { font-size:11.5px; color:var(--red); margin-top:5px; display:none; }
+.invalid-msg.show { display:block; }
+
+.field-hint      { font-size:11.5px; color:var(--text-muted); margin-top:5px; display:none; align-items:center; gap:5px; }
+.field-hint.show { display:flex; }
+
+.divider { border:none; border-top:1px dashed var(--border); margin:24px 0; }
+
+.btn-primary-ems {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:11px 28px; border-radius:10px;
+  background:var(--blue-main); color:#fff; font-family:'Plus Jakarta Sans', sans-serif;
+  font-size:13.5px; font-weight:700; border:none; cursor:pointer;
+  transition:all .2s; box-shadow:0 2px 8px rgba(26,93,200,.25); min-height:44px;
+}
+.btn-primary-ems:hover:not(:disabled) { background:#1450b0; transform:translateY(-1px); box-shadow:0 6px 18px rgba(26,93,200,.35); }
+.btn-primary-ems:disabled { opacity:.55; cursor:not-allowed; }
+
+.btn-ghost-ems {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:11px 22px; border-radius:10px;
+  background:#f3f4f6; color:var(--text-main); font-family:'Plus Jakarta Sans', sans-serif;
+  font-size:13.5px; font-weight:600; border:1.5px solid var(--border); cursor:pointer;
+  transition:background .15s; min-height:44px;
+}
+.btn-ghost-ems:hover { background:#e5e7eb; }
+
+.btn-row { display:flex; align-items:center; gap:12px; margin-top:24px; flex-wrap:wrap; }
+
+/* Toast */
+.toast-wrap { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+.ems-toast  {
+  display:flex; align-items:flex-start; gap:12px;
+  min-width:280px; max-width:360px;
+  background:var(--white); border-radius:12px; border:1px solid var(--border);
+  padding:14px 16px; box-shadow:0 8px 32px rgba(0,0,0,.13);
+  animation:tIn .3s ease both;
+}
+.ems-toast.out { animation:tOut .3s ease both; }
+@keyframes tIn  { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:translateX(0); } }
+@keyframes tOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(30px); } }
+.ti { width:34px; height:34px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.ti.s { background:var(--green-light); color:var(--green); }
+.ti.e { background:var(--red-light);   color:var(--red); }
+.tt  { font-size:13px; font-weight:700; color:var(--text-main); }
+.tm  { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+/* Mobile */
+@media (max-width:576px) {
+  .panel-body   { padding:16px 12px; max-width:100%; }
+  .panel-header { padding:12px 14px; }
+  .page-header  { margin-bottom:16px; }
+  .page-header-left h1 { font-size:17px; }
+  .page-header-left p  { font-size:12px; }
+  .breadcrumb-bar { font-size:11px; }
+  .step-label   { display:none; }
+  .step-circle  { width:26px; height:26px; font-size:11px; }
+  .step-line    { margin:0 6px; min-width:16px; }
+  .steps-bar    { margin-bottom:20px; }
+  .company-card { padding:10px 12px; gap:10px; }
+  .company-card .cc-icon { width:30px; height:30px; font-size:13px; }
+  .company-card .cc-name { font-size:12px; }
+  .company-card .cc-sub  { font-size:10px; }
+  .sel-wrap select,
+  .txt-input { font-size:13px; padding:9px 38px 9px 12px; }
+  .form-label { font-size:11.5px; }
+  .form-row   { margin-bottom:16px; }
+  .btn-row { flex-direction:column; margin-top:18px; }
+  .btn-primary-ems,
+  .btn-ghost-ems { width:100%; justify-content:center; }
+  .toast-wrap { top:auto; bottom:16px; right:10px; left:10px; }
+  .ems-toast  { min-width:unset; max-width:100%; width:100%; }
+  .divider { margin:16px 0; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb-bar">
+        <a href="Dashboard.html">Dashboard</a>
+        <i class="bi bi-chevron-right"></i>
+        <a href="departments.html">Departments</a>
+        <i class="bi bi-chevron-right"></i>
+        <span id="breadcrumbCurrent">Add Department</span>
+      </div>
+      <h1 id="pageTitle">Add Department</h1>
+      <p id="pageSubtitle">Select branch, then create the department</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-icon" id="panelIcon"><i class="bi bi-building-add"></i></div>
+      <div>
+        <div class="panel-title" id="panelTitle">New Department</div>
+        <div class="panel-sub">Fields marked <span style="color:var(--red)">*</span> are required</div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+
+      <div class="steps-bar" id="stepsBar"></div>
+
+      <form id="deptForm" novalidate>
+
+        <!-- Edit mode banner -->
+        <div class="edit-banner" id="editBanner" style="display:none">
+          <i class="bi bi-pencil-square"></i>
+          <div>
+            <div class="eb-title">Editing Department</div>
+            <div class="eb-sub">You're updating an existing department's details.</div>
+          </div>
+        </div>
+
+        <!-- Company card (Company Admin) -->
+        <div class="company-card" id="companyCard" style="display:none">
+          <div class="cc-icon" id="companyInitial">C</div>
+          <div>
+            <div class="cc-name" id="companyName">Loading...</div>
+            <div class="cc-sub">Department will be created under this company</div>
+          </div>
+        </div>
+
+        <!-- Company dropdown (Super Admin only) -->
+        <div class="form-row" id="companyRow" style="display:none">
+          <label class="form-label" for="companySelect">
+            <i class="bi bi-building me-1" style="color:var(--blue-main)"></i>Company<span class="req">*</span>
+          </label>
+          <div class="sel-wrap loading" id="companyWrap">
+            <select id="companySelect" disabled>
+              <option value="">Loading companies…</option>
+            </select>
+            <span class="sel-spinner"><span class="spinner-border spinner-border-sm text-primary"></span></span>
+            <span class="sel-arrow"><i class="bi bi-chevron-down"></i></span>
+          </div>
+          <div class="invalid-msg" id="errCompany">Please select a company.</div>
+        </div>
+
+        <!-- Branch -->
+        <div class="form-row">
+          <label class="form-label" for="branchSelect">
+            <i class="bi bi-diagram-3 me-1" style="color:var(--blue-main)"></i>Branch<span class="req">*</span>
+          </label>
+          <div class="sel-wrap" id="branchWrap">
+            <select id="branchSelect" disabled>
+              <option value="">— Select Branch —</option>
+            </select>
+            <span class="sel-spinner"><span class="spinner-border spinner-border-sm text-primary"></span></span>
+            <span class="sel-arrow"><i class="bi bi-chevron-down"></i></span>
+          </div>
+          <div class="field-hint" id="branchHint">
+            <i class="bi bi-info-circle"></i>
+            <span id="branchHintTxt"></span>
+          </div>
+          <div class="invalid-msg" id="errBranch">Please select a branch.</div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Department name -->
+        <div class="form-row">
+          <label class="form-label" for="deptName">
+            <i class="bi bi-person-workspace me-1" style="color:var(--blue-main)"></i>Department Name<span class="req">*</span>
+          </label>
+          <input type="text" class="txt-input" id="deptName"
+                 placeholder="e.g. HR, Finance, Operations" disabled>
+          <div class="invalid-msg" id="errDept">Department name is required.</div>
+        </div>
+        <!-- Allowed Leaves -->
+        <div class="form-row">
+          <label class="form-label" for="allowedLeaves">
+            <i class="bi bi-calendar-check me-1" style="color:var(--blue-main)"></i>Allowed Leaves / Year<span class="req">*</span>
+          </label>
+          <input type="number" class="txt-input" id="allowedLeaves"
+                placeholder="e.g. 20" min="0" value="" disabled>
+          <div class="invalid-msg" id="errLeaves">Please enter a valid number of leaves.</div>
+        </div>
+
+        <!-- Device UID dropdown -->
+        <div class="form-row">
+          <label class="form-label" for="deviceUid">
+            <i class="bi bi-cpu me-1" style="color:var(--text-muted)"></i>Device UID
+            <span style="font-weight:400;color:var(--text-muted)">(Optional)</span>
+          </label>
+          <div class="sel-wrap" id="deviceWrap">
+            <select id="deviceUid" disabled>
+              <option value="">— Select Device (Optional) —</option>
+            </select>
+            <span class="sel-spinner"><span class="spinner-border spinner-border-sm text-primary"></span></span>
+            <span class="sel-arrow"><i class="bi bi-chevron-down"></i></span>
+          </div>
+          <div class="field-hint show" id="deviceHint">
+            <i class="bi bi-info-circle"></i>
+            <span>Select a branch first to load available devices.</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary-ems" id="submitBtn" disabled>
+            <i class="bi bi-check2-circle"></i> <span id="submitBtnTxt">Create Department</span>
+          </button>
+          <button type="button" class="btn-ghost-ems" onclick="goBack()">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ═══════════════════════════════════════════════════
+     Firebase SDK
+════════════════════════════════════════════════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+import { getDatabase, ref as fbRef, get } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyDMnOZimurF5d3v5w8mCpuOw3mftlkowTg",
+  authDomain:        "disag-ams.firebaseapp.com",
+  databaseURL:       "https://disag-ams-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:         "disag-ams",
+  storageBucket:     "disag-ams.firebasestorage.app",
+  messagingSenderId: "376768408779",
+  appId:             "1:376768408779:web:0bbf04a89801d47148ff4e"
+};
+
+const _app = initializeApp(firebaseConfig);
+const _db  = getDatabase(_app);
+
+// ── Expose to window so non-module script can call it ──
+// preselectUid (optional) — when provided (edit mode), select this device after loading
+window._loadDevicesFromFirebase = async function(branchId, preselectUid) {
+  const wrap = document.getElementById("deviceWrap");
+  const sel  = document.getElementById("deviceUid");
+  const hint = document.getElementById("deviceHint");
+
+  wrap.classList.add("loading");
+  sel.innerHTML = `<option value="">Loading devices…</option>`;
+  sel.disabled  = true;
+  hint.classList.remove("show");
+
+  try {
+    const snapshot = await get(fbRef(_db, "devices"));
+
+    wrap.classList.remove("loading");
+
+    if (!snapshot.exists()) {
+      sel.innerHTML = `<option value="">No devices found</option>`;
+      hint.classList.add("show");
+      hint.querySelector("span").textContent = "No devices available. You can skip this field.";
+      return;
+    }
+
+    const data = snapshot.val();
+    const all  = Object.entries(data).map(([uid, val]) => {
+      const name =
+        val?.status?.name  ||
+        val?.info?.name    ||
+        val?.device_name   ||
+        val?.name          ||
+        "Device · " + uid.substring(0, 8);
+      const location =
+        val?.status?.location ||
+        val?.info?.location   ||
+        val?.location         || "";
+      return { uid, name: name + (location ? ` (${location})` : "") };
+    });
+
+    if (!all.length) {
+      sel.innerHTML = `<option value="">No devices found</option>`;
+      hint.classList.add("show");
+      hint.querySelector("span").textContent = "No devices available. You can skip this field.";
+      return;
+    }
+
+    sel.innerHTML =
+      `<option value="">— Select Device (Optional) —</option>` +
+      all.map(d => `<option value="${d.uid}">${d.name}</option>`).join("");
+    sel.disabled = false;
+
+    if (preselectUid) {
+      sel.value = preselectUid;
+    }
+
+  } catch (e) {
+    wrap.classList.remove("loading");
+    sel.innerHTML = `<option value="">⚠ Failed to load devices</option>`;
+    hint.classList.add("show");
+    hint.querySelector("span").textContent = "Could not load devices. You can skip this field.";
+    // toast is defined in the main script below
+    if (typeof toast === "function") toast("error", "Error", "Could not load devices.");
+  }
+};
+</script>
+
+<!-- ═══════════════════════════════════════════════════
+     Main page logic (non-module, unchanged structure)
+════════════════════════════════════════════════════ -->
+<script>
+const API   = "https://emsapis.disagglobal.com/api";
+const token = localStorage.getItem("token");
+if (!token) location.href = "index.html";
+
+let currentUser = {};
+try { currentUser = JSON.parse(localStorage.getItem("user") || "{}"); } catch(e) {}
+const isSuperAdmin   = currentUser.user_types_id === 1;
+const isCompanyAdmin = currentUser.user_types_id === 2;
+
+if (![1, 2].includes(currentUser.user_types_id)) location.href = "departments.html";
+
+const hdrs = { "Content-Type":"application/json", Accept:"application/json", Authorization:"Bearer "+token };
+
+let allBranches     = [];
+let activeCompanyId = null;
+
+/* ── Edit mode detection ── */
+const urlParams   = new URLSearchParams(window.location.search);
+const editDeptId  = urlParams.get("edit");
+const isEditMode  = !!editDeptId;
+let editDeptData  = null; // holds fetched department record when editing
+
+/* ── Step bar ── */
+function buildSteps() {
+  const bar    = document.getElementById("stepsBar");
+  const labels = isSuperAdmin ? ["Company","Branch","Department"] : ["Branch","Department"];
+  let html = "";
+  labels.forEach((lbl, i) => {
+    const n       = i + 1;
+    const isFirst = n === 1;
+    html += `
+      ${!isFirst ? `<div class="step-line" id="sl${n-1}"></div>` : ""}
+      <div class="step-item ${isFirst ? "active" : ""}" id="si${n}">
+        <div class="step-circle" id="sc${n}">${n}</div>
+        <span class="step-label">${lbl}</span>
+      </div>`;
+  });
+  bar.innerHTML = html;
+}
+
+function setStep(n) {
+  const total = isSuperAdmin ? 3 : 2;
+  for (let i = 1; i <= total; i++) {
+    const si = document.getElementById("si" + i);
+    const sc = document.getElementById("sc" + i);
+    if (!si) continue;
+    si.className = "step-item" + (i < n ? " done" : i === n ? " active" : "");
+    sc.innerHTML = i < n ? '<i class="bi bi-check-lg"></i>' : String(i);
+  }
+  for (let i = 1; i < total; i++) {
+    const ln = document.getElementById("sl" + i);
+    if (ln) ln.className = "step-line" + (i < n ? " done" : "");
+  }
+}
+
+/* ── Toast (now a SweetAlert popup) ── */
+function toast(type, title, msg) {
+  Swal.fire({
+    icon: type === "success" ? "success" : "error",
+    title: title,
+    text: msg,
+    confirmButtonText: "OK",
+    confirmButtonColor: "#1a5dc8",
+  });
+}
+
+/* ── Field lock/unlock ── */
+function lockFields(lock) {
+  const deptName = document.getElementById("deptName");
+  const leaves    = document.getElementById("allowedLeaves");
+  deptName.disabled = lock;
+  leaves.disabled    = lock;
+  if (lock) { deptName.value = ""; leaves.value = "20"; }
+  document.getElementById("submitBtn").disabled = lock;
+  if (lock) resetDeviceDropdown();
+}
+
+/* ── Device dropdown helpers ── */
+function resetDeviceDropdown() {
+  const sel  = document.getElementById("deviceUid");
+  const hint = document.getElementById("deviceHint");
+  sel.innerHTML = `<option value="">— Select Device (Optional) —</option>`;
+  sel.disabled  = true;
+  hint.classList.add("show");
+  hint.querySelector("span").textContent = "Select a branch first to load available devices.";
+}
+
+/* ── loadDevices — calls Firebase loader exposed from module script ── */
+async function loadDevices(branchId, preselectUid) {
+  // Wait briefly in case module script hasn't initialised yet
+  if (typeof window._loadDevicesFromFirebase !== "function") {
+    await new Promise(r => setTimeout(r, 300));
+  }
+  if (typeof window._loadDevicesFromFirebase === "function") {
+    await window._loadDevicesFromFirebase(branchId, preselectUid);
+  } else {
+    toast("error", "Error", "Firebase not initialised. Please refresh.");
+  }
+}
+
+/* ── Company card (Company Admin) ── */
+function showCompanyCard(name) {
+  document.getElementById("companyCard").style.display  = "flex";
+  document.getElementById("companyName").textContent    = name;
+  document.getElementById("companyInitial").textContent = (name[0] || "C").toUpperCase();
+}
+
+/* ── Switch UI into edit mode ── */
+function applyEditModeUI() {
+  document.getElementById("breadcrumbCurrent").textContent = "Edit Department";
+  document.getElementById("pageTitle").textContent = "Edit Department";
+  document.getElementById("pageSubtitle").textContent = "Update the department's details";
+  document.getElementById("panelTitle").textContent = "Edit Department";
+  document.getElementById("panelIcon").innerHTML = '<i class="bi bi-pencil-square"></i>';
+  document.getElementById("submitBtnTxt").textContent = "Update Department";
+  document.getElementById("editBanner").style.display = "flex";
+}
+
+/* ── Fetch the department being edited ── */
+async function fetchDeptToEdit() {
+  try {
+    const res  = await fetch(API + "/departments", { headers: hdrs });
+    const raw  = await res.json();
+    const list = Array.isArray(raw) ? raw : (raw.data || []);
+    editDeptData = list.find(d => String(d.id) === String(editDeptId)) || null;
+    if (!editDeptData) {
+      toast("error", "Not Found", "Department not found.");
+    }
+  } catch (e) {
+    toast("error", "Error", "Could not load department details.");
+  }
+}
+
+/* ── BOOT ── */
+document.addEventListener("DOMContentLoaded", async () => {
+  buildSteps();
+
+  if (isEditMode) {
+    applyEditModeUI();
+    await fetchDeptToEdit();
+  }
+
+  if (isSuperAdmin) {
+    document.getElementById("companyRow").style.display = "block";
+    await loadCompanies();
+  } else if (isCompanyAdmin) {
+    await loadMyCompany();
+  }
+
+  if (isEditMode && editDeptData) {
+    // Prefill name & leaves once branch flow has unlocked the fields
+    document.getElementById("deptName").value = editDeptData.department_name || "";
+    document.getElementById("allowedLeaves").value =
+      (editDeptData.allowed_leaves ?? 20);
+  }
+});
+
+/* ── Super Admin: load companies ── */
+async function loadCompanies() {
+  const wrap = document.getElementById("companyWrap");
+  const sel  = document.getElementById("companySelect");
+  wrap.classList.add("loading");
+  sel.disabled = true;
+  try {
+    const res  = await fetch(API + "/company", { headers: hdrs });
+    const raw  = await res.json();
+    const list = Array.isArray(raw) ? raw : (raw.data || []);
+    sel.innerHTML = `<option value="">— Select Company —</option>` +
+      list.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+    sel.disabled = false;
+    wrap.classList.remove("loading");
+
+    if (isEditMode && editDeptData) {
+      // Prefer the company tied to the branch of the department being edited (resolved after branches load),
+      // fall back to saved company_id in localStorage.
+      const saved = localStorage.getItem("company_id");
+      if (saved) { sel.value = saved; }
+      if (sel.value) await onCompanyChange();
+    } else {
+      const saved = localStorage.getItem("company_id");
+      if (saved) { sel.value = saved; if (sel.value) await onCompanyChange(); }
+    }
+  } catch(e) {
+    sel.innerHTML = `<option value="">⚠ Failed to load</option>`;
+    wrap.classList.remove("loading");
+    toast("error", "Error", "Could not load companies.");
+  }
+}
+
+/* ── Company Admin: load own company then branches ── */
+async function loadMyCompany() {
+  try {
+    const res  = await fetch(API + "/company", { headers: hdrs });
+    const raw  = await res.json();
+    const list = Array.isArray(raw) ? raw : (raw.data || []);
+    if (list.length) {
+      const c = list[0];
+      activeCompanyId = c.id;
+      showCompanyCard(c.name);
+      setStep(1);
+      await loadBranches(c.id);
+    }
+  } catch(e) {
+    toast("error", "Error", "Could not load company info.");
+  }
+}
+
+/* ── Super Admin: company changed ── */
+async function onCompanyChange() {
+  const companyId = document.getElementById("companySelect").value;
+  const branchSel = document.getElementById("branchSelect");
+  const hint      = document.getElementById("branchHint");
+
+  branchSel.innerHTML = `<option value="">— Select Branch —</option>`;
+  branchSel.disabled  = true;
+  hint.classList.remove("show");
+  lockFields(true);
+
+  if (!companyId) { setStep(1); return; }
+
+  activeCompanyId = companyId;
+  setStep(2);
+  await loadBranches(companyId);
+}
+
+/* ── Load branches for a company ── */
+async function loadBranches(companyId) {
+  const branchWrap = document.getElementById("branchWrap");
+  const branchSel  = document.getElementById("branchSelect");
+  const hint       = document.getElementById("branchHint");
+
+  branchWrap.classList.add("loading");
+  branchSel.innerHTML = `<option value="">Loading branches…</option>`;
+  branchSel.disabled  = true;
+
+  try {
+    const res = await fetch(API + "/branch", { headers: hdrs });
+    const raw = await res.json();
+    const all = Array.isArray(raw) ? raw : (raw.data || []);
+
+    allBranches = all.filter(b =>
+      String(b.company_id) === String(companyId) ||
+      String(b.companyId)  === String(companyId)
+    );
+
+    branchWrap.classList.remove("loading");
+
+    if (!allBranches.length) {
+      branchSel.innerHTML = `<option value="">No branches found</option>`;
+      hint.classList.add("show");
+      document.getElementById("branchHintTxt").textContent =
+        "No branches found under this company. Please add a branch first.";
+      return;
+    }
+
+    branchSel.innerHTML = `<option value="">— Select Branch —</option>` +
+      allBranches.map(b =>
+        `<option value="${b.id}">${b.branch_name || b.name}${b.number ? " · " + b.number : ""}</option>`
+      ).join("");
+    branchSel.disabled = false;
+
+    if (isEditMode && editDeptData && editDeptData.branch_id) {
+      // Preselect the branch this department belongs to
+      const match = allBranches.find(b => String(b.id) === String(editDeptData.branch_id));
+      if (match) {
+        branchSel.value = String(editDeptData.branch_id);
+        if (branchSel.value) await onBranchChange();
+        return;
+      }
+    }
+
+    const saved = localStorage.getItem("branch_id");
+    if (saved) { branchSel.value = saved; if (branchSel.value) await onBranchChange(); }
+
+  } catch(e) {
+    branchSel.innerHTML = `<option value="">⚠ Failed to load</option>`;
+    branchWrap.classList.remove("loading");
+    toast("error", "Error", "Could not load branches.");
+  }
+}
+
+/* ── Branch changed ── */
+async function onBranchChange() {
+  const val        = document.getElementById("branchSelect").value;
+  const stepTarget = isSuperAdmin ? 3 : 2;
+
+  if (val) {
+    setStep(stepTarget);
+    lockFields(false);
+
+    if (!isEditMode) {
+      localStorage.setItem("branch_id", val);
+      const b = allBranches.find(x => String(x.id) === String(val));
+      if (b) localStorage.setItem("branch_name", b.branch_name || b.name || "");
+    }
+
+    // Load devices from Firebase — preselect existing device_uid when editing
+    const preselectUid = (isEditMode && editDeptData) ? (editDeptData.device_uid || "") : undefined;
+    await loadDevices(val, preselectUid);
+
+    // Prefill name & leaves again in case fields were reset by lockFields()
+    if (isEditMode && editDeptData) {
+      document.getElementById("deptName").value = editDeptData.department_name || "";
+      document.getElementById("allowedLeaves").value = (editDeptData.allowed_leaves ?? 20);
+    } else {
+      setTimeout(() => document.getElementById("deptName").focus(), 50);
+    }
+  } else {
+    setStep(isSuperAdmin ? 2 : 1);
+    lockFields(true);
+  }
+}
+
+/* ── Submit ── */
+document.getElementById("deptForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  document.querySelectorAll(".invalid-msg").forEach(el => el.classList.remove("show"));
+  document.querySelectorAll(".txt-input, select").forEach(el => el.classList.remove("err","is-invalid"));
+
+  const companyId = isSuperAdmin ? document.getElementById("companySelect").value : activeCompanyId;
+  const branchId  = document.getElementById("branchSelect").value;
+  const deptName  = document.getElementById("deptName").value.trim();
+  const deviceUid = document.getElementById("deviceUid").value.trim();
+  const allowedLeaves = document.getElementById("allowedLeaves").value.trim();
+
+  let hasError = false;
+
+  if (isSuperAdmin && !companyId) {
+    document.getElementById("companySelect").classList.add("is-invalid");
+    document.getElementById("errCompany").classList.add("show");
+    hasError = true;
+  }
+  if (!allowedLeaves || parseInt(allowedLeaves) < 0) {
+  document.getElementById("allowedLeaves").classList.add("err");
+  document.getElementById("errLeaves").classList.add("show");
+  hasError = true;
+}
+  if (!branchId) {
+    document.getElementById("branchSelect").classList.add("is-invalid");
+    document.getElementById("errBranch").classList.add("show");
+    hasError = true;
+  }
+  if (!deptName) {
+    document.getElementById("deptName").classList.add("err");
+    document.getElementById("errDept").classList.add("show");
+    hasError = true;
+  }
+  if (hasError) return;
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.innerHTML = isEditMode
+    ? `<span class="spinner-border spinner-border-sm me-1"></span> Updating…`
+    : `<span class="spinner-border spinner-border-sm me-1"></span> Creating…`;
+
+  try {
+    const payload = {
+      department_name: deptName,
+      branch_id: parseInt(branchId, 10),
+      allowed_leaves: parseInt(allowedLeaves, 10)
+    };
+    if (deviceUid) payload.device_uid = deviceUid;
+
+    const url    = isEditMode ? (API + "/departments/" + editDeptId) : (API + "/departments");
+    const method = isEditMode ? "PUT" : "POST";
+
+    const res  = await fetch(url, { method, headers: hdrs, body: JSON.stringify(payload) });
+    const data = await res.json();
+
+    if (res.ok) {
+      Swal.fire({
+        icon: "success",
+        title: isEditMode ? "Department Updated!" : "Department Created!",
+        text: data.message || (isEditMode ? "Department updated successfully." : "Department added successfully."),
+        confirmButtonText: "OK",
+        confirmButtonColor: "#1a5dc8",
+      }).then(() => { location.href = "departments.html"; });
+    } else {
+      const apiErr = data.errors?.department_name?.[0] || data.message ||
+        (isEditMode ? "Could not update department." : "Could not create department.");
+      if (data.errors?.department_name?.[0]) {
+        document.getElementById("deptName").classList.add("err");
+        document.getElementById("errDept").textContent = data.errors.department_name[0];
+        document.getElementById("errDept").classList.add("show");
+      }
+      toast("error", "Failed", apiErr);
+      btn.disabled = false;
+      btn.innerHTML = `<i class="bi bi-check2-circle"></i> <span id="submitBtnTxt">${isEditMode ? "Update Department" : "Create Department"}</span>`;
+    }
+  } catch(err) {
+    toast("error", "Network Error", "Could not reach the server.");
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-check2-circle"></i> <span id="submitBtnTxt">${isEditMode ? "Update Department" : "Create Department"}</span>`;
+  }
+});
+
+function goBack() {
+  window.location.href = "departments.html";
+}
+
+/* ── Attach events ── */
+document.getElementById("companySelect")?.addEventListener("change", onCompanyChange);
+document.getElementById("branchSelect").addEventListener("change", onBranchChange);
+</script>
+</body>
+</html>

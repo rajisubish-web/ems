@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Map Employees (Excel)</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+<script src="menubar.js?v=4" data-page="attendance-mapping"></script>
+
+<style>
+:root {
+  --blue-main:#1a5dc8; --blue-light:#e8f0fd; --text-main:#111827; --text-muted:#6b7280;
+  --border:#e5e7eb; --white:#fff; --green:#16a34a; --green-light:#f0fdf4;
+  --red:#dc2626; --amber:#b45309; --amber-light:#fff8e1; --bg-page:#f0f2f8;
+}
+* { box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg-page); margin:0; }
+.swal2-container { z-index:2000 !important; }
+
+.page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.page-header h1 { font-size:22px; font-weight:700; color:var(--text-main); margin:0; }
+.page-header p  { font-size:13px; color:var(--text-muted); margin:2px 0 0; }
+
+.panel { background:var(--white); border-radius:14px; border:1px solid var(--border); overflow:hidden; margin-bottom:20px; }
+.panel-header { display:flex; align-items:center; justify-content:space-between; padding:16px 22px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:12px; }
+.panel-title { font-size:15px; font-weight:700; color:var(--text-main); }
+
+.filter-grid { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; padding:18px 22px; }
+.filter-field { position:relative; flex:1 1 180px; min-width:150px; }
+.filter-field label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--text-muted); margin-bottom:6px; }
+.filter-field select, .filter-field input[type=file], .filter-field input[type=text] {
+  width:100%; font-family:inherit; font-size:13px; font-weight:500; color:var(--text-main);
+  border:1.5px solid var(--border); border-radius:10px; padding:8px 10px; outline:none; background:var(--white);
+}
+.filter-field select:focus { border-color:var(--blue-main); }
+.filter-field select:disabled { background:var(--bg-page); color:var(--text-muted); cursor:not-allowed; }
+
+.btn-main { background:var(--blue-main); color:#fff; border:none; border-radius:10px; padding:9px 18px; font-size:13px; font-weight:600; cursor:pointer; }
+.btn-main:hover { background:#1649a8; }
+.btn-main:disabled { opacity:.6; cursor:not-allowed; }
+.btn-soft { background:var(--blue-light); color:var(--blue-main); border:none; border-radius:10px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; }
+.btn-soft:hover { background:#d6e5fb; }
+
+.excel-info { padding:10px 22px; background:var(--bg-page); border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-size:12.5px; color:var(--text-muted); font-weight:600; }
+
+/* mapping grid: left = EMS employees, right = Excel employee dropdown */
+.map-head, .map-row { display:grid; grid-template-columns:44px minmax(180px,1fr) 36px minmax(220px,1fr); align-items:center; gap:10px; padding:0 22px; }
+.map-head { background:var(--bg-page); border-bottom:1px solid var(--border); padding-top:11px; padding-bottom:11px;
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--text-muted); }
+.map-row { padding-top:10px; padding-bottom:10px; border-bottom:1px solid var(--border); font-size:13.5px; }
+.map-row:hover { background:var(--blue-light); }
+.map-row.checked { background:var(--green-light); }
+.map-row .emp-name { font-weight:600; color:var(--text-main); }
+.map-row .emp-sub  { font-size:11.5px; color:var(--text-muted); }
+.map-row select { width:100%; font-family:inherit; font-size:13px; border:1.5px solid var(--border); border-radius:10px; padding:7px 10px; outline:none; background:#fff; }
+.map-row select:focus { border-color:var(--blue-main); }
+.map-row i.arrow { color:var(--text-muted); text-align:center; }
+.map-row input[type=checkbox], .map-head input[type=checkbox] { width:18px; height:18px; cursor:pointer; accent-color:var(--blue-main); }
+.badge-saved { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; background:var(--green-light); color:var(--green); margin-left:6px; }
+.empty-box { padding:48px; text-align:center; color:var(--text-muted); font-size:14px; }
+.save-bar { display:flex; align-items:center; justify-content:space-between; padding:14px 22px; border-top:1px solid var(--border); flex-wrap:wrap; gap:10px; background:#fff; }
+.sel-count { font-size:13px; font-weight:600; color:var(--text-muted); }
+@media (max-width:768px){ .map-head{display:none;} .map-row{grid-template-columns:36px 1fr; } .map-row i.arrow{display:none;} .map-row select{grid-column:1 / -1;} }
+</style>
+</head>
+<body>
+<main>
+
+  <div class="page-header">
+    <div>
+      <h1>Map Employees</h1>
+      <p>Link EMS employees with the people in the punching-machine Excel report.</p>
+    </div>
+    <a href="attendance-upload.html" class="btn-soft text-decoration-none"><i class="bi bi-cloud-upload me-1"></i> Upload Attendance</a>
+  </div>
+
+  <!-- Filters -->
+  <div class="panel">
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label>Company</label>
+        <select id="f_company" onchange="onCompanyChange()"><option value="">Select company</option></select>
+      </div>
+      <div class="filter-field">
+        <label>Branch</label>
+        <select id="f_branch" disabled onchange="onBranchChange()"><option value="">All branches</option></select>
+      </div>
+      <div class="filter-field">
+        <label>Department</label>
+        <select id="f_department" disabled onchange="loadEmployees()"><option value="">All departments</option></select>
+      </div>
+      <div class="filter-field">
+        <label>Excel file (to read Excel employees)</label>
+        <input type="file" id="excelFile" accept=".xls,.xlsx,.csv" onchange="readExcelEmployees()">
+      </div>
+    </div>
+    <div class="excel-info" id="excelInfo">No Excel loaded. Choose the Excel file to fill the right-side dropdowns.</div>
+  </div>
+
+  <!-- Mapping -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Employees</span>
+      <div class="d-flex gap-2 flex-wrap">
+        <input type="search" id="searchBox" name="emp_search_nofill" autocomplete="off" class="form-control form-control-sm" style="width:200px;border-radius:10px"
+               placeholder="Search employee…" oninput="renderRows()">
+        <button class="btn-soft" onclick="autoMatch()"><i class="bi bi-magic me-1"></i> Auto-match by name</button>
+      </div>
+    </div>
+
+    <div class="map-head">
+      <div><input type="checkbox" id="chkAll" onchange="toggleAll(this.checked)"></div>
+      <div>EMS Employee</div><div></div><div>Excel Employee</div>
+    </div>
+    <div id="mapBody"><div class="empty-box">Select a company to load employees.</div></div>
+
+    <div class="save-bar">
+      <span class="sel-count" id="selCount">0 selected</span>
+      <button class="btn-main" id="btnSave" onclick="saveMapping()"><i class="bi bi-check2-circle me-1"></i> Save Mapping</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const API_URL = "https://emsapis.disagglobal.com/api";
+const token   = localStorage.getItem("token");
+if (!token) window.location.href = "index.html";
+
+const H = { "Accept": "application/json", "Authorization": "Bearer " + token };
+
+let employees  = [];   // EMS employees   [{id, username, department_name, excel_person_id, excel_name}]
+let excelList  = [];   // Excel employees [{person_id, name, department}]
+let state      = {};   // userId -> { checked, excelId }
+let originalMapped = new Set(); // userIds that already had a saved mapping
+
+function escHtml(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const $ = id => document.getElementById(id);
+
+/* ───── Company / Branch / Department dropdowns ───── */
+async function getJson(url){ const r = await fetch(url,{headers:H}); const d = await r.json(); return Array.isArray(d) ? d : (d.data || []); }
+
+async function loadCompanies(){
+  const list = await getJson(`${API_URL}/company`);
+  $("f_company").innerHTML = '<option value="">Select company</option>' +
+    list.map(c => `<option value="${c.id}">${escHtml(c.company_name || c.name)}</option>`).join("");
+  if (list.length === 1) { $("f_company").value = list[0].id; onCompanyChange(); }
+}
+
+async function onCompanyChange(){
+  const cid = $("f_company").value;
+  $("f_branch").innerHTML = '<option value="">All branches</option>'; $("f_branch").disabled = true;
+  $("f_department").innerHTML = '<option value="">All departments</option>'; $("f_department").disabled = true;
+  employees = []; state = {}; renderRows();
+  if (!cid) return;
+  const list = await getJson(`${API_URL}/branch?company_id=${cid}`);
+  $("f_branch").innerHTML = '<option value="">All branches</option>' +
+    list.map(b => `<option value="${b.id}">${escHtml(b.branch_name)}</option>`).join("");
+  $("f_branch").disabled = false;
+  loadEmployees();
+}
+
+async function onBranchChange(){
+  const bid = $("f_branch").value;
+  $("f_department").innerHTML = '<option value="">All departments</option>'; $("f_department").disabled = true;
+  if (bid) {
+    const all = await getJson(`${API_URL}/departments`);
+    const list = all.filter(d => String(d.branch_id) === String(bid));
+    $("f_department").innerHTML = '<option value="">All departments</option>' +
+      list.map(d => `<option value="${d.id}">${escHtml(d.department_name)}</option>`).join("");
+    $("f_department").disabled = false;
+  }
+  loadEmployees();
+}
+
+/* ───── EMS employees ───── */
+async function loadEmployees(){
+  const cid = $("f_company").value;
+  if (!cid) return;
+  $("mapBody").innerHTML = '<div class="empty-box"><span class="spinner-border spinner-border-sm me-2"></span>Loading…</div>';
+  const p = new URLSearchParams({ company_id: cid });
+  if ($("f_branch").value)     p.set("branch_id", $("f_branch").value);
+  if ($("f_department").value) p.set("department_id", $("f_department").value);
+
+  try {
+    const res = await fetch(`${API_URL}/attendance-import/employees?${p}`, { headers: H });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.message || "Failed");
+    employees = d.data || [];
+  } catch (e) {
+    employees = [];
+    $("mapBody").innerHTML = `<div class="empty-box text-danger">${escHtml(e.message)}</div>`;
+    return;
+  }
+
+  state = {}; originalMapped = new Set();
+  employees.forEach(u => {
+    const mapped = !!u.excel_person_id;
+    if (mapped) originalMapped.add(u.id);
+    state[u.id] = { checked: mapped, excelId: mapped ? String(u.excel_person_id) : "" };
+    // make sure saved Excel person is selectable even before an Excel is loaded
+    if (mapped && !excelList.some(x => String(x.person_id) === String(u.excel_person_id))) {
+      excelList.push({ person_id: String(u.excel_person_id), name: u.excel_name || "", department: "" });
+    }
+  });
+  renderRows();
+}
+
+/* ───── Excel employees ───── */
+async function readExcelEmployees(){
+  const f = $("excelFile").files[0];
+  if (!f) return;
+  const fd = new FormData(); fd.append("file", f);
+  $("excelInfo").textContent = "Reading Excel…";
+  try {
+    const res = await fetch(`${API_URL}/attendance-import/excel-employees`, { method:"POST", headers:H, body:fd });
+    const d = await res.json();
+    if (!res.ok || !d.status) throw new Error(d.message || "Could not read Excel");
+    // keep saved-only entries, add / refresh the ones from file
+    const fromFile = d.data;
+    const extra = excelList.filter(x => !fromFile.some(y => String(y.person_id) === String(x.person_id)) && isUsedBySaved(x.person_id));
+    excelList = [...fromFile, ...extra];
+    $("excelInfo").textContent = `${fromFile.length} employees found in Excel (${d.total_rows} rows).`;
+    renderRows();
+  } catch (e) {
+    $("excelInfo").textContent = "";
+    Swal.fire("Excel error", e.message, "error");
+  }
+}
+function isUsedBySaved(pid){ return employees.some(u => String(u.excel_person_id) === String(pid)); }
+
+/* ───── Render ───── */
+function usedExcelIds(exceptUser){
+  const s = new Set();
+  Object.entries(state).forEach(([uid, v]) => { if (v.excelId && String(uid) !== String(exceptUser)) s.add(v.excelId); });
+  return s;
+}
+
+function renderRows(){
+  const q = ($("searchBox").value || "").toLowerCase();
+  const list = employees.filter(u => !q || (u.username || "").toLowerCase().includes(q));
+  if (!employees.length) {
+    $("mapBody").innerHTML = '<div class="empty-box">' + ($("f_company").value ? "No employees found." : "Select a company to load employees.") + '</div>';
+    updateCount(); return;
+  }
+  $("mapBody").innerHTML = list.map(u => {
+    const st = state[u.id] || { checked:false, excelId:"" };
+    const used = usedExcelIds(u.id);
+    const opts = '<option value="">— Select Excel employee —</option>' + excelList.map(x => {
+      const dis = used.has(String(x.person_id)) ? "disabled" : "";
+      const sel = String(x.person_id) === st.excelId ? "selected" : "";
+      return `<option value="${escHtml(x.person_id)}" ${sel} ${dis}>${escHtml(x.name || "(no name)")} — ID ${escHtml(x.person_id)}</option>`;
+    }).join("");
+    return `
+    <div class="map-row ${st.checked ? "checked" : ""}">
+      <div><input type="checkbox" ${st.checked ? "checked" : ""} onchange="onCheck(${u.id}, this.checked)"></div>
+      <div>
+        <div class="emp-name">${escHtml(u.username)}${originalMapped.has(u.id) ? '<span class="badge-saved">Mapped</span>' : ""}</div>
+        <div class="emp-sub">${escHtml(u.department_name || "—")}</div>
+      </div>
+      <i class="bi bi-arrow-left-right arrow"></i>
+      <div><select onchange="onPick(${u.id}, this.value)">${opts}</select></div>
+    </div>`;
+  }).join("") || '<div class="empty-box">No match.</div>';
+  updateCount();
+}
+
+function onCheck(uid, on){
+  state[uid].checked = on;
+  if (!on) state[uid].excelId = "";
+  renderRows();
+}
+function onPick(uid, val){
+  state[uid].excelId = val;
+  state[uid].checked = !!val || state[uid].checked;
+  if (!val) state[uid].checked = false;
+  renderRows();
+}
+function toggleAll(on){
+  employees.forEach(u => { state[u.id].checked = on; if (!on) state[u.id].excelId = ""; });
+  renderRows();
+}
+function updateCount(){
+  const n = Object.values(state).filter(v => v.checked).length;
+  $("selCount").textContent = `${n} selected`;
+  $("chkAll").checked = employees.length > 0 && n === employees.length;
+}
+
+/* ───── Auto match by name ───── */
+function norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+function autoMatch(){
+  if (!excelList.length) return Swal.fire("Load Excel", "Choose the Excel file first.", "info");
+  let hit = 0;
+  employees.forEach(u => {
+    if (state[u.id].excelId) return;
+    const used = usedExcelIds(u.id);
+    const m = excelList.find(x => !used.has(String(x.person_id)) && norm(x.name) === norm(u.username));
+    if (m) { state[u.id] = { checked:true, excelId:String(m.person_id) }; hit++; }
+  });
+  renderRows();
+  Swal.fire({ icon: hit ? "success" : "info", title: hit ? `${hit} matched` : "No exact name match", text: hit ? "Check them and press Save Mapping." : "Select manually.", timer: 2200, showConfirmButton:false });
+}
+
+/* ───── Save ───── */
+async function saveMapping(){
+  const cid = $("f_company").value;
+  if (!cid) return Swal.fire("Select company", "", "warning");
+
+  const mappings = [], unmap = [];
+  for (const u of employees) {
+    const st = state[u.id];
+    if (st.checked) {
+      if (!st.excelId) return Swal.fire("Excel employee missing", `Select the Excel employee for ${u.username}.`, "warning");
+      const x = excelList.find(e => String(e.person_id) === st.excelId);
+      mappings.push({ user_id: u.id, excel_person_id: st.excelId, excel_name: x ? x.name : null });
+    } else if (originalMapped.has(u.id)) {
+      unmap.push(u.id);
+    }
+  }
+  if (!mappings.length && !unmap.length) return Swal.fire("Nothing to save", "Check at least one employee.", "info");
+
+  $("btnSave").disabled = true;
+  try {
+    const res = await fetch(`${API_URL}/attendance-import/mappings`, {
+      method:"POST", headers:{ ...H, "Content-Type":"application/json" },
+      body: JSON.stringify({ company_id: cid, mappings, unmap_user_ids: unmap })
+    });
+    const d = await res.json();
+    if (!res.ok || !d.status) throw new Error(d.message || "Save failed");
+    await Swal.fire({ icon:"success", title:"Mapping saved", text:`${d.saved} saved, ${d.removed} removed.`, timer:1800, showConfirmButton:false });
+    loadEmployees();
+  } catch (e) {
+    Swal.fire("Error", e.message, "error");
+  }
+  $("btnSave").disabled = false;
+}
+
+loadCompanies();
+</script>
+</body>
+</html>

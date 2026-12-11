@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Orders — EMS Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="menubar.js?v=4" data-page="holidays"></script>
+<style>
+  :root{
+    --navy: #10203A;
+    --navy-deep: #0A1626;
+    --paper: #F5F2EA;
+    --paper-dim: #EAE5D8;
+    --amber: #E2A33D;
+    --teal: #3E8F86;
+    --red: #C0392B;
+    --ink: #12140F;
+    --line: rgba(16,32,58,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Space Grotesk', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  h1,h2{font-family:'Fraunces', serif; font-weight:600; color:var(--navy-deep);}
+  .mono{font-family:'IBM Plex Mono', monospace; letter-spacing:0.04em; text-transform:uppercase; font-size:0.7rem;}
+  .wrap{max-width:1240px; padding:0;}
+  button, select, input{font-family:inherit;}
+
+  .page-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:28px; flex-wrap:wrap; gap:16px;}
+  .page-head h1{font-size:1.9rem;}
+  .page-head p{color:rgba(18,20,15,0.55); font-size:0.92rem; margin-top:4px;}
+  .btn{border:none; border-radius:8px; padding:10px 18px; font-weight:600; font-size:0.85rem; cursor:pointer;}
+  .btn-primary{background:var(--navy-deep); color:var(--paper);}
+  .btn-ghost{background:#fff; color:var(--navy-deep); border:1px solid var(--line);}
+
+  /* ---------- STAT CARDS ---------- */
+  .stat-grid{display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; margin-bottom:28px;}
+  .stat-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px;}
+  .stat-card .l{font-size:0.74rem; color:rgba(18,20,15,0.55); margin-bottom:6px;}
+  .stat-card .n{font-family:'Fraunces'; font-size:1.7rem; font-weight:600; color:var(--navy-deep);}
+  .stat-card.paid .n{color:var(--teal);}
+  .stat-card.pending .n{color:var(--amber);}
+  .stat-card.failed .n{color:var(--red);}
+  .stat-card.revenue .n{color:var(--navy-deep);}
+
+  /* ---------- BY PLAN ---------- */
+  .plan-strip{display:flex; gap:12px; margin-bottom:28px; flex-wrap:wrap;}
+  .plan-chip{
+    background:#fff; border:1px solid var(--line); border-radius:20px;
+    padding:8px 16px; font-size:0.82rem; display:flex; gap:8px; align-items:center;
+  }
+  .plan-chip b{color:var(--navy-deep);}
+  .plan-chip .sep{opacity:0.3;}
+
+  /* ---------- FILTERS ---------- */
+  .filters{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:20px;
+  }
+  .f-field{display:flex; flex-direction:column; gap:5px;}
+  .f-field label{font-size:0.72rem; font-weight:600; color:rgba(18,20,15,0.55); text-transform:uppercase; letter-spacing:0.03em;}
+  .f-field input, .f-field select{
+    border:1px solid var(--line); border-radius:7px; padding:8px 10px; font-size:0.87rem; min-width:140px;
+  }
+  .f-field.search input{min-width:220px;}
+
+  /* ---------- TABLE ---------- */
+  .table-card{background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+  table{width:100%; border-collapse:collapse;}
+  thead th{
+    text-align:left; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.04em;
+    color:rgba(18,20,15,0.5); padding:12px 16px; border-bottom:1px solid var(--line); background:var(--paper-dim);
+  }
+  tbody td{padding:12px 16px; font-size:0.86rem; border-bottom:1px solid var(--line); color:var(--ink);}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:rgba(16,32,58,0.02);}
+  .mono-cell{font-family:'IBM Plex Mono'; font-size:0.78rem; color:rgba(18,20,15,0.65);}
+  .badge{font-family:'IBM Plex Mono'; font-size:0.68rem; text-transform:uppercase; padding:3px 9px; border-radius:20px;}
+  .badge.paid{background:rgba(62,143,134,0.15); color:var(--teal);}
+  .badge.created{background:rgba(226,163,61,0.15); color:#9C6B1C;}
+  .badge.failed{background:rgba(192,57,43,0.12); color:var(--red);}
+  .empty-state, .loading-state{padding:50px 20px; text-align:center; color:rgba(18,20,15,0.45); font-size:0.9rem;}
+
+  .pagination{display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-top:1px solid var(--line);}
+  .pagination .info{font-size:0.82rem; color:rgba(18,20,15,0.55);}
+  .pagination .controls{display:flex; gap:8px;}
+  .pagination button{
+    background:#fff; border:1px solid var(--line); border-radius:7px; padding:7px 13px; font-size:0.82rem; cursor:pointer;
+  }
+  .pagination button:disabled{opacity:0.35; cursor:not-allowed;}
+
+  @media (max-width: 1000px){
+    .stat-grid{grid-template-columns:repeat(2, 1fr);}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <h1>Payment Orders</h1>
+      <p>Every Razorpay order created from the registration flow — paid, pending and failed.</p>
+    </div>
+    <button class="btn btn-ghost" onclick="loadData()">↻ Refresh</button>
+  </div>
+
+  <div class="stat-grid" id="statGrid">
+    <div class="stat-card"><div class="l">Total orders</div><div class="n" id="statTotal">—</div></div>
+    <div class="stat-card paid"><div class="l">Paid</div><div class="n" id="statPaid">—</div></div>
+    <div class="stat-card pending"><div class="l">Pending</div><div class="n" id="statPending">—</div></div>
+    <div class="stat-card failed"><div class="l">Failed</div><div class="n" id="statFailed">—</div></div>
+    <div class="stat-card revenue"><div class="l">Revenue collected</div><div class="n" id="statRevenue">—</div></div>
+  </div>
+
+  <div class="plan-strip" id="planStrip"></div>
+
+  <div class="filters">
+    <div class="f-field">
+      <label for="fStatus">Status</label>
+      <select id="fStatus" onchange="onFilterChange()">
+        <option value="">All</option>
+        <option value="paid">Paid</option>
+        <option value="created">Pending</option>
+        <option value="failed">Failed</option>
+      </select>
+    </div>
+    <div class="f-field">
+      <label for="fPlan">Plan</label>
+      <select id="fPlan" onchange="onFilterChange()">
+        <option value="">All</option>
+        <option value="Free">Free</option>
+        <option value="Basic">Basic</option>
+        <option value="Premium">Premium</option>
+      </select>
+    </div>
+    <div class="f-field">
+      <label for="fFrom">From</label>
+      <input type="date" id="fFrom" onchange="onFilterChange()">
+    </div>
+    <div class="f-field">
+      <label for="fTo">To</label>
+      <input type="date" id="fTo" onchange="onFilterChange()">
+    </div>
+    <div class="f-field search">
+      <label for="fSearch">Search</label>
+      <input type="text" id="fSearch" placeholder="Company email / order id / payment id" oninput="debouncedSearch()">
+    </div>
+    <div class="f-field">
+      <label>&nbsp;</label>
+      <button class="btn btn-ghost" onclick="clearFilters()">Clear filters</button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Razorpay Order ID</th>
+          <th>Razorpay Payment ID</th>
+          <th>Plan</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Coupon</th>
+          <th>Company Email</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody id="ordersBody">
+        <tr><td colspan="9" class="loading-state">Loading…</td></tr>
+      </tbody>
+    </table>
+    <div class="pagination">
+      <div class="info" id="pageInfo">—</div>
+      <div class="controls">
+        <button id="prevBtn" onclick="goPage(currentPage - 1)">← Prev</button>
+        <button id="nextBtn" onclick="goPage(currentPage + 1)">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Same API base used across the rest of EMS.
+const API_URL = "https://emsapis.disagglobal.com/api";
+
+let currentPage = 1;
+let lastMeta = null;
+let searchDebounce = null;
+
+function authHeaders(){
+  const token = localStorage.getItem('token');
+  return token ? { 'Authorization': 'Bearer ' + token } : {};
+}
+
+function fmtRupees(paise){
+  return '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+function buildQuery(){
+  const params = new URLSearchParams();
+  const status = document.getElementById('fStatus').value;
+  const plan = document.getElementById('fPlan').value;
+  const from = document.getElementById('fFrom').value;
+  const to = document.getElementById('fTo').value;
+  const search = document.getElementById('fSearch').value.trim();
+
+  if(status) params.set('status', status);
+  if(plan) params.set('plan', plan);
+  if(from) params.set('from', from);
+  if(to) params.set('to', to);
+  if(search) params.set('search', search);
+  params.set('page', currentPage);
+  params.set('per_page', 25);
+  return params.toString();
+}
+
+function onFilterChange(){
+  currentPage = 1;
+  loadData();
+}
+
+function debouncedSearch(){
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(onFilterChange, 400);
+}
+
+function clearFilters(){
+  document.getElementById('fStatus').value = '';
+  document.getElementById('fPlan').value = '';
+  document.getElementById('fFrom').value = '';
+  document.getElementById('fTo').value = '';
+  document.getElementById('fSearch').value = '';
+  onFilterChange();
+}
+
+function goPage(p){
+  if(p < 1) return;
+  if(lastMeta && p > lastMeta.last_page) return;
+  currentPage = p;
+  loadData();
+}
+
+function statusBadge(status){
+  const label = status === 'created' ? 'pending' : status;
+  return `<span class="badge ${status}">${label}</span>`;
+}
+
+async function loadData(){
+  const tbody = document.getElementById('ordersBody');
+  tbody.innerHTML = '<tr><td colspan="9" class="loading-state">Loading…</td></tr>';
+
+  try{
+    const res = await fetch(`${API_URL}/admin/payment-orders?${buildQuery()}`, {
+      headers: { 'Accept': 'application/json', ...authHeaders() }
+    });
+
+    if(res.status === 403){
+      tbody.innerHTML = '<tr><td colspan="9" class="empty-state">You are not authorized to view this report.</td></tr>';
+      return;
+    }
+    if(!res.ok) throw new Error('request_failed');
+
+    const data = await res.json();
+    renderStats(data.stats);
+    renderTable(data.orders);
+  } catch(e){
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">Could not load payment orders. Check your connection and try again.</td></tr>';
+  }
+}
+
+function renderStats(stats){
+  document.getElementById('statTotal').textContent = stats.total_orders;
+  document.getElementById('statPaid').textContent = stats.paid_count;
+  document.getElementById('statPending').textContent = stats.pending_count;
+  document.getElementById('statFailed').textContent = stats.failed_count;
+  document.getElementById('statRevenue').textContent = fmtRupees(stats.revenue_paise);
+
+  const strip = document.getElementById('planStrip');
+  strip.innerHTML = (stats.by_plan || []).map(p => `
+    <div class="plan-chip">
+      <b>${p.plan}</b><span class="sep">|</span>
+      ${p.count} orders <span class="sep">·</span>
+      ${p.paid_count} paid <span class="sep">·</span>
+      ${fmtRupees(p.revenue_paise)} revenue
+    </div>
+  `).join('') || '<div class="plan-chip">No orders yet</div>';
+}
+
+function renderTable(paginator){
+  const tbody = document.getElementById('ordersBody');
+  const rows = paginator.data || [];
+  lastMeta = paginator;
+
+  if(!rows.length){
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No payment orders match these filters.</td></tr>';
+  } else {
+    tbody.innerHTML = rows.map(o => `
+      <tr>
+        <td>${o.id}</td>
+        <td class="mono-cell">${o.razorpay_order_id || '—'}</td>
+        <td class="mono-cell">${o.razorpay_payment_id || '—'}</td>
+        <td>${o.plan}</td>
+        <td>${fmtRupees(o.amount)}</td>
+        <td>${statusBadge(o.status)}</td>
+        <td>${o.coupon_code || '—'}</td>
+        <td>${o.company_email || '—'}</td>
+        <td>${new Date(o.created_at).toLocaleString('en-IN')}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('pageInfo').textContent =
+    `Showing ${paginator.from || 0}–${paginator.to || 0} of ${paginator.total} orders`;
+  document.getElementById('prevBtn').disabled = paginator.current_page <= 1;
+  document.getElementById('nextBtn').disabled = paginator.current_page >= paginator.last_page;
+}
+
+document.addEventListener('DOMContentLoaded', loadData);
+</script>
+
+<script src="sidebar.js" data-page="payment-orders"></script>
+
+</body>
+</html>

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Energy Devices (Database)</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="menubar.js?=v4 data-page="energy-devices-db"></script>
+
+<style>
+/* Same design system as energy-devices.html / Dashboard.html, so this
+   page feels like part of the same app. */
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --amber:       #d97706;
+  --amber-light: #fffbeb;
+  --bg:          #f0f2f8;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); margin: 0; }
+
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.page-header-left { display: flex; align-items: center; gap: 12px; }
+.back-btn { width: 38px; height: 38px; border-radius: 10px; background: var(--white); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 15px; text-decoration: none; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,.06); transition: all .15s; }
+.back-btn:hover { color: var(--blue-main); border-color: var(--blue-main); background: var(--blue-light); }
+.page-header-left h1 { font-size: 22px; font-weight: 800; color: var(--text-main); margin: 0; }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin: 4px 0 0; }
+
+.btn-request { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 10px; background: var(--blue-main); border: 1.5px solid var(--blue-main); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif; text-decoration:none; }
+.btn-request:hover { opacity: .92; color:#fff; }
+
+.section-divider { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; margin-top: 6px; }
+.section-divider h2 { font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0; white-space: nowrap; display:flex; align-items:center; gap:8px; }
+.section-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); margin: 0; }
+
+.badge-src { display: inline-flex; align-items: center; gap: 5px; border-radius: 20px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; background: var(--blue-light); color: var(--blue-main); }
+
+.energy-device-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 24px; }
+@media (max-width: 900px) { .energy-device-grid { grid-template-columns: 1fr; } }
+.energy-device-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; transition: border-color .15s; }
+.energy-device-card:hover { border-color: var(--blue-main); }
+.energy-device-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+.energy-device-name { font-size: 14px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+.energy-device-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+.conn-dot { width: 9px; height: 9px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; }
+.conn-dot.online { background: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,.2); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.bdg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.bdg-present { background: var(--green-light); color: var(--green); }
+.bdg-absent  { background: var(--red-light);   color: var(--red); }
+.energy-metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+@media (max-width: 480px) { .energy-metrics-row { grid-template-columns: repeat(2, 1fr); } }
+.energy-metric { background: var(--blue-light); border-radius: 10px; padding: 10px 12px; text-align: center; }
+.energy-metric-lbl { font-size: 10.5px; font-weight: 700; color: var(--blue-main); text-transform: uppercase; }
+.energy-metric-val { font-size: 16px; font-weight: 800; color: var(--text-main); margin-top: 3px; }
+.energy-device-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.btn-history, .btn-edit, .btn-del {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 700;
+  border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; display:inline-flex; align-items:center; gap:6px;
+}
+.btn-history { color: var(--blue-main); background: var(--blue-light); }
+.btn-edit    { color: var(--amber);     background: var(--amber-light); }
+.btn-del     { color: var(--red);       background: var(--red-light); }
+.btn-history:hover, .btn-edit:hover, .btn-del:hover { opacity: .85; }
+
+.empty-state { padding: 40px 24px; text-align: center; }
+.empty-state i { font-size: 32px; color: #d1d5db; margin-bottom: 8px; display: block; }
+.empty-state p { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+.panel { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+.panel-header { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.panel-header-left { display: flex; align-items: center; gap: 10px; }
+.panel-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--blue-light); color: var(--blue-main); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.panel-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.panel-sub   { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sel-mini { position: relative; }
+.sel-mini select { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600; border: 1.5px solid var(--border); border-radius: 9px; padding: 7px 30px 7px 12px; background: var(--white); color: var(--text-main); outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.sel-mini select:focus { border-color: var(--blue-main); }
+.sel-mini::after { content: "\F282"; font-family: "bootstrap-icons"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-muted); font-size: 12px; }
+.date-nav { display: flex; align-items: center; gap: 6px; }
+.date-nav input[type=date] { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600; border: 1.5px solid var(--border); border-radius: 9px; padding: 7px 10px; color: var(--text-main); background: var(--white); outline: none; cursor: pointer; }
+.date-nav input[type=date]:focus { border-color: var(--blue-main); }
+.btn-nav { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--white); color: var(--text-muted); font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; }
+.btn-nav:hover { background: var(--blue-light); color: var(--blue-main); border-color: var(--blue-main); }
+.btn-nav:disabled { opacity: .4; cursor: not-allowed; }
+
+.history-summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px 22px 0; }
+@media (max-width: 640px) { .history-summary-row { grid-template-columns: repeat(2, 1fr); } }
+.history-summary-card { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.history-summary-lbl { font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; }
+.history-summary-val { font-size: 18px; font-weight: 800; color: var(--text-main); margin-top: 3px; }
+
+.att-table { width: 100%; border-collapse: collapse; }
+.att-table thead th { padding: 10px 16px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); background: #f9fafb; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.att-table tbody tr { border-bottom: 1px solid #f3f4f6; }
+.att-table tbody tr:last-child { border-bottom: none; }
+.att-table tbody td { padding: 10px 16px; font-size: 13px; color: var(--text-main); vertical-align: middle; }
+
+#addDeviceModal .modal-content, #editDeviceModal .modal-content { border: none; border-radius: 16px; overflow: hidden; }
+.nt-header { display:flex; align-items:center; justify-content:space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+.nt-header h5 { font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0; display:flex; align-items:center; gap:8px; }
+.nt-header .tk-close { color: var(--text-muted); font-size: 16px; cursor:pointer; background:none; border:none; }
+.nt-header .tk-close:hover { color: var(--text-main); }
+.nt-body { padding: 20px 22px; }
+.nt-field { margin-bottom: 14px; }
+.nt-field label { display:block; font-size: 12px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+.nt-field .req { color: var(--red); }
+.nt-field .field-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.nt-field input[type="text"], .nt-field textarea { width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; border: 1.5px solid var(--border); border-radius: 9px; padding: 8px 12px; outline: none; background: var(--white); color: var(--text-main); resize: vertical; }
+.nt-field input:focus, .nt-field textarea:focus { border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.1); }
+.nt-field input[type="file"] { width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; border: 1.5px dashed var(--border); border-radius: 9px; padding: 10px 12px; background: #f9fafb; color: var(--text-muted); cursor: pointer; }
+.nt-photo-preview { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.nt-photo-preview img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+.nt-photo-preview .rm-photo { font-size: 11.5px; color: var(--red); background: var(--red-light); border: none; border-radius: 7px; padding: 5px 10px; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; }
+
+.energy-device-photo { width: 100%; height: 130px; border-radius: 10px; object-fit: cover; margin-bottom: 12px; background: #f3f4f6; }
+.energy-device-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px; }
+.nt-error { font-size: 12px; color: var(--red); margin-top: 8px; display:none; }
+.nt-footer { display:flex; justify-content:flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); }
+.btn-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--white); color: var(--text-main); font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif; }
+.btn-ghost.primary { background: var(--blue-main); border-color: var(--blue-main); color: #fff; }
+.btn-ghost.primary:hover { opacity:.9; color:#fff; }
+.btn-ghost:disabled { opacity: .55; cursor: not-allowed; }
+
+.toast-wrap { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.ems-toast { display: flex; align-items: flex-start; gap: 12px; min-width: 280px; max-width: 360px; background: var(--white); border-radius: 12px; border: 1px solid var(--border); padding: 14px 16px; box-shadow: 0 8px 32px rgba(0,0,0,.13); animation: tIn .3s ease both; }
+.ems-toast.out { animation: tOut .3s ease both; }
+@keyframes tIn  { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+@keyframes tOut { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(30px)} }
+.ti { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.ti.s { background: var(--green-light); color: var(--green); }
+.ti.e { background: var(--red-light);   color: var(--red); }
+.tt { font-size: 13px; font-weight: 700; color: var(--text-main); }
+.tm { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+@media (max-width: 767px) {
+  .page-header-left h1 { font-size: 18px; }
+  .panel-header { flex-direction: column; align-items: flex-start; }
+  .toolbar { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <a class="back-btn" href="Dashboard.html" title="Back to dashboard"><i class="bi bi-arrow-left"></i></a>
+      <div>
+        <h1>Energy Devices <span style="font-weight:600;color:var(--text-muted);font-size:14px">· Database</span></h1>
+        <p id="deviceCountSub">Loading…</p>
+      </div>
+    </div>
+    <button class="btn-request" onclick="openAddDeviceModal()">
+      <i class="bi bi-plus-circle"></i> Add Device
+    </button>
+  </div>
+
+  <!-- ── DEVICES (from MySQL, via /api/energy-devices) ── -->
+  <div class="section-divider">
+    <h2><i class="bi bi-cpu-fill" style="color:var(--blue-main)"></i>Registered Devices</h2>
+    <span class="badge-src"><i class="bi bi-database-fill"></i> Database</span>
+    <hr>
+  </div>
+
+  <div class="energy-device-grid" id="energyDevicesList">
+    <div class="empty-state"><i class="bi bi-hourglass-split"></i><p>Loading devices…</p></div>
+  </div>
+
+  <!-- ── DEVICE RECORDS TABLE (all fields, date-wise filter by "added on") ── -->
+  <div class="section-divider">
+    <h2><i class="bi bi-table" style="color:var(--blue-main)"></i>Device Records</h2>
+    <span class="badge-src"><i class="bi bi-database-fill"></i> Database</span>
+    <hr>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-header-left">
+        <div class="panel-icon"><i class="bi bi-list-ul"></i></div>
+        <div>
+          <div class="panel-title">All Registered Devices</div>
+          <div class="panel-sub" id="recordsCountLabel">Loading…</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="date-nav">
+          <label style="font-size:12px;font-weight:700;color:var(--text-muted);margin-right:2px">Added on</label>
+          <input type="date" id="recordsDateFilter" onchange="renderDeviceRecordsTable()">
+        </div>
+        <button class="btn-ghost" onclick="clearRecordsDateFilter()">
+          <i class="bi bi-x-circle"></i> Clear
+        </button>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="att-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Device UID</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Description</th>
+            <th>Added By</th>
+            <th>Added On</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody">
+          <tr><td colspan="8"><div class="empty-state"><i class="bi bi-hourglass-split"></i><p>Loading…</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── READING HISTORY (date-wise, from MySQL) ── -->
+  <div class="section-divider">
+    <h2><i class="bi bi-calendar-week" style="color:var(--blue-main)"></i>Reading History</h2>
+    <hr>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-header-left">
+        <div class="panel-icon"><i class="bi bi-clock-history"></i></div>
+        <div>
+          <div class="panel-title">Historical Readings</div>
+          <div class="panel-sub" id="historyRecordCountLabel">Pick a device and a date</div>
+        </div>
+        <span class="badge-src ms-2" id="historySourceBadge" style="display:none"></span>
+      </div>
+      <div class="toolbar">
+        <div class="sel-mini">
+          <select id="historyDeviceSelect" onchange="loadHistoryReadings()">
+            <option value="">Select device…</option>
+          </select>
+        </div>
+        <div class="date-nav">
+          <button class="btn-nav" onclick="shiftHistoryDate(-1)" title="Previous day"><i class="bi bi-chevron-left"></i></button>
+          <input type="date" id="historyDate">
+          <button class="btn-nav" onclick="shiftHistoryDate(1)" title="Next day"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <button class="btn-ghost" onclick="exportHistoryCSV()" id="historyExportBtn" disabled>
+          <i class="bi bi-download"></i> Export CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="history-summary-row" id="historySummaryRow" style="display:none">
+      <div class="history-summary-card"><div class="history-summary-lbl">Readings</div><div class="history-summary-val" id="histCount">—</div></div>
+      <div class="history-summary-card"><div class="history-summary-lbl">Avg Voltage</div><div class="history-summary-val" id="histAvgV">—</div></div>
+      <div class="history-summary-card"><div class="history-summary-lbl">Avg Current</div><div class="history-summary-val" id="histAvgC">—</div></div>
+      <div class="history-summary-card"><div class="history-summary-lbl">Peak Power</div><div class="history-summary-val" id="histMaxP">—</div></div>
+    </div>
+
+    <div style="overflow-x:auto; margin-top:16px">
+      <table class="att-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Voltage (V)</th>
+            <th>Current (A)</th>
+            <th>Power (W)</th>
+            <th>Energy (kWh)</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="5"><div class="empty-state"><i class="bi bi-calendar3"></i><p>Select a device and a date to see its readings.</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── ADD DEVICE MODAL ── -->
+<div class="modal fade" id="addDeviceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="nt-header">
+        <h5><i class="bi bi-plus-circle"></i> Add Energy Device</h5>
+        <button class="tk-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="nt-body">
+        <div class="nt-field">
+          <label>Device ID <span class="req">*</span></label>
+          <input type="text" id="adDeviceId" placeholder="e.g. D8BCC1B43F70">
+          <div class="field-hint">The ID the meter hardware itself uses (check the device label or its Firebase entry). Registering it here saves it to the database with a friendly name/location; the device can then start posting readings against this ID.</div>
+        </div>
+        <div class="nt-field">
+          <label>Name <span class="req">*</span></label>
+          <input type="text" id="adDeviceName" placeholder="e.g. Main Panel">
+        </div>
+        <div class="nt-field">
+          <label>Location</label>
+          <input type="text" id="adDeviceLocation" placeholder="e.g. Ground Floor, Server Room">
+        </div>
+        <div class="nt-field">
+          <label>Description</label>
+          <textarea id="adDeviceDescription" rows="3" placeholder="Any notes about this device — model, capacity, what it powers, etc."></textarea>
+        </div>
+        <div class="nt-field">
+          <label>Photo</label>
+          <input type="file" id="adDevicePhoto" accept="image/*">
+          <div class="field-hint">JPG/PNG, up to 4MB.</div>
+        </div>
+        <div class="nt-error" id="adError"></div>
+      </div>
+      <div class="nt-footer">
+        <button class="btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-ghost primary" id="adSubmitBtn" onclick="submitAddDevice()">
+          <i class="bi bi-check2"></i> Add Device
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDIT DEVICE MODAL ── -->
+<div class="modal fade" id="editDeviceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="nt-header">
+        <h5><i class="bi bi-pencil-square"></i> Edit Energy Device</h5>
+        <button class="tk-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="nt-body">
+        <input type="hidden" id="edDeviceRowId">
+        <div class="nt-field">
+          <label>Device ID</label>
+          <input type="text" id="edDeviceId" disabled>
+        </div>
+        <div class="nt-field">
+          <label>Name <span class="req">*</span></label>
+          <input type="text" id="edDeviceName">
+        </div>
+        <div class="nt-field">
+          <label>Location</label>
+          <input type="text" id="edDeviceLocation">
+        </div>
+        <div class="nt-field">
+          <label>Description</label>
+          <textarea id="edDeviceDescription" rows="3" placeholder="Any notes about this device…"></textarea>
+        </div>
+        <div class="nt-field">
+          <label>Photo</label>
+          <div class="nt-photo-preview" id="edPhotoPreviewWrap" style="display:none">
+            <img id="edPhotoPreviewImg" src="" alt="Current photo">
+            <button type="button" class="rm-photo" onclick="markPhotoForRemoval()"><i class="bi bi-trash"></i> Remove photo</button>
+          </div>
+          <input type="file" id="edDevicePhoto" accept="image/*" style="margin-top:8px">
+          <div class="field-hint">Uploading a new photo replaces the current one. JPG/PNG, up to 4MB.</div>
+        </div>
+        <div class="nt-error" id="edError"></div>
+      </div>
+      <div class="nt-footer">
+        <button class="btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-ghost primary" id="edSubmitBtn" onclick="submitEditDevice()">
+          <i class="bi bi-check2"></i> Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// This page talks to the app's own Laravel API (MySQL-backed),
+// NOT Firebase directly — devices and readings both live in the
+// energy_devices / energy_readings tables. Hardware or a small sync
+// job is expected to POST readings to
+// POST /energy-devices/{uid}/readings (or /readings/bulk)
+// so history shows up here.
+// ══════════════════════════════════════════════════════════
+
+const API_URL = "https://emsapi.disagglobal.com/api";
+
+// Today's readings are pulled straight from Firebase (fresher — the
+// energy_readings table only catches up every few minutes via the
+// sync job). Any earlier date is served from the database instead,
+// since that's already been synced and is the reliable source of
+// historical truth once the day is over.
+const FIREBASE_BASE_URL = "https://disag-energy-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+const token = localStorage.getItem("token");
+if (!token) location.href = "index.html";
+
+function authHeaders(json = true) {
+  const h = { "Accept": "application/json", "Authorization": "Bearer " + token };
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+}
+
+function fmtNum(v, digits) {
+  return (typeof v === "number" && !isNaN(v)) ? v.toFixed(digits) : "—";
+}
+function esc(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fixPhotoUrl(url) {
+  if (!url) return url;
+  // Backend photo_url sometimes includes a stray "/api" prefix and/or
+  // the internal "app/public" segment — strip both down to the
+  // correct "/storage/" path, regardless of which one is present.
+  return url
+    .replace('/api/storage/', '/storage/')
+    .replace('/storage/app/public/', '/storage/');
+}
+function toast(type, title, msg) {
+  const wrap = document.getElementById("toastWrap");
+  const el   = document.createElement("div");
+  el.className = "ems-toast";
+  el.innerHTML = `
+    <div class="ti ${type==="success"?"s":"e"}">
+      <i class="bi bi-${type==="success"?"check-circle-fill":"exclamation-circle-fill"}"></i>
+    </div>
+    <div><div class="tt">${title}</div><div class="tm">${msg}</div></div>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, 4000);
+}
+function toLocalISO(d) {
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function todayISO() { return toLocalISO(new Date()); }
+
+// ══════════════════════════════════════════════════════════
+// DEVICES LIST
+// ══════════════════════════════════════════════════════════
+let devicesCache = [];
+
+async function loadDevices() {
+  const wrap = document.getElementById("energyDevicesList");
+  try {
+    const res  = await fetch(`${API_URL}/energy-devices`, { headers: authHeaders(false) });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to load devices");
+
+    devicesCache = data.rows || [];
+    document.getElementById("deviceCountSub").textContent =
+      `${devicesCache.length} device${devicesCache.length!==1?"s":""} registered`;
+
+    if (!devicesCache.length) {
+      wrap.innerHTML = `<div class="empty-state"><i class="bi bi-cpu"></i><p>No energy devices yet — add one to get started.</p></div>`;
+      populateHistoryDeviceSelect();
+      return;
+    }
+
+    wrap.innerHTML = devicesCache.map(d => {
+      const online = !!d.is_online;
+      const r = d.reading || {};
+      return `
+        <div class="energy-device-card">
+          ${d.photo_url ? `<img class="energy-device-photo" src="${esc(fixPhotoUrl(d.photo_url))}" alt="${esc(d.name)}">` : ''}
+          <div class="energy-device-head">
+            <div>
+              <div class="energy-device-name"><div class="conn-dot${online?' online':''}"></div>${esc(d.name)}</div>
+              <div class="energy-device-sub">${esc(d.location || d.device_uid)} · <code>${esc(d.device_uid)}</code></div>
+            </div>
+            <span class="bdg ${online?'bdg-present':'bdg-absent'}"><i class="bi bi-${online?'wifi':'wifi-off'}"></i> ${online?'Online':'Offline'}</span>
+          </div>
+          ${d.description ? `<div class="energy-device-desc">${esc(d.description)}</div>` : ''}
+          <div class="energy-metrics-row">
+            <div class="energy-metric"><div class="energy-metric-lbl">Voltage</div><div class="energy-metric-val">${fmtNum(r.voltage,1)} V</div></div>
+            <div class="energy-metric"><div class="energy-metric-lbl">Current</div><div class="energy-metric-val">${fmtNum(r.current,2)} A</div></div>
+            <div class="energy-metric"><div class="energy-metric-lbl">Power</div><div class="energy-metric-val">${fmtNum(r.power,1)} W</div></div>
+            <div class="energy-metric"><div class="energy-metric-lbl">Energy</div><div class="energy-metric-val">${fmtNum(r.energy,3)} kWh</div></div>
+          </div>
+          <div class="energy-device-actions">
+            <button class="btn-edit" onclick="openEditDeviceModal(${d.id})"><i class="bi bi-pencil"></i> Edit</button>
+            <button class="btn-del" onclick="deleteDevice(${d.id}, '${esc(d.name)}')"><i class="bi bi-trash"></i> Delete</button>
+            <button class="btn-history" onclick="viewDeviceHistory('${esc(d.device_uid)}')"><i class="bi bi-clock-history"></i> View History</button>
+          </div>
+        </div>`;
+    }).join("");
+
+    populateHistoryDeviceSelect();
+    renderDeviceRecordsTable();
+  } catch(err) {
+    wrap.innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>Failed to load devices: ${esc(err.message)}</p></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// DEVICE RECORDS TABLE — every registered device as rows, with an
+// optional "Added on" date filter (client-side, over devicesCache).
+// ══════════════════════════════════════════════════════════
+window.clearRecordsDateFilter = function() {
+  document.getElementById("recordsDateFilter").value = "";
+  renderDeviceRecordsTable();
+};
+
+window.renderDeviceRecordsTable = function() {
+  const body = document.getElementById("recordsBody");
+  const filterDate = document.getElementById("recordsDateFilter").value;
+
+  let rows = devicesCache;
+  if (filterDate) {
+    rows = rows.filter(d => d.created_at && toLocalISO(new Date(d.created_at)) === filterDate);
+  }
+
+  document.getElementById("recordsCountLabel").textContent =
+    filterDate
+      ? `${rows.length} device${rows.length!==1?"s":""} added on ${new Date(filterDate + "T00:00:00").toLocaleDateString("en-IN", { day:"numeric", month:"long", year:"numeric" })}`
+      : `${rows.length} device${rows.length!==1?"s":""} total`;
+
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="8"><div class="empty-state"><i class="bi bi-calendar-x"></i><p>${filterDate ? "No devices added on this date." : "No devices registered yet."}</p></div></td></tr>`;
+    return;
+  }
+
+  body.innerHTML = rows.map((d, i) => {
+    const online = !!d.is_online;
+    const addedByName = d.added_by ? esc(d.added_by.username || d.added_by.name || ("#" + d.added_by.id)) : "—";
+    const addedOn = d.created_at
+      ? new Date(d.created_at).toLocaleString("en-IN", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:true })
+      : "—";
+    return `
+      <tr>
+        <td style="color:var(--text-muted);font-size:12px;font-weight:600">${i+1}</td>
+        <td><code>${esc(d.device_uid)}</code></td>
+        <td style="font-weight:600">${esc(d.name)}</td>
+        <td>${esc(d.location || "—")}</td>
+        <td style="max-width:220px;color:var(--text-muted);font-size:12.5px">${d.description ? esc(d.description) : "—"}</td>
+        <td>${addedByName}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${addedOn}</td>
+        <td><span class="bdg ${online?'bdg-present':'bdg-absent'}"><i class="bi bi-${online?'wifi':'wifi-off'}"></i> ${online?'Online':'Offline'}</span></td>
+      </tr>`;
+  }).join("");
+};
+
+// ══════════════════════════════════════════════════════════
+// ADD / EDIT / DELETE DEVICE
+// ══════════════════════════════════════════════════════════
+window.openAddDeviceModal = function() {
+  document.getElementById("adDeviceId").value = "";
+  document.getElementById("adDeviceName").value = "";
+  document.getElementById("adDeviceLocation").value = "";
+  document.getElementById("adDeviceDescription").value = "";
+  document.getElementById("adDevicePhoto").value = "";
+  document.getElementById("adError").style.display = "none";
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("addDeviceModal")).show();
+};
+
+window.submitAddDevice = async function() {
+  const device_uid  = document.getElementById("adDeviceId").value.trim();
+  const name        = document.getElementById("adDeviceName").value.trim();
+  const location    = document.getElementById("adDeviceLocation").value.trim();
+  const description = document.getElementById("adDeviceDescription").value.trim();
+  const photoFile   = document.getElementById("adDevicePhoto").files[0];
+  const errEl = document.getElementById("adError");
+  errEl.style.display = "none";
+
+  if (!device_uid) { errEl.textContent = "Device ID is required."; errEl.style.display = "block"; return; }
+  if (!name) { errEl.textContent = "Name is required."; errEl.style.display = "block"; return; }
+
+  const btn = document.getElementById("adSubmitBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<i class="bi bi-hourglass-split"></i> Adding…`;
+
+  try {
+    const form = new FormData();
+    form.append("device_uid", device_uid);
+    form.append("name", name);
+    if (location)    form.append("location", location);
+    if (description) form.append("description", description);
+    if (photoFile)    form.append("photo", photoFile);
+
+    // authHeaders(false) — no Content-Type here; the browser sets the
+    // correct multipart boundary itself when the body is a FormData.
+    const res  = await fetch(`${API_URL}/energy-devices`, {
+      method: "POST",
+      headers: authHeaders(false),
+      body: form,
+    });
+    const data = await res.json();
+    if (!res.ok || !data.status) throw new Error(data.message || "Failed to add device");
+
+    toast("success", "Device added", `${name} has been registered.`);
+    bootstrap.Modal.getInstance(document.getElementById("addDeviceModal")).hide();
+    loadDevices();
+  } catch(err) {
+    errEl.textContent = "Couldn't add device: " + err.message;
+    errEl.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-check2"></i> Add Device`;
+  }
+};
+
+let edRemovePhoto = false;
+
+window.openEditDeviceModal = function(id) {
+  const d = devicesCache.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById("edDeviceRowId").value = d.id;
+  document.getElementById("edDeviceId").value = d.device_uid;
+  document.getElementById("edDeviceName").value = d.name;
+  document.getElementById("edDeviceLocation").value = d.location || "";
+  document.getElementById("edDeviceDescription").value = d.description || "";
+  document.getElementById("edDevicePhoto").value = "";
+  document.getElementById("edError").style.display = "none";
+  edRemovePhoto = false;
+
+  const previewWrap = document.getElementById("edPhotoPreviewWrap");
+  if (d.photo_url) {
+    document.getElementById("edPhotoPreviewImg").src = fixPhotoUrl(d.photo_url);
+    previewWrap.style.display = "flex";
+  } else {
+    previewWrap.style.display = "none";
+  }
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("editDeviceModal")).show();
+};
+
+window.markPhotoForRemoval = function() {
+  edRemovePhoto = true;
+  document.getElementById("edPhotoPreviewWrap").style.display = "none";
+};
+
+window.submitEditDevice = async function() {
+  const id          = document.getElementById("edDeviceRowId").value;
+  const name        = document.getElementById("edDeviceName").value.trim();
+  const location    = document.getElementById("edDeviceLocation").value.trim();
+  const description = document.getElementById("edDeviceDescription").value.trim();
+  const photoFile    = document.getElementById("edDevicePhoto").files[0];
+  const errEl = document.getElementById("edError");
+  errEl.style.display = "none";
+
+  if (!name) { errEl.textContent = "Name is required."; errEl.style.display = "block"; return; }
+
+  const btn = document.getElementById("edSubmitBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<i class="bi bi-hourglass-split"></i> Saving…`;
+
+  try {
+    const form = new FormData();
+    // Laravel method-spoofing: a real HTTP PUT can't carry file uploads
+    // reliably, so we POST with _method=PUT instead — Laravel treats
+    // this exactly like a PUT request on the backend.
+    form.append("_method", "PUT");
+    form.append("name", name);
+    if (location)    form.append("location", location);
+    if (description) form.append("description", description);
+    if (photoFile)    form.append("photo", photoFile);
+    if (edRemovePhoto) form.append("remove_photo", "1");
+
+    const res  = await fetch(`${API_URL}/energy-devices/${id}`, {
+      method: "POST",
+      headers: authHeaders(false),
+      body: form,
+    });
+    const data = await res.json();
+    if (!res.ok || !data.status) throw new Error(data.message || "Failed to save changes");
+
+    toast("success", "Device updated", `${name} has been saved.`);
+    bootstrap.Modal.getInstance(document.getElementById("editDeviceModal")).hide();
+    loadDevices();
+  } catch(err) {
+    errEl.textContent = "Couldn't save: " + err.message;
+    errEl.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-check2"></i> Save Changes`;
+  }
+};
+
+window.deleteDevice = async function(id, name) {
+  if (!confirm(`Remove "${name}"? This also deletes all of its stored readings.`)) return;
+  try {
+    const res  = await fetch(`${API_URL}/energy-devices/${id}`, { method: "DELETE", headers: authHeaders(false) });
+    const data = await res.json();
+    if (!res.ok || !data.status) throw new Error(data.message || "Failed to delete");
+    toast("success", "Device removed", `${name} has been deleted.`);
+    loadDevices();
+  } catch(err) {
+    toast("error", "Delete failed", err.message);
+  }
+};
+
+// ══════════════════════════════════════════════════════════
+// READING HISTORY — date-wise, from the database
+// ══════════════════════════════════════════════════════════
+let historyDeviceUid = "";
+let historyRowsCache = [];
+
+function populateHistoryDeviceSelect() {
+  const sel = document.getElementById("historyDeviceSelect");
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">Select device…</option>` +
+    devicesCache.map(d => `<option value="${esc(d.device_uid)}">${esc(d.name)}</option>`).join("");
+  if (prev && devicesCache.some(d => d.device_uid === prev)) sel.value = prev;
+}
+
+window.viewDeviceHistory = function(uid) {
+  document.getElementById("historyDeviceSelect").value = uid;
+  document.getElementById("historyDate").value = document.getElementById("historyDate").value || todayISO();
+  loadHistoryReadings();
+  document.querySelector(".panel").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+window.shiftHistoryDate = function(n) {
+  const input = document.getElementById("historyDate");
+  const d = new Date((input.value || todayISO()) + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  input.value = toLocalISO(d);
+  loadHistoryReadings();
+};
+
+// ── Firebase helpers (used only for "today", to get fresher-than-DB data) ──
+function normalizeEpoch(ts) {
+  if (ts === null || ts === undefined || ts === "") return null;
+  const n = Number(ts);
+  if (isNaN(n) || n <= 0) return null;
+  return n < 10000000000 ? n * 1000 : n; // seconds → ms if needed
+}
+
+async function fetchFirebaseLogsForDate(uid, date) {
+  const url = `${FIREBASE_BASE_URL}/devices/${encodeURIComponent(uid)}/logs.json`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
+  const data = await res.json();
+  if (!data) return [];
+
+  return Object.values(data)
+    .map(log => {
+      const tsRaw = log.ts ?? log.timestamp ?? log.lastSeen ?? null;
+      const ts = normalizeEpoch(tsRaw);
+      return {
+        ts,
+        voltage: parseFloat(log.voltage ?? log.v),
+        current: parseFloat(log.current ?? log.c),
+        power:   parseFloat(log.power   ?? log.p),
+        energy:  parseFloat(log.energy  ?? log.e),
+      };
+    })
+    .filter(r => r.ts && toLocalISO(new Date(r.ts)) === date)
+    .sort((a, b) => a.ts - b.ts);
+}
+
+function computeSummary(rows) {
+  if (!rows.length) return { count: 0, avg_voltage: 0, avg_current: 0, peak_power: 0 };
+  const avg = key => rows.reduce((s, r) => s + (isNaN(r[key]) ? 0 : r[key]), 0) / rows.length;
+  const max = key => Math.max(...rows.map(r => isNaN(r[key]) ? -Infinity : r[key]));
+  return {
+    count: rows.length,
+    avg_voltage: avg("voltage"),
+    avg_current: avg("current"),
+    peak_power: max("power"),
+  };
+}
+
+window.loadHistoryReadings = async function() {
+  const uid  = document.getElementById("historyDeviceSelect").value;
+  const date = document.getElementById("historyDate").value || todayISO();
+  const body = document.getElementById("historyBody");
+  const summaryRow = document.getElementById("historySummaryRow");
+  const exportBtn = document.getElementById("historyExportBtn");
+  const sourceBadge = document.getElementById("historySourceBadge");
+
+  historyDeviceUid = uid;
+
+  if (!uid) {
+    body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-calendar3"></i><p>Select a device and a date to see its readings.</p></div></td></tr>`;
+    document.getElementById("historyRecordCountLabel").textContent = "Pick a device and a date";
+    summaryRow.style.display = "none";
+    exportBtn.disabled = true;
+    sourceBadge.style.display = "none";
+    historyRowsCache = [];
+    return;
+  }
+
+  const isToday = date === todayISO();
+  sourceBadge.style.display = "inline-flex";
+  sourceBadge.innerHTML = isToday
+    ? `<i class="bi bi-lightning-charge-fill"></i> Live — Firebase`
+    : `<i class="bi bi-database-fill"></i> Database`;
+
+  body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-hourglass-split"></i><p>Loading readings…</p></div></td></tr>`;
+  document.getElementById("historyRecordCountLabel").textContent = "Loading…";
+
+  try {
+    let rows, summary;
+
+    if (isToday) {
+      // Today → straight from Firebase, so it's as fresh as possible
+      // (the DB only catches up every few minutes via the sync job).
+      rows = await fetchFirebaseLogsForDate(uid, date);
+      summary = computeSummary(rows);
+    } else {
+      // Any earlier date → from the database (already synced, stable).
+      const res  = await fetch(`${API_URL}/energy-devices/${encodeURIComponent(uid)}/readings?date=${date}`, { headers: authHeaders(false) });
+      const data = await res.json();
+      if (!data.status) throw new Error(data.message || "Failed to load readings");
+
+      rows = (data.rows || []).map(r => ({
+        ts: new Date(r.recorded_at).getTime(),
+        voltage: r.voltage,
+        current: r.current,
+        power: r.power,
+        energy: r.energy,
+      }));
+      summary = data.summary || computeSummary(rows);
+    }
+
+    historyRowsCache = rows;
+
+    const label = new Date(date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-calendar-x"></i><p>No readings for ${label}</p></div></td></tr>`;
+      document.getElementById("historyRecordCountLabel").textContent = `0 readings on ${label}`;
+      summaryRow.style.display = "none";
+      exportBtn.disabled = true;
+      return;
+    }
+
+    body.innerHTML = rows.map(r => `
+      <tr>
+        <td>${new Date(r.ts).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true })}</td>
+        <td>${fmtNum(r.voltage, 1)}</td>
+        <td>${fmtNum(r.current, 2)}</td>
+        <td>${fmtNum(r.power, 1)}</td>
+        <td>${fmtNum(r.energy, 3)}</td>
+      </tr>`).join("");
+
+    document.getElementById("historyRecordCountLabel").textContent = `${rows.length} readings on ${label}`;
+
+    document.getElementById("histCount").textContent  = summary.count ?? rows.length;
+    document.getElementById("histAvgV").textContent    = fmtNum(summary.avg_voltage, 1) + " V";
+    document.getElementById("histAvgC").textContent    = fmtNum(summary.avg_current, 2) + " A";
+    document.getElementById("histMaxP").textContent    = fmtNum(summary.peak_power, 1) + " W";
+    summaryRow.style.display = "grid";
+    exportBtn.disabled = false;
+
+  } catch(err) {
+    body.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>Failed to load: ${esc(err.message)}</p></div></td></tr>`;
+    document.getElementById("historyRecordCountLabel").textContent = "Failed to load";
+  }
+};
+
+// Wired up here — AFTER loadHistoryReadings is defined above — so the
+// listener isn't registered with an undefined reference.
+document.getElementById("historyDate").addEventListener("change", loadHistoryReadings);
+document.getElementById("historyDate").value = todayISO();
+
+window.exportHistoryCSV = function() {
+  if (!historyRowsCache.length) return;
+  const header = "Timestamp,Voltage(V),Current(A),Power(W),Energy(kWh)\n";
+  const rows = historyRowsCache.map(r =>
+    `"${new Date(r.ts).toLocaleString("en-IN")}",${fmtNum(r.voltage,1)},${fmtNum(r.current,2)},${fmtNum(r.power,1)},${fmtNum(r.energy,3)}`
+  ).join("\n");
+  const blob = new Blob([header + rows], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `energy-readings-${historyDeviceUid}-${document.getElementById("historyDate").value}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+// ── Boot ──
+loadDevices();
+// Refresh the device cards (latest reading / online status) periodically.
+setInterval(loadDevices, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Ticket Detail</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --amber:       #d97706;
+  --amber-light: #fffbeb;
+  --purple:      #7c3aed;
+  --purple-light:#f3f0ff;
+  --bg:          #f0f2f8;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); margin: 0; }
+
+/* ── TOP BAR ── */
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 10px 22px; margin: -24px -24px 20px; font-size: 12.5px;
+}
+.top-bar-left { display: flex; align-items: center; gap: 16px; }
+.top-bar a { color: var(--blue-main); text-decoration: none; font-weight: 600; display:flex; align-items:center; gap:6px; }
+.top-bar a:hover { text-decoration: underline; }
+.top-bar .close-btn { color: var(--text-muted); font-size: 16px; text-decoration:none; }
+
+/* ── HEADER ── */
+.ticket-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+.ticket-header-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 260px; }
+.ticket-star { color: var(--red); font-size: 18px; margin-top: 4px; }
+.ticket-id-lbl { font-size: 13px; font-weight: 800; color: var(--blue-main); }
+.ticket-title { font-size: 19px; font-weight: 800; color: var(--text-main); margin: 2px 0 0; line-height: 1.35; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--border);
+  background: var(--white); color: var(--text-main); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.btn-ghost:hover { border-color: var(--blue-main); color: var(--blue-main); background: var(--blue-light); }
+.btn-ghost.primary { background: var(--blue-main); border-color: var(--blue-main); color: #fff; }
+.btn-ghost.primary:hover { opacity: .9; color:#fff; }
+
+/* ── LAYOUT ── */
+.ticket-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .ticket-layout { grid-template-columns: 1fr; } }
+
+/* ── SIDEBAR (info panel, mirrors the reference screenshot) ── */
+.info-panel { background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.info-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #f3f4f6; font-size: 12.5px; }
+.info-row:last-child { border-bottom: none; }
+.info-row .lbl { color: var(--text-muted); font-weight: 600; flex-shrink: 0; }
+.info-row .val { color: var(--text-main); font-weight: 700; text-align: right; }
+.info-row .val.link { color: var(--blue-main); }
+.info-row .val.empty { color: #c7cbd3; font-weight: 400; }
+
+.attach-panel { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-top: 16px; }
+.attach-panel-title { font-size: 12.5px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.attach-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 6px 0; }
+.attach-item a { color: var(--blue-main); text-decoration: none; font-weight: 600; }
+.attach-item a:hover { text-decoration: underline; }
+.attach-meta { font-size: 11px; color: var(--text-muted); margin-left: 22px; margin-top: -4px; }
+
+/* ── MAIN CONTENT ── */
+.main-panel { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; }
+.ticket-desc { font-size: 13.5px; color: var(--text-main); line-height: 1.7; white-space: pre-wrap; }
+.ticket-desc p { margin: 0 0 14px; }
+
+.desc-screenshot-wrap { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 16px; background: #fafbff; }
+.desc-screenshot-wrap img { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; }
+.desc-screenshot-caption { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; }
+
+.section-divider { display: flex; align-items: center; gap: 12px; margin: 26px 0 14px; }
+.section-divider h2 { font-size: 13.5px; font-weight: 800; color: var(--text-main); margin: 0; white-space: nowrap; }
+.section-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); margin: 0; }
+
+.activity-item { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f3f4f6; }
+.activity-item:last-child { border-bottom: none; }
+.activity-avatar { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.activity-body { flex: 1; }
+.activity-head { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+.activity-head span { font-weight: 500; color: var(--text-muted); }
+.activity-text { font-size: 13px; color: var(--text-main); margin-top: 3px; }
+.activity-time { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+.comment-box { margin-top: 16px; }
+.comment-box textarea {
+  width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; outline: none; resize: vertical;
+}
+.comment-box textarea:focus { border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.1); }
+.comment-box-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+.bdg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.bdg-new      { background: var(--purple-light); color: var(--purple); }
+.bdg-accepted { background: #dbeafe; color: #1d4ed8; }
+.bdg-progress { background: var(--amber-light); color: var(--amber); }
+.bdg-resolved { background: var(--green-light); color: var(--green); }
+.bdg-closed   { background: #f3f4f6; color: var(--text-muted); }
+
+.not-found { padding: 60px 24px; text-align: center; }
+.not-found i { font-size: 40px; color: #d1d5db; margin-bottom: 12px; display: block; }
+</style>
+</head>
+<body>
+
+<main class="ems-main" style="padding:24px">
+
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <a href="#" onclick="window.open(location.href,'_blank');return false;"><i class="bi bi-box-arrow-up-right"></i> Open in new window</a>
+      <a href="tickets.html">Next ticket <i class="bi bi-chevron-right"></i></a>
+    </div>
+    <a class="close-btn" href="tickets.html"><i class="bi bi-x-lg"></i></a>
+  </div>
+
+  <div id="ticketRoot">
+    <div class="not-found"><i class="bi bi-hourglass-split"></i><p>Loading ticket…</p></div>
+  </div>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// ⚠️ DUMMY DATA — placeholder screen only, no backend wired up yet.
+// Once AdminTicketsController + /admin/tickets/{id} exists, swap
+// findTicket() for a fetch() call the same way tasks.html does.
+// ══════════════════════════════════════════════════════════
+const DUMMY_TICKETS = {
+  "CKMC-8984": {
+    id: "CKMC-8984",
+    title: "URGENT FIX the issue of Auto Email Report Edit Page.",
+    status: "Accepted",
+    priority: "Highest",
+    created_on: "2026-07-16 19:51",
+    reported_by: "Binesh Johnson",
+    assigned_to: "Selestin",
+    component: "",
+    milestone: "Auto Email Reports",
+    plan_level: "None",
+    permission_type: "None",
+    due_date: "2026-07-17",
+    estimated_time: "",
+    responsible_2: "Dyson Francis",
+    start_date: "2026-07-16",
+    tags: "",
+    description: [
+      "Hi Selestin,",
+      "Is it working Edit option perfectly. Please confirm. It seems conflicting edit data. Please fix the issues urgently. I need to set this weekend for delivery the auto emails.",
+      "NOTE: Please remove the \"Online\" option from this Add/Edit page.",
+      "I attached the screenshot for your reference."
+    ],
+    attachments: [{ name: "Screenshot 2026-07-16 194430.png", meta: "Added by bjohnson on 2026-07-16" }],
+    activity: [
+      { user: "Binesh Johnson", action: "created this ticket", time: "2026-07-16 19:51" },
+      { user: "Selestin", action: "changed status from New to Accepted", time: "2026-07-16 20:05" },
+    ]
+  },
+  "CKMC-8981": {
+    id: "CKMC-8981", title: "Mobile responsiveness broken on Employees attendance calendar",
+    status: "In Progress", priority: "High", created_on: "2026-07-15 11:20", reported_by: "Arya Menon",
+    assigned_to: "Dyson Francis", component: "employees.html", milestone: "employees.html", plan_level: "None",
+    permission_type: "None", due_date: "2026-07-18", estimated_time: "4h", responsible_2: "Selestin",
+    start_date: "2026-07-15", tags: "mobile, calendar",
+    description: ["Calendar grid overflows on screens under 400px — the day cells overlap the department dropdown."],
+    attachments: [], activity: [{ user: "Arya Menon", action: "created this ticket", time: "2026-07-15 11:20" }]
+  },
+  "CKMC-8976": {
+    id: "CKMC-8976", title: "Add export to PDF option for monthly attendance report",
+    status: "New", priority: "Normal", created_on: "2026-07-14 09:40", reported_by: "Raji Nair",
+    assigned_to: "Selestin", component: "Reports", milestone: "Reports", plan_level: "None",
+    permission_type: "None", due_date: "2026-07-22", estimated_time: "", responsible_2: "",
+    start_date: "", tags: "export",
+    description: ["Currently only Excel export exists. Need a PDF option alongside it for HR sharing."],
+    attachments: [], activity: [{ user: "Raji Nair", action: "created this ticket", time: "2026-07-14 09:40" }]
+  },
+  "CKMC-8965": {
+    id: "CKMC-8965", title: "Firebase device offline logs not syncing after reconnect",
+    status: "Accepted", priority: "High", created_on: "2026-07-13 15:02", reported_by: "Binesh Johnson",
+    assigned_to: "Dyson Francis", component: "Attendance Sync", milestone: "Attendance Sync", plan_level: "None",
+    permission_type: "None", due_date: "2026-07-19", estimated_time: "6h", responsible_2: "Selestin",
+    start_date: "2026-07-14", tags: "firebase, sync",
+    description: ["offlineLogs count stays stuck after the device comes back online — logs eventually appear but the badge doesn't clear."],
+    attachments: [], activity: [{ user: "Binesh Johnson", action: "created this ticket", time: "2026-07-13 15:02" }]
+  },
+  "CKMC-8952": {
+    id: "CKMC-8952", title: "Holiday calendar shows wrong department scope for Dept Admin",
+    status: "Resolved", priority: "Normal", created_on: "2026-07-05 10:10", reported_by: "Arya Menon",
+    assigned_to: "Selestin", component: "holidays.html", milestone: "holidays.html", plan_level: "None",
+    permission_type: "None", due_date: "2026-07-10", estimated_time: "2h", responsible_2: "",
+    start_date: "2026-07-06", tags: "",
+    description: ["Fixed — was reading department_id from the wrong localStorage key."],
+    attachments: [], activity: [
+      { user: "Arya Menon", action: "created this ticket", time: "2026-07-05 10:10" },
+      { user: "Selestin", action: "marked as Resolved", time: "2026-07-09 17:30" },
+    ]
+  },
+  "CKMC-8948": {
+    id: "CKMC-8948", title: "Leave request rejection reason not showing in employee view",
+    status: "Resolved", priority: "Low", created_on: "2026-07-02 12:00", reported_by: "Dyson Francis",
+    assigned_to: "Selestin", component: "Leave/WFH", milestone: "Leave/WFH", plan_level: "None",
+    permission_type: "None", due_date: "2026-07-08", estimated_time: "1h", responsible_2: "",
+    start_date: "2026-07-03", tags: "",
+    description: ["Fixed — admin_reason field wasn't being returned by the review endpoint."],
+    attachments: [], activity: [{ user: "Dyson Francis", action: "created this ticket", time: "2026-07-02 12:00" }]
+  },
+  "CKMC-8930": {
+    id: "CKMC-8930", title: "Login page: remember-me checkbox not persisting session",
+    status: "Closed", priority: "Low", created_on: "2026-06-25 08:15", reported_by: "Raji Nair",
+    assigned_to: "Dyson Francis", component: "Auth", milestone: "Auth", plan_level: "None",
+    permission_type: "None", due_date: "2026-06-29", estimated_time: "", responsible_2: "",
+    start_date: "", tags: "",
+    description: ["Closed — working as intended, session length is controlled server-side regardless of the checkbox."],
+    attachments: [], activity: [{ user: "Raji Nair", action: "created this ticket", time: "2026-06-25 08:15" }]
+  },
+  "CKMC-8918": {
+    id: "CKMC-8918", title: "Task attachment upload fails for files over 5MB",
+    status: "In Progress", priority: "High", created_on: "2026-07-11 14:45", reported_by: "Binesh Johnson",
+    assigned_to: "Selestin", component: "Task Assignment", milestone: "Task Assignment", plan_level: "None",
+    permission_type: "None", due_date: "2026-07-20", estimated_time: "3h", responsible_2: "",
+    start_date: "2026-07-12", tags: "upload",
+    description: ["Need to confirm the PHP upload_max_filesize / post_max_size on the API server, then raise the frontend limit to match."],
+    attachments: [], activity: [{ user: "Binesh Johnson", action: "created this ticket", time: "2026-07-11 14:45" }]
+  },
+};
+
+const COLORS = ["#1a5dc8","#16a34a","#d97706","#dc2626","#7c3aed","#0891b2","#be185d","#065f46"];
+function avatarColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h<<5)-h);
+  return COLORS[Math.abs(h) % COLORS.length];
+}
+function initials(name) {
+  const p = (name||"?").trim().split(" ");
+  return (p[0][0]+(p[1]?.[0]||"")).toUpperCase();
+}
+function statusBadge(status) {
+  const map = {
+    "New":          `<span class="bdg bdg-new"><i class="bi bi-stars"></i> New</span>`,
+    "Accepted":     `<span class="bdg bdg-accepted"><i class="bi bi-check2"></i> Accepted</span>`,
+    "In Progress":  `<span class="bdg bdg-progress"><i class="bi bi-arrow-repeat"></i> In Progress</span>`,
+    "Resolved":     `<span class="bdg bdg-resolved"><i class="bi bi-check-circle-fill"></i> Resolved</span>`,
+    "Closed":       `<span class="bdg bdg-closed"><i class="bi bi-lock-fill"></i> Closed</span>`,
+  };
+  return map[status] || status;
+}
+function val(v) {
+  return v ? v : `<span class="val empty">—</span>`;
+}
+function infoRow(lbl, v, cls) {
+  return `<div class="info-row"><span class="lbl">${lbl}</span><span class="val ${cls||''}">${v ? v : '<span class="empty">select</span>'}</span></div>`;
+}
+
+function render() {
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id");
+  const t  = id ? DUMMY_TICKETS[id] : null;
+  const root = document.getElementById("ticketRoot");
+
+  if (!t) {
+    root.innerHTML = `
+      <div class="not-found">
+        <i class="bi bi-ticket-perforated"></i>
+        <p>Ticket not found. <a href="tickets.html">Back to all tickets</a></p>
+      </div>`;
+    return;
+  }
+
+  document.title = `EMS – ${t.id}`;
+
+  root.innerHTML = `
+    <div class="ticket-header">
+      <div class="ticket-header-left">
+        <i class="bi bi-star-fill ticket-star"></i>
+        <div>
+          <div class="ticket-id-lbl">${t.id}</div>
+          <h1 class="ticket-title">${t.title}</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost"><i class="bi bi-pencil"></i> Edit</button>
+        <button class="btn-ghost"><i class="bi bi-copy"></i> Clone</button>
+        <button class="btn-ghost primary"><i class="bi bi-chat-left-text"></i> Comment</button>
+      </div>
+    </div>
+
+    <div class="ticket-layout">
+      <div>
+        <div class="info-panel">
+          <div class="info-row"><span class="lbl">Created on</span><span class="val">${t.created_on}</span></div>
+          <div class="info-row"><span class="lbl">Reported by</span><span class="val link">${t.reported_by}</span></div>
+          <div class="info-row"><span class="lbl">Status</span><span class="val">${statusBadge(t.status)}</span></div>
+          <div class="info-row"><span class="lbl">Priority</span><span class="val">${t.priority}</span></div>
+          <div class="info-row"><span class="lbl">Assigned to</span><span class="val link">${t.assigned_to}</span></div>
+          ${infoRow("Component", t.component)}
+          <div class="info-row"><span class="lbl">Milestone</span><span class="val link">${t.milestone}</span></div>
+          ${infoRow("Plan Level", t.plan_level)}
+          ${infoRow("Permission type", t.permission_type)}
+          <div class="info-row"><span class="lbl">Due Date</span><span class="val">${t.due_date || '<span class="empty">select</span>'}</span></div>
+          ${infoRow("Estimated Time", t.estimated_time)}
+          ${infoRow("Responsible 2", t.responsible_2, "link")}
+          <div class="info-row"><span class="lbl">Start Date</span><span class="val">${t.start_date || '<span class="empty">select</span>'}</span></div>
+          ${infoRow("Tags", t.tags)}
+        </div>
+
+        <div class="attach-panel">
+          <div class="attach-panel-title">Attachments</div>
+          ${t.attachments.length ? t.attachments.map(a => `
+            <div class="attach-item"><i class="bi bi-file-earmark-image"></i><a href="#">${a.name}</a></div>
+            <div class="attach-meta">${a.meta}</div>
+          `).join("") : `<div style="font-size:12px;color:var(--text-muted)">No attachments</div>`}
+        </div>
+      </div>
+
+      <div class="main-panel">
+        <div class="ticket-desc">
+          ${t.description.map(p => `<p>${p}</p>`).join("")}
+        </div>
+
+        ${t.id === "CKMC-8984" ? `
+        <div class="desc-screenshot-wrap">
+          <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&q=60" alt="Referenced screenshot placeholder">
+          <div class="desc-screenshot-caption">Screenshot 2026-07-16 194430.png — referenced in the description above</div>
+        </div>` : ``}
+
+        <div class="section-divider"><h2>Activity</h2><hr></div>
+        ${t.activity.map(a => `
+          <div class="activity-item">
+            <div class="activity-avatar" style="background:${avatarColor(a.user)}">${initials(a.user)}</div>
+            <div class="activity-body">
+              <div class="activity-head">${a.user} <span>${a.action}</span></div>
+              <div class="activity-time">${a.time}</div>
+            </div>
+          </div>
+        `).join("")}
+
+        <div class="comment-box">
+          <textarea rows="3" placeholder="Add a comment…"></textarea>
+          <div class="comment-box-actions">
+            <button class="btn-ghost primary"><i class="bi bi-send"></i> Add Comment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>

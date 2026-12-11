@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Add Company</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<script src="menubar.js?=v4" data-page="companies"></script>
+
+<style>
+:root {
+  --blue-main: #1a5dc8; --blue-light: #e8f0fd;
+  --text-main: #111827; --text-muted: #6b7280;
+  --border: #e5e7eb; --white: #ffffff;
+  --red: #dc2626; --red-light: #fef2f2;
+  --green: #16a34a; --green-light: #f0fdf4;
+  --amber: #d97706; --amber-light: #fef3c7;
+}
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f5f6fa; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.breadcrumb-bar { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.panel { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; animation: fadeUp .4s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+.panel-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.panel-icon { width:40px; height:40px; border-radius:10px; background:var(--blue-light); color:var(--blue-main); display:flex; align-items:center; justify-content:center; font-size:18px; }
+.panel-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.panel-sub   { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.panel-body  { padding: 28px 24px; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .7px; color: var(--blue-main);
+  padding-bottom: 8px; margin-bottom: 16px;
+  border-bottom: 2px solid var(--blue-light);
+  display: flex; align-items: center; gap: 7px;
+}
+
+.form-label { font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; display: block; }
+.form-label .req { color: var(--red); margin-left: 2px; }
+.form-control, .form-select {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; border-radius: 9px;
+  border: 1.5px solid var(--border); padding: 9px 13px;
+  transition: border-color .2s, box-shadow .2s; color: var(--text-main);
+}
+.form-control:focus, .form-select:focus { border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.12); outline: none; }
+.form-control.is-invalid { border-color: var(--red); }
+.invalid-feedback { font-size: 11.5px; color: var(--red); margin-top: 4px; }
+.input-icon-wrap { position: relative; }
+.input-icon-wrap .bi { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; }
+.input-icon-wrap .form-control { padding-left: 36px; }
+
+/* device card */
+.device-card {
+  border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; cursor: pointer; transition: all .2s;
+  display: flex; align-items: center; gap: 12px;
+}
+.device-card:hover { border-color: var(--blue-main); background: var(--blue-light); }
+.device-card.selected { border-color: var(--blue-main); background: var(--blue-light); }
+.device-card.selected .dc-icon { background: var(--blue-main); color: #fff; }
+.dc-icon {
+  width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0;
+  background: #f3f4f6; color: var(--text-muted);
+  display: flex; align-items: center; justify-content: center; font-size: 17px;
+  transition: all .2s;
+}
+.dc-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
+.dc-uid  { font-size: 11px; color: var(--text-muted); margin-top: 1px; font-family: monospace; }
+.dc-check { margin-left: auto; color: var(--blue-main); font-size: 18px; display: none; }
+.device-card.selected .dc-check { display: block; }
+
+.device-none {
+  text-align: center; padding: 24px; color: var(--text-muted);
+  background: #fafbfc; border-radius: 10px; border: 1.5px dashed var(--border);
+  font-size: 13px;
+}
+
+/* status badge */
+.badge-unassigned { background: var(--green-light); color: var(--green); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+
+.btn-save {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 28px; border-radius: 9px;
+  background: var(--blue-main); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px; font-weight: 700; border: none; cursor: pointer;
+  transition: all .2s; box-shadow: 0 2px 8px rgba(26,93,200,.25);
+}
+.btn-save:hover:not(:disabled) { background: #1450b0; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,93,200,.35); }
+.btn-save:disabled { opacity: .65; cursor: not-allowed; }
+.btn-cancel {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 9px;
+  background: #f3f4f6; color: var(--text-main); font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px; font-weight: 600; border: 1.5px solid var(--border); cursor: pointer; transition: all .2s;
+}
+.btn-cancel:hover { background: var(--border); }
+
+.toast-container { position: fixed; top: 20px; right: 24px; z-index: 9999; }
+.ems-toast { display: flex; align-items: flex-start; gap: 12px; min-width: 300px; max-width: 380px; background: var(--white); border-radius: 12px; border: 1px solid var(--border); padding: 14px 16px; box-shadow: 0 8px 32px rgba(0,0,0,.12); animation: slideIn .3s ease both; }
+.ems-toast.hide { animation: slideOut .3s ease both; }
+@keyframes slideIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+@keyframes slideOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(40px); } }
+.toast-icon { width:34px; height:34px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.toast-icon.success { background:var(--green-light); color:var(--green); }
+.toast-icon.error   { background:var(--red-light);   color:var(--red); }
+.toast-title { font-size:13px; font-weight:700; color:var(--text-main); }
+.toast-msg   { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+@media (max-width: 768px) {
+  .panel-body { padding: 20px 16px; }
+  .btn-save, .btn-cancel { width: 100%; justify-content: center; }
+  .btn-row { flex-direction: column-reverse; gap: 10px !important; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb-bar">
+        <span>Home</span>
+        <i class="bi bi-chevron-right"></i>
+        <a href="companies.html">Companies</a>
+        <i class="bi bi-chevron-right"></i>
+        <span>Add Company</span>
+      </div>
+      <h1>Add Company</h1>
+      <p>Create a new company and assign a device</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-icon"><i class="bi bi-building-add"></i></div>
+      <div>
+        <div class="panel-title">New Company Registration</div>
+        <div class="panel-sub">Fields marked <span style="color:var(--red)">*</span> are required</div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <form id="addCompanyForm" novalidate>
+
+        <!-- ── Company Details ── -->
+        <div class="section-label"><i class="bi bi-building"></i> Company Details</div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Company Name <span class="req">*</span></label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-building"></i>
+              <input type="text" id="companyName" class="form-control" placeholder="e.g. Acme Corporation">
+            </div>
+            <div class="invalid-feedback" id="err-companyName"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Company Email <span class="req">*</span></label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-envelope"></i>
+              <input type="email" id="companyEmail" class="form-control" placeholder="info@company.com">
+            </div>
+            <div class="invalid-feedback" id="err-companyEmail"></div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-telephone"></i>
+              <input type="text" id="companyPhone" class="form-control" placeholder="+91 98765 43210">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Website</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-globe"></i>
+              <input type="text" id="companyWebsite" class="form-control" placeholder="https://www.company.com">
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea id="companyAddress" class="form-control" rows="2" placeholder="Full address…"></textarea>
+          </div>
+        </div>
+
+        <!-- ── Device Assignment ── -->
+        <div class="section-label"><i class="bi bi-cpu"></i> Assign Device <span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">(optional)</span></div>
+
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
+          <i class="bi bi-info-circle text-primary me-1"></i>
+          താഴെ കാണുന്നവ ഇതുവരെ ഒരു companyക്കും assign ചെയ്യാത്ത devices ആണ്. ഒന്ന് select ചെയ്‌താൽ ഈ company-യുടെ Main Branch-ന് assign ആകും.
+        </p>
+
+        <div id="deviceList">
+          <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">
+            <span class="spinner-border spinner-border-sm text-primary me-2"></span>Loading devices...
+          </div>
+        </div>
+        <input type="hidden" id="selectedDeviceUid" value="">
+
+        <hr style="border:none;border-top:1px dashed var(--border);margin:28px 0">
+
+        <div class="d-flex align-items-center gap-3 btn-row">
+          <button type="submit" class="btn-save" id="submitBtn">
+            <i class="bi bi-check2-circle"></i> Create Company
+          </button>
+          <button type="button" class="btn-cancel" onclick="window.location.href='companies.html'">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyDMnOZimurF5d3v5w8mCpuOw3mftlkowTg",
+  authDomain: "disag-ams.firebaseapp.com",
+  databaseURL: "https://disag-ams-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "disag-ams",
+  storageBucket: "disag-ams.firebasestorage.app",
+  messagingSenderId: "376768408779",
+  appId: "1:376768408779:web:0bbf04a89801d47148ff4e"
+});
+const db = getDatabase(app);
+
+// Fetch Firebase device UIDs and expose globally
+window.getFirebaseDeviceUids = async function() {
+  try {
+    const snap = await get(ref(db, "devices"));
+    if (!snap.exists()) return [];
+    return Object.keys(snap.val()); // ["0e3c4f943db50534", "e063a0bc0cd124ad", ...]
+  } catch(e) {
+    console.error("Firebase error:", e);
+    return [];
+  }
+};
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_URL = "https://emsapi.disagglobal.com/api";
+const token   = localStorage.getItem("token");
+if (!token) window.location.href = "index.html";
+const authHeaders = {
+  "Content-Type": "application/json",
+  "Accept": "application/json",
+  "Authorization": "Bearer " + token
+};
+
+/* ══════════════════════════
+   LOAD UNASSIGNED DEVICES
+   Firebase UIDs → cross-check DB → show unassigned
+══════════════════════════ */
+async function loadUnassignedDevices() {
+  const container = document.getElementById("deviceList");
+
+  // Wait for Firebase module to be ready
+  let attempts = 0;
+  while (!window.getFirebaseDeviceUids && attempts < 20) {
+    await new Promise(r => setTimeout(r, 200));
+    attempts++;
+  }
+
+  try {
+    // 1. Get all device UIDs from Firebase
+    const fbUids = await window.getFirebaseDeviceUids();
+    if (!fbUids.length) {
+      container.innerHTML = `<div class="device-none"><i class="bi bi-cpu" style="font-size:28px;opacity:.3;display:block;margin-bottom:8px"></i>No devices found in Firebase</div>`;
+      return;
+    }
+
+    // 2. Get all DB devices via authenticated API
+    const res  = await fetch(API_URL + "/devices/list", {
+      headers: { Accept: "application/json", Authorization: "Bearer " + token }
+    });
+    const data = await res.json();
+    const dbDevices = Array.isArray(data.devices) ? data.devices : [];
+
+    // Build map: device_uid → DB record
+    const dbMap = {};
+    dbDevices.forEach(d => { dbMap[d["Device UID"]] = d; });
+
+    // 3. Filter: Firebase UIDs where company_id is null or not in DB
+    const unassigned = fbUids.filter(uid => {
+      const dbDev = dbMap[uid];
+      // Not in DB at all, OR company_id is null/empty
+      return !dbDev || !dbDev["Company ID"];
+    });
+
+    if (!unassigned.length) {
+      container.innerHTML = `<div class="device-none"><i class="bi bi-check-circle" style="font-size:28px;color:var(--green);opacity:.6;display:block;margin-bottom:8px"></i>All devices are already assigned to companies</div>`;
+      return;
+    }
+
+    // 4. Render device cards
+    let html = '<div class="row g-3">';
+    unassigned.forEach(uid => {
+      const dbDev = dbMap[uid];
+      const name  = dbDev ? (dbDev["Device Name"] || "Unknown Device") : "Unknown Device";
+      const dep   = dbDev ? (dbDev["Device Department"] || "—") : "—";
+      html += `
+        <div class="col-md-6">
+          <div class="device-card" id="dc_${uid}" onclick="selectDevice('${uid}', '${name}')">
+            <div class="dc-icon"><i class="bi bi-cpu-fill"></i></div>
+            <div>
+              <div class="dc-name">${name} <span class="badge-unassigned">Unassigned</span></div>
+              <div class="dc-uid">${uid}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px"><i class="bi bi-diagram-3 me-1"></i>${dep}</div>
+            </div>
+            <i class="bi bi-check-circle-fill dc-check"></i>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+
+  } catch(e) {
+    container.innerHTML = `<div class="device-none" style="color:var(--red)"><i class="bi bi-exclamation-circle me-2"></i>Failed to load devices</div>`;
+  }
+}
+
+function selectDevice(uid, name) {
+  // Deselect all
+  document.querySelectorAll(".device-card").forEach(c => c.classList.remove("selected"));
+  const current = document.getElementById("selectedDeviceUid").value;
+  if (current === uid) {
+    // Toggle off
+    document.getElementById("selectedDeviceUid").value = "";
+  } else {
+    document.getElementById("dc_" + uid).classList.add("selected");
+    document.getElementById("selectedDeviceUid").value = uid;
+  }
+}
+
+/* ══════════════════════════
+   TOAST & VALIDATION
+══════════════════════════ */
+function showToast(type, title, msg) {
+  const container = document.getElementById("toastContainer");
+  const div = document.createElement("div");
+  div.className = "ems-toast";
+  div.innerHTML = `
+    <div class="toast-icon ${type}">
+      <i class="bi bi-${type === 'success' ? 'check-circle-fill' : 'exclamation-circle-fill'}"></i>
+    </div>
+    <div><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div>`;
+  container.appendChild(div);
+  setTimeout(() => { div.classList.add("hide"); setTimeout(() => div.remove(), 300); }, 4000);
+}
+
+function setError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("is-invalid");
+  const err = document.getElementById("err-" + id);
+  if (err) err.textContent = msg;
+}
+function clearErrors() {
+  document.querySelectorAll(".form-control").forEach(el => el.classList.remove("is-invalid"));
+  document.querySelectorAll("[id^='err-']").forEach(el => el.textContent = "");
+}
+
+/* ══════════════════════════
+   SUBMIT
+══════════════════════════ */
+document.getElementById("addCompanyForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  clearErrors();
+
+  const companyName    = document.getElementById("companyName").value.trim();
+  const companyEmail   = document.getElementById("companyEmail").value.trim();
+  const companyPhone   = document.getElementById("companyPhone").value.trim();
+  const companyWebsite = document.getElementById("companyWebsite").value.trim();
+  const companyAddress = document.getElementById("companyAddress").value.trim();
+  const deviceUid      = document.getElementById("selectedDeviceUid").value;
+
+  let hasError = false;
+  if (!companyName)  { setError("companyName",  "Company name is required.");      hasError = true; }
+  if (!companyEmail) { setError("companyEmail", "Company email is required.");     hasError = true; }
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(companyEmail)) {
+    setError("companyEmail", "Enter a valid email address."); hasError = true;
+  }
+  if (hasError) return;
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Creating...`;
+
+  try {
+    // Step 1: Create company
+    const payload = {
+      name:    companyName,
+      email:   companyEmail,
+      phone:   companyPhone   || undefined,
+      website: companyWebsite || undefined,
+      address: companyAddress || undefined,
+    };
+
+    const res  = await fetch(API_URL + "/companies", {
+      method: "POST", headers: authHeaders,
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      if (data.errors) {
+        const map = { name: "companyName", email: "companyEmail" };
+        for (const [key, fieldId] of Object.entries(map)) {
+          if (data.errors[key]) setError(fieldId, data.errors[key][0]);
+        }
+        showToast("error", "Validation Error", "Please fix the highlighted fields.");
+      } else {
+        showToast("error", "Failed", data.message || "Something went wrong.");
+      }
+      return;
+    }
+
+    const companyId = data.company?.id;
+
+    // Step 2: Assign device to company if selected
+    if (deviceUid && companyId) {
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Assigning device...`;
+      try {
+        await fetch(API_URL + "/devices/update", {
+          method: "PUT",
+          headers: authHeaders,
+          body: JSON.stringify({ device_uid: deviceUid, company_id: companyId })
+        });
+      } catch(e) {
+        // Device assign failed — non-critical, company already created
+        showToast("error", "Warning", "Company created but device assignment failed.");
+        setTimeout(() => window.location.href = "companies.html", 2500);
+        return;
+      }
+      showToast("success", "Done!", "Company created and device assigned successfully.");
+    } else {
+      showToast("success", "Company Created!", data.message || "Company added successfully.");
+    }
+
+    setTimeout(() => window.location.href = "companies.html", 1800);
+
+  } catch (err) {
+    showToast("error", "Network Error", "Could not connect to the server.");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-check2-circle"></i> Create Company`;
+  }
+});
+
+// Load devices after Firebase module initializes
+window.addEventListener("load", () => setTimeout(loadUnassignedDevices, 500));
+</script>
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Attendance Logs</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="sidebar.js" data-page="attendance"></script>
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --amber:       #d97706;
+  --amber-light: #fffbeb;
+  --red:         #dc2626;
+  --red-light:   #fee2e2;
+  --bg-page:     #f0f2f8;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); margin: 0; }
+
+.page-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+}
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); margin: 0; }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.breadcrumb-bar {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+}
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.info-card {
+  display: flex; flex-wrap: wrap; gap: 24px; align-items: center;
+  background: var(--blue-light); border: 1px solid #c8daf8;
+  border-radius: 12px; padding: 16px 22px; margin-bottom: 20px;
+}
+.info-item { display: flex; flex-direction: column; gap: 2px; }
+.info-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+.info-value { font-size: 14px; font-weight: 700; color: var(--text-main); }
+
+.alert-box {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-radius: 10px; margin-bottom: 20px;
+  font-size: 13px; font-weight: 500;
+}
+.alert-error {
+  background: var(--red-light); border: 1px solid #fecaca;
+  color: var(--red);
+}
+.alert-error i { font-size: 16px; flex-shrink: 0; }
+
+.filter-bar {
+  display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;
+}
+
+.filter-group {
+  display: flex; flex-direction: column; gap: 4px; min-width: 160px;
+}
+.filter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+.filter-select, .filter-input {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 8px 12px; background: var(--white); color: var(--text-main);
+  outline: none; transition: border-color .2s;
+}
+.filter-select:focus, .filter-input:focus { border-color: var(--blue-main); }
+
+.filter-select {
+  cursor: pointer; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%236b7280' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 18px;
+  padding-right: 30px;
+}
+
+.filter-actions {
+  display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap;
+}
+.btn-filter {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  border: none; cursor: pointer; transition: all .2s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.btn-apply  { background: var(--blue-main); color: #fff; }
+.btn-apply:hover { background: #1649a8; }
+.btn-clear  { background: var(--bg-page); color: var(--text-muted); border: 1.5px solid var(--border); }
+.btn-clear:hover { background: var(--border); color: var(--text-main); }
+.result-count { margin-left: auto; font-size: 12px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+
+.panel {
+  background: var(--white); border-radius: 14px;
+  border: 1px solid var(--border); overflow: hidden;
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 22px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px;
+}
+.panel-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+.per-page-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.per-page-wrap select {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600;
+  border: 1.5px solid var(--border); border-radius: 7px;
+  padding: 4px 24px 4px 8px; background: var(--white); color: var(--text-main);
+  outline: none; cursor: pointer; appearance: none; -webkit-appearance: none;
+}
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 11px 18px; text-align: left;
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .6px; color: var(--text-muted);
+  background: var(--bg-page); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 13px 18px; font-size: 13.5px;
+  border-bottom: 1px solid var(--border); vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--blue-light); }
+.empty-row td { text-align: center; padding: 48px; color: var(--text-muted); font-size: 14px; }
+
+.badge-in  { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; background:var(--green-light); color:var(--green); }
+.badge-out { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; background:var(--amber-light); color:var(--amber); }
+.badge-na  { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; background:#f3f4f6; color:#9ca3af; }
+.badge-count { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; background:#e0e7ff; color:#4f46e5; }
+
+.pagination-wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 22px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 10px;
+}
+.page-info { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+.page-btns { display: flex; align-items: center; gap: 4px; }
+.page-btn {
+  min-width: 34px; height: 34px; border-radius: 8px;
+  border: 1.5px solid var(--border); background: var(--white);
+  color: var(--text-main); font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .15s; font-family: 'Plus Jakarta Sans', sans-serif;
+  padding: 0 8px;
+}
+.page-btn:hover:not(:disabled) { background: var(--blue-light); color: var(--blue-main); border-color: var(--blue-main); }
+.page-btn.active { background: var(--blue-main); color: #fff; border-color: var(--blue-main); }
+.page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.back-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 10px;
+  background: var(--white); border: 1px solid var(--border);
+  color: var(--text-main); font-size: 13.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: all .2s;
+}
+.back-btn:hover { background: var(--bg-page); }
+
+@media (max-width: 768px) {
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-group { min-width: auto; width: 100%; }
+  .filter-select, .filter-input { width: 100%; }
+  .filter-actions { width: 100%; }
+  .btn-filter { flex: 1; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main" id="pageContent">
+
+  <div class="breadcrumb-bar">
+    <a href="Dashboard.html">Dashboard</a>
+    <i class="bi bi-chevron-right"></i>
+    <a href="employees.html">Employees</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Attendance Logs</span>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Attendance Logs</h1>
+      <p id="pageSubtitle">Daily Check-in / Check-out Summary</p>
+    </div>
+    <a href="employees.html" class="back-btn">
+      <i class="bi bi-arrow-left"></i> Back to Employees
+    </a>
+  </div>
+
+  <div id="alertBox" style="display:none;"></div>
+
+  <div class="info-card" id="employeeInfo" style="display:none">
+    <div class="info-item"><div class="info-label">Employee</div><div class="info-value" id="infoName">—</div></div>
+    <div class="info-item"><div class="info-label">Fingerprint ID</div><div class="info-value" id="infoFp">—</div></div>
+    <div class="info-item"><div class="info-label">Department</div><div class="info-value" id="infoDept">—</div></div>
+    <div class="info-item"><div class="info-label">Total Days</div><div class="info-value" id="infoTotal">—</div></div>
+  </div>
+
+  <div class="filter-bar" id="filterBar">
+    <div class="filter-group">
+      <label class="filter-label">From Date</label>
+      <input type="date" id="filterFrom" class="filter-input">
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">To Date</label>
+      <input type="date" id="filterTo" class="filter-input">
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Search</label>
+      <input type="text" id="filterSearch" class="filter-input" placeholder="Employee name...">
+    </div>
+
+    <div class="filter-actions">
+      <button class="btn-filter btn-apply" onclick="applyFilter()">
+        <i class="bi bi-funnel-fill"></i> Apply
+      </button>
+      <button class="btn-filter btn-clear" onclick="clearFilter()">
+        <i class="bi bi-x-circle"></i> Clear
+      </button>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Daily Summary</span>
+      <div class="per-page-wrap">
+        Rows per page
+        <select id="perPageSelect" onchange="changePerPage(this.value)">
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Employee</th>
+            <th>Date</th>
+            <th>First Check In</th>
+            <th>Last Check Out</th>
+            <th>Punches</th>
+            <th>Department</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceTable">
+          <tr><td colspan="7" style="padding:30px; text-align:center; color:#999;"><i class="bi bi-hourglass-split"></i> Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-wrap" id="paginationWrap" style="display:none">
+      <span class="page-info" id="pageInfo"></span>
+      <div class="page-btns" id="pageBtns"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const API_URL = "https://emsapi.disagglobal.com/api";
+const token = localStorage.getItem("token");
+
+if (!token) window.location.href = "index.html";
+
+let allLogs = [], currentPage = 1, perPage = 10, totalRecords = 0;
+const params = new URLSearchParams(window.location.search);
+const fingerprintId = params.get("fingerprint_id");
+
+function showAlert(msg, type = "error") {
+  document.getElementById("alertBox").innerHTML = `<div class="alert-box alert-${type}"><i class="bi bi-exclamation-circle"></i><span>${msg}</span></div>`;
+  document.getElementById("alertBox").style.display = "block";
+}
+
+function formatTime(t) {
+  if (!t || t === "00:00:00") return null;
+  const [h, m] = t.split(":");
+  const hh = parseInt(h) % 12 || 12;
+  return `${hh}:${m} ${parseInt(h) >= 12 ? "PM" : "AM"}`;
+}
+
+// Load attendance logs on page load
+document.addEventListener('DOMContentLoaded', () => {
+  loadAttendance();
+});
+
+async function loadAttendance(page = 1) {
+  try {
+    let url = `${API_URL}/attendance-logs?page=${page}&limit=${perPage}`;
+    
+    // Add fingerprint filter if viewing single employee
+    if (fingerprintId) {
+      url += `&fingerprint_id=${encodeURIComponent(fingerprintId)}`;
+      document.getElementById("employeeInfo").style.display = "flex";
+    }
+
+    // Add date filters if set
+    const from = document.getElementById("filterFrom").value;
+    const to = document.getElementById("filterTo").value;
+    const search = document.getElementById("filterSearch").value;
+    
+    if (from) url += `&from_date=${from}`;
+    if (to) url += `&to_date=${to}`;
+    if (search) url += `&search=${encodeURIComponent(search)}`;
+
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/json"
+      }
+    });
+
+    if (!res.ok) throw new Error(`Error ${res.status}`);
+
+    const result = await res.json();
+    
+    if (!result.status) throw new Error(result.error || "Failed to load data");
+
+    allLogs = result.rows || [];
+    totalRecords = result.pagination?.total || allLogs.length;
+    currentPage = page;
+
+    // If viewing single employee, show info card
+    if (fingerprintId && allLogs.length) {
+      const first = allLogs[0];
+      document.getElementById("infoName").textContent = first.name || "—";
+      document.getElementById("infoFp").textContent = first.fingerprint_id || "—";
+      document.getElementById("infoDept").textContent = first.department || "—";
+      document.getElementById("infoTotal").textContent = allLogs.length;
+    }
+
+    renderTable();
+  } catch (e) {
+    console.error("Error:", e);
+    showAlert(e.message);
+    document.getElementById("attendanceTable").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:#999;">Error: ${e.message}</td></tr>`;
+  }
+}
+
+function applyFilter() {
+  currentPage = 1;
+  loadAttendance(1);
+}
+
+function clearFilter() {
+  document.getElementById("filterFrom").value = "";
+  document.getElementById("filterTo").value = "";
+  document.getElementById("filterSearch").value = "";
+  currentPage = 1;
+  loadAttendance(1);
+}
+
+function changePerPage(v) {
+  perPage = parseInt(v);
+  currentPage = 1;
+  loadAttendance(1);
+}
+
+function renderTable() {
+  const tbody = document.getElementById("attendanceTable");
+  
+  if (!allLogs.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:#999;">No records found</td></tr>`;
+    document.getElementById("paginationWrap").style.display = "none";
+    return;
+  }
+
+  const start = (currentPage - 1) * perPage;
+  
+  tbody.innerHTML = allLogs.map((log, i) => {
+    const d = new Date(log.date + "T00:00:00");
+    const dateStr = d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    
+    // Format first check-in
+    const firstIn = formatTime(log.first_in);
+    const checkIn = firstIn 
+      ? `<span class="badge-in"><i class="bi bi-box-arrow-in-right"></i>${firstIn}</span>`
+      : `<span class="badge-na">—</span>`;
+    
+    // Format last check-out
+    const lastOut = formatTime(log.last_out);
+    const checkOut = lastOut
+      ? `<span class="badge-out"><i class="bi bi-box-arrow-right"></i>${lastOut}</span>`
+      : `<span class="badge-na">—</span>`;
+    
+    // Punch count badge
+    const punchCount = log.punch_count || 0;
+    const punchBadge = punchCount > 0
+      ? `<span class="badge-count"><i class="bi bi-clock-history"></i>${punchCount}x</span>`
+      : `<span class="badge-na">0</span>`;
+
+    return `<tr>
+      <td style="color:#999;font-weight:600">${start + i + 1}</td>
+      <td style="font-weight:600">${log.name || "—"}</td>
+      <td>${dateStr}</td>
+      <td>${checkIn}</td>
+      <td>${checkOut}</td>
+      <td>${punchBadge}</td>
+      <td style="color:#999">${log.department || "—"}</td>
+    </tr>`;
+  }).join("");
+
+  // Render pagination
+  const pages = Math.ceil(totalRecords / perPage);
+  
+  if (pages > 1) {
+    document.getElementById("paginationWrap").style.display = "flex";
+    const end = Math.min(start + perPage, totalRecords);
+    document.getElementById("pageInfo").textContent = `Showing ${start + 1}–${end} of ${totalRecords}`;
+    
+    let btns = `<button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? "disabled" : ""}><i class="bi bi-chevron-left"></i></button>`;
+    for (let i = 1; i <= pages; i++) {
+      if (i === 1 || i === pages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+        btns += `<button class="page-btn ${i === currentPage ? "active" : ""}" onclick="goPage(${i})">${i}</button>`;
+      } else if (i === currentPage - 3 || i === currentPage + 3) {
+        btns += `<span style="padding:0 8px;">…</span>`;
+      }
+    }
+    btns += `<button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage === pages ? "disabled" : ""}><i class="bi bi-chevron-right"></i></button>`;
+    document.getElementById("pageBtns").innerHTML = btns;
+  } else {
+    document.getElementById("paginationWrap").style.display = "none";
+  }
+}
+
+function goPage(p) {
+  const pages = Math.ceil(totalRecords / perPage);
+  if (p < 1 || p > pages) return;
+  loadAttendance(p);
+}
+</script>
+
+</body>
+</html>

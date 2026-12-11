@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Companies</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="menubar.js?v=4" data-page="companies"></script>
+
+<style>
+.page-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 24px;
+}
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.breadcrumb-bar {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+}
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.panel {
+  background: var(--white); border-radius: 14px;
+  border: 1px solid var(--border); overflow: hidden;
+  animation: fadeUp .4s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.panel-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.panel-sub   { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .5px; color: var(--text-muted);
+  padding: 10px 20px; background: #fafbfc; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 14px 20px; font-size: 13.5px;
+  border-bottom: 1px solid #f3f4f6; vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #fafbff; }
+
+.row-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; flex-shrink: 0;
+}
+.cell-main { font-weight: 600; font-size: 13.5px; color: var(--text-main); }
+.cell-sub  { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.badge-count {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--blue-light); color: var(--blue-main);
+  font-size: 11px; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px;
+}
+
+.action-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; border: none; cursor: pointer;
+  transition: all .2s;
+}
+.action-btn.primary { background: var(--blue-light); color: var(--blue-main); }
+.action-btn.primary:hover {
+  background: var(--blue-main); color: #fff;
+  transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,93,200,.25);
+}
+
+/* ── Add Company button ── */
+.btn-add-company {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 20px; border-radius: 9px;
+  background: var(--blue-main); color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px; font-weight: 700; border: none; cursor: pointer;
+  transition: all .2s; box-shadow: 0 2px 8px rgba(26,93,200,.25);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-add-company:hover {
+  background: #1450b0; color: #fff;
+  transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,93,200,.35);
+}
+
+.link-cell a {
+  color: var(--blue-main); text-decoration: none; font-size: 12px; font-weight: 600;
+}
+.link-cell a:hover { text-decoration: underline; }
+
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+.empty-state i { font-size: 40px; opacity: .3; margin-bottom: 12px; display: block; }
+.empty-state p { font-size: 13px; }
+
+@media (max-width: 768px) {
+  .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .data-table td:nth-child(4),
+  .data-table th:nth-child(4),
+  .data-table td:nth-child(5),
+  .data-table th:nth-child(5) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb-bar">
+        <span>Home</span>
+        <i class="bi bi-chevron-right"></i>
+        <span>Companies</span>
+      </div>
+      <h1>Companies</h1>
+      <p>Select a company to manage its branches and employees</p>
+    </div>
+    <!-- Visible only to Super Admin (user_types_id == 1) -->
+    <a href="add-company.html" class="btn-add-company" id="btnAddCompany" style="display:none">
+      <i class="bi bi-plus-circle-fill"></i> Add Company
+    </a>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Company List</div>
+        <div class="panel-sub" id="companyCount">Loading...</div>
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:52px">#</th>
+          <th>Company</th>
+          <th>Email / Phone</th>
+          <th>Address</th>
+          <th>Website</th>
+          <th>Branches</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="companyTable">
+        <tr>
+          <td colspan="7" style="padding:32px;text-align:center;color:var(--text-muted);font-size:13px">
+            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading companies...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_URL = "https://emsapis.disagglobal.com/api";
+const token   = localStorage.getItem("token");
+if (!token) window.location.href = "index.html";
+
+const COLORS = ["#1a5dc8","#16a34a","#d97706","#dc2626","#7c3aed","#0891b2","#be123c","#15803d"];
+
+let allCompanies = [];
+
+// ── Show Add Company button only for Super Admin ──
+const userRaw = localStorage.getItem("user");
+if (userRaw) {
+  try {
+    const user = JSON.parse(userRaw);
+    if (Number(user.user_types_id) === 1) {
+      document.getElementById("btnAddCompany").style.display = "inline-flex";
+    }
+  } catch(e) {}
+}
+
+async function loadCompanies() {
+  try {
+    const res  = await fetch(API_URL + "/company", {
+      headers: { Accept: "application/json", Authorization: "Bearer " + token }
+    });
+    const data = await res.json();
+    allCompanies = Array.isArray(data) ? data : [];
+    renderCompanies(allCompanies);
+  } catch(e) {
+    document.getElementById("companyTable").innerHTML = `
+      <tr><td colspan="7" style="padding:32px;text-align:center;color:var(--red);font-size:13px">
+        <i class="bi bi-exclamation-circle me-2"></i>Failed to load companies
+      </td></tr>`;
+  }
+}
+
+function renderCompanies(list) {
+  document.getElementById("companyCount").textContent =
+    list.length + " compan" + (list.length !== 1 ? "ies" : "y") + " found";
+
+  if (!list.length) {
+    document.getElementById("companyTable").innerHTML = `
+      <tr><td colspan="7"><div class="empty-state">
+        <i class="bi bi-building"></i><p>No companies found</p>
+      </div></td></tr>`;
+    return;
+  }
+
+  let html = "";
+  list.forEach((c, i) => {
+    const color   = COLORS[i % COLORS.length];
+    const initial = (c.name || "C")[0].toUpperCase();
+    const safeName = (c.name || "").replace(/'/g, "\\'");
+    html += `
+      <tr>
+        <td><div class="row-icon" style="background:${color}18;color:${color}">${initial}</div></td>
+        <td>
+          <div class="cell-main">${c.name || "—"}</div>
+          <div class="cell-sub">ID: ${c.id}</div>
+        </td>
+        <td>
+          <div class="cell-main" style="font-size:13px">${c.email || "—"}</div>
+          <div class="cell-sub">${c.phone || ""}</div>
+        </td>
+        <td style="color:var(--text-muted);font-size:13px;max-width:180px">${c.address || "—"}</td>
+        <td class="link-cell">${c.website ? `<a href="${c.website}" target="_blank"><i class="bi bi-box-arrow-up-right me-1"></i>Visit</a>` : "—"}</td>
+        <td><span class="badge-count"><i class="bi bi-diagram-3"></i>${c.branch_count ?? 0}</span></td>
+        <td>
+          <button class="action-btn primary" onclick="viewBranches(${c.id}, '${safeName}')">
+            <i class="bi bi-diagram-3-fill"></i> Branches
+          </button>
+        </td>
+      </tr>`;
+  });
+  document.getElementById("companyTable").innerHTML = html;
+}
+
+// Expose search hook for sidebar.js topbar
+window.emsOnSearch = function(q) {
+  q = q.toLowerCase();
+  renderCompanies(allCompanies.filter(c =>
+    (c.name || "").toLowerCase().includes(q) ||
+    (c.email || "").toLowerCase().includes(q)
+  ));
+};
+
+// Company travels in the URL so branches.html shows ONLY this company's branches
+// (refresh-safe, no sessionStorage flag).
+function viewBranches(id, name) {
+  localStorage.setItem("company_id", id);
+  localStorage.setItem("company_name", name || "");
+  window.location.href = "branches.html?company_id=" + id +
+    "&company_name=" + encodeURIComponent(name || "");
+}
+
+loadCompanies();
+</script>
+</body>
+</html>

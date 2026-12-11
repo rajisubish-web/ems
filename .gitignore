@@ -1,0 +1,17 @@
+# secrets and credentials
+.env
+.env.*
+!.env.example
+connectDB.php
+# dependencies and runtime data
+vendor/
+node_modules/
+storage/app/
+storage/logs/
+storage/framework/cache/
+storage/framework/sessions/
+storage/framework/views/
+Storage/
+*.log
+*.zip
+public/uploads/

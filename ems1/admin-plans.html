@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS Admin — Plans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#10203A; --navy-deep:#0A1626; --paper:#F5F2EA; --paper-dim:#EAE5D8;
+    --amber:#E2A33D; --teal:#3E8F86; --ink:#12140F; --line:rgba(16,32,58,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Space Grotesk', sans-serif; background:var(--paper); color:var(--ink); line-height:1.5;}
+  h1,h2{font-family:'Fraunces', serif; font-weight:700; color:var(--navy-deep);}
+  .mono{font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.04em; text-transform:uppercase;}
+  .wrap{max-width:980px; margin:0 auto; padding:0 24px;}
+
+  nav{background:var(--navy-deep); color:var(--paper);}
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; height:64px;}
+  nav .brand{font-family:'Fraunces'; font-weight:700; font-size:1.1rem; display:flex; align-items:center; gap:10px;}
+  nav .brand .mark{width:28px; height:28px; border-radius:7px; background:var(--amber); color:var(--navy-deep); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem;}
+  nav .mono{color:rgba(245,242,234,0.5);}
+
+  main{padding:48px 0 80px;}
+  .page-head{margin-bottom:32px;}
+  .page-head p{color:rgba(18,20,15,0.6); margin-top:6px; font-size:0.92rem;}
+
+  .auth-box{background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin-bottom:28px; display:none;}
+  .auth-box.show{display:block;}
+  .auth-box label{font-size:0.8rem; font-weight:600; display:block; margin-bottom:6px;}
+  .auth-row{display:flex; gap:10px;}
+  .auth-row input{flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-family:inherit; font-size:0.9rem;}
+  .btn{border:none; border-radius:4px; padding:10px 18px; font-weight:600; font-size:0.85rem; cursor:pointer; font-family:inherit;}
+  .btn-primary{background:var(--navy-deep); color:var(--paper);}
+  .btn-amber{background:var(--amber); color:var(--navy-deep);}
+  .btn-ghost{background:transparent; border:1px solid var(--line); color:var(--navy-deep);}
+
+  .plan-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:26px; margin-bottom:20px;}
+  .plan-card-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+  .plan-card-head h2{font-size:1.25rem;}
+  .plan-key-tag{font-family:'IBM Plex Mono'; font-size:0.68rem; background:var(--paper-dim); padding:3px 10px; border-radius:20px; color:rgba(18,20,15,0.55);}
+
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field label{font-size:0.76rem; font-weight:600; color:rgba(18,20,15,0.6);}
+  .field input, .field textarea{
+    padding:9px 11px; border:1px solid var(--line); border-radius:7px;
+    font-family:inherit; font-size:0.88rem; background:#fff; color:var(--ink);
+  }
+  .field textarea{resize:vertical; min-height:70px;}
+  .field.full{grid-column:1 / -1;}
+  .field-checks{display:flex; gap:22px; margin-bottom:16px;}
+  .field-checks label{display:flex; align-items:center; gap:7px; font-size:0.85rem;}
+
+  .plan-card-actions{display:flex; justify-content:flex-end; gap:10px;}
+  .save-status{font-size:0.8rem; margin-right:auto; align-self:center;}
+  .save-status.ok{color:var(--teal);}
+  .save-status.bad{color:#C0392B;}
+
+  .empty-state, .loading-state{text-align:center; padding:60px 0; color:rgba(18,20,15,0.5);}
+
+  .toast-container{position:fixed; top:20px; right:20px; z-index:999; display:flex; flex-direction:column; gap:10px;}
+  .toast{background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 16px; min-width:240px; box-shadow:0 12px 30px rgba(16,32,58,0.18); font-size:0.85rem;}
+  .toast.success{border-left:4px solid var(--teal);}
+  .toast.error{border-left:4px solid #C0392B;}
+
+  @media (max-width:640px){ .field-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="mark">E</span>EMS Admin</div>
+    <span class="mono">Plan pricing</span>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Plans</h1>
+      <p>Change price, features and visibility here — the public signup page reads this live, no code changes needed.</p>
+    </div>
+
+    <div class="auth-box" id="authBox">
+      <label for="tokenInput">Admin access token</label>
+      <div class="auth-row">
+        <input type="password" id="tokenInput" placeholder="Paste your sanctum token">
+        <button class="btn btn-primary" onclick="saveToken()">Use token</button>
+      </div>
+    </div>
+
+    <div id="plansContainer">
+      <div class="loading-state">Loading plans…</div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const API_URL = "https://emsapis.disagglobal.com/api";
+
+// The admin routes are behind auth:sanctum. If this page is opened
+// from inside the logged-in dashboard, it already has a token in
+// localStorage under this key — change AUTH_TOKEN_KEY to match
+// whatever your login.html actually stores it as.
+const AUTH_TOKEN_KEY = "token";
+
+function getToken(){
+  return localStorage.getItem(AUTH_TOKEN_KEY) || "";
+}
+function saveToken(){
+  const val = document.getElementById('tokenInput').value.trim();
+  if(!val) return;
+  localStorage.setItem(AUTH_TOKEN_KEY, val);
+  document.getElementById('authBox').classList.remove('show');
+  loadPlans();
+}
+function authHeaders(){
+  return {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'Authorization': 'Bearer ' + getToken()
+  };
+}
+
+function showToast(type, msg){
+  const container = document.getElementById('toastContainer');
+  const div = document.createElement('div');
+  div.className = 'toast ' + type;
+  div.textContent = msg;
+  container.appendChild(div);
+  setTimeout(() => div.remove(), 3500);
+}
+
+async function loadPlans(){
+  const container = document.getElementById('plansContainer');
+  container.innerHTML = '<div class="loading-state">Loading plans…</div>';
+
+  try{
+    const res = await fetch(API_URL + '/admin/plans', { headers: authHeaders() });
+
+    if(res.status === 401){
+      document.getElementById('authBox').classList.add('show');
+      container.innerHTML = '<div class="empty-state">Enter your admin token above to load plans.</div>';
+      return;
+    }
+    if(!res.ok) throw new Error('load_failed');
+
+    const plans = await res.json();
+    if(!Array.isArray(plans) || !plans.length){
+      container.innerHTML = '<div class="empty-state">No plans found.</div>';
+      return;
+    }
+
+    container.innerHTML = '';
+    plans.forEach(p => container.appendChild(renderPlanCard(p)));
+  } catch(e){
+    container.innerHTML = '<div class="empty-state">Could not load plans. Check your connection or token.</div>';
+  }
+}
+
+function renderPlanCard(plan){
+  const card = document.createElement('div');
+  card.className = 'plan-card';
+  card.dataset.id = plan.id;
+
+  const features = Array.isArray(plan.features) ? plan.features.join('\n') : '';
+
+  card.innerHTML = `
+    <div class="plan-card-head">
+      <h2>${plan.name || plan.key}</h2>
+      <span class="plan-key-tag">${plan.key}</span>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label>Display name</label>
+        <input type="text" data-f="name" value="${escapeAttr(plan.name || '')}">
+      </div>
+      <div class="field">
+        <label>Tier label</label>
+        <input type="text" data-f="tier" value="${escapeAttr(plan.tier || '')}">
+      </div>
+      <div class="field">
+        <label>Cap text (shown under name)</label>
+        <input type="text" data-f="cap" value="${escapeAttr(plan.cap || '')}">
+      </div>
+      <div class="field">
+        <label>Employee limit (blank = unlimited)</label>
+        <input type="number" min="1" data-f="employee_limit" value="${plan.employee_limit ?? ''}">
+      </div>
+      <div class="field">
+        <label>Price (₹ / month)</label>
+        <input type="number" min="0" data-f="price" value="${plan.price ?? 0}">
+      </div>
+      <div class="field">
+        <label>Sort order</label>
+        <input type="number" data-f="sort_order" value="${plan.sort_order ?? 0}">
+      </div>
+      <div class="field full">
+        <label>Features (one per line)</label>
+        <textarea data-f="features">${escapeHtml(features)}</textarea>
+      </div>
+    </div>
+
+    <div class="field-checks">
+      <label><input type="checkbox" data-f="is_featured" ${plan.is_featured ? 'checked' : ''}> Most popular badge</label>
+      <label><input type="checkbox" data-f="is_active" ${plan.is_active ? 'checked' : ''}> Active (visible on signup)</label>
+    </div>
+
+    <div class="plan-card-actions">
+      <span class="save-status"></span>
+      <button class="btn btn-amber" onclick="savePlan(this)">Save changes →</button>
+    </div>
+  `;
+  return card;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+function escapeAttr(str){
+  return String(str).replace(/"/g, '&quot;');
+}
+
+async function savePlan(btn){
+  const card = btn.closest('.plan-card');
+  const id = card.dataset.id;
+  const statusEl = card.querySelector('.save-status');
+  statusEl.className = 'save-status';
+  statusEl.textContent = '';
+
+  const payload = {
+    name: card.querySelector('[data-f="name"]').value.trim(),
+    tier: card.querySelector('[data-f="tier"]').value.trim(),
+    cap: card.querySelector('[data-f="cap"]').value.trim(),
+    price: parseInt(card.querySelector('[data-f="price"]').value, 10) || 0,
+    sort_order: parseInt(card.querySelector('[data-f="sort_order"]').value, 10) || 0,
+    is_featured: card.querySelector('[data-f="is_featured"]').checked,
+    is_active: card.querySelector('[data-f="is_active"]').checked,
+    features: card.querySelector('[data-f="features"]').value
+      .split('\n').map(s => s.trim()).filter(Boolean),
+  };
+
+  const empLimit = card.querySelector('[data-f="employee_limit"]').value;
+  payload.employee_limit = empLimit ? parseInt(empLimit, 10) : null;
+
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+
+  try{
+    const res = await fetch(API_URL + '/admin/plans/' + id, {
+      method: 'PUT',
+      headers: authHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if(res.ok){
+      statusEl.classList.add('ok');
+      statusEl.textContent = 'Saved.';
+      showToast('success', payload.name + ' plan updated.');
+    } else {
+      statusEl.classList.add('bad');
+      statusEl.textContent = data.message || 'Could not save.';
+      showToast('error', data.message || 'Could not save plan.');
+    }
+  } catch(e){
+    statusEl.classList.add('bad');
+    statusEl.textContent = 'Network error.';
+    showToast('error', 'Network error while saving.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadPlans);
+</script>
+
+</body>
+</html>

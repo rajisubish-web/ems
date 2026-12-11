@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<script src="menubar.js?=v4" data-page="dashboard"></script>
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --amber:       #d97706;
+  --amber-light: #fffbeb;
+  --bg:          #f0f2f8;
+}
+* { box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); margin:0; }
+
+.page-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.page-header-left h1 { font-size:22px; font-weight:800; color:var(--text-main); margin:0; }
+.page-header-left p  { font-size:13px; color:var(--text-muted); margin:4px 0 0; }
+.date-chip {
+  display:inline-flex; align-items:center; gap:7px;
+  background:var(--white); border:1px solid var(--border);
+  border-radius:10px; padding:8px 14px;
+  font-size:12.5px; font-weight:600; color:var(--text-main);
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.date-chip i { color:var(--blue-main); font-size:14px; }
+
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+.stat-card {
+  background:var(--white); border-radius:14px; border:1px solid var(--border);
+  padding:18px 20px; display:flex; align-items:center; gap:14px;
+  box-shadow:0 1px 4px rgba(0,0,0,.05); animation:fadeUp .4s ease both;
+}
+.stat-card:nth-child(1){ animation-delay:.05s }
+.stat-card:nth-child(2){ animation-delay:.10s }
+.stat-card:nth-child(3){ animation-delay:.15s }
+.stat-card:nth-child(4){ animation-delay:.20s }
+.stat-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.stat-icon.blue  { background:var(--blue-light);  color:var(--blue-main); }
+.stat-icon.green { background:var(--green-light); color:var(--green); }
+.stat-icon.red   { background:var(--red-light);   color:var(--red); }
+.stat-icon.amber { background:var(--amber-light); color:var(--amber); }
+.stat-val { font-size:26px; font-weight:800; color:var(--text-main); line-height:1; }
+.stat-lbl { font-size:11.5px; color:var(--text-muted); margin-top:3px; font-weight:500; }
+
+.device-bar {
+  display:flex; align-items:center; gap:10px; margin-bottom:20px;
+  background:var(--white); border:1px solid var(--border);
+  border-radius:12px; padding:10px 16px; flex-wrap:wrap;
+}
+.device-bar label { font-size:12px; font-weight:700; color:var(--text-muted); white-space:nowrap; }
+.device-bar select {
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:600;
+  border:1.5px solid var(--border); border-radius:8px;
+  padding:6px 30px 6px 10px; background:var(--white); color:var(--text-main);
+  outline:none; cursor:pointer; appearance:none; -webkit-appearance:none;
+  transition:border-color .2s;
+}
+.device-bar select:focus { border-color:var(--blue-main); }
+.sel-mini { position:relative; }
+.sel-mini::after { content:"\F282"; font-family:"bootstrap-icons"; position:absolute; right:9px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--text-muted); font-size:12px; }
+.conn-dot { width:9px; height:9px; border-radius:50%; background:#d1d5db; flex-shrink:0; }
+.conn-dot.online { background:var(--green); box-shadow:0 0 0 3px rgba(22,163,74,.2); animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.conn-label { font-size:12px; font-weight:600; color:var(--text-muted); }
+
+/* Source badge */
+.source-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  border-radius:20px; padding:4px 11px; font-size:11.5px; font-weight:700;
+  margin-left:auto;
+}
+.source-badge.firebase { background:var(--amber-light); color:var(--amber); }
+.source-badge.db       { background:var(--blue-light);  color:var(--blue-main); }
+
+.panel { background:var(--white); border-radius:14px; border:1px solid var(--border); overflow:hidden; animation:fadeUp .4s ease .25s both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+.panel-header { padding:16px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.panel-header-left { display:flex; align-items:center; gap:10px; }
+.panel-icon { width:38px; height:38px; border-radius:10px; background:var(--blue-light); color:var(--blue-main); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+.panel-title { font-size:14px; font-weight:700; color:var(--text-main); }
+.panel-sub   { font-size:12px; color:var(--text-muted); margin-top:1px; }
+.badge-live {
+  display:inline-flex; align-items:center; gap:5px;
+  background:var(--green-light); color:var(--green);
+  border-radius:20px; padding:4px 10px; font-size:11.5px; font-weight:700;
+}
+.badge-live::before { content:''; width:7px; height:7px; background:var(--green); border-radius:50%; animation:pulse 1.5s infinite; }
+
+.toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.search-bar {
+  display:flex; align-items:center; gap:8px;
+  background:#f9fafb; border:1.5px solid var(--border);
+  border-radius:10px; padding:7px 12px; transition:border-color .2s,box-shadow .2s;
+}
+.search-bar:focus-within { border-color:var(--blue-main); box-shadow:0 0 0 3px rgba(26,93,200,.1); background:var(--white); }
+.search-bar i { color:var(--text-muted); font-size:14px; }
+.search-bar input { border:none; background:transparent; outline:none; font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; color:var(--text-main); width:160px; }
+.date-nav { display:flex; align-items:center; gap:6px; }
+.date-nav input[type=date] {
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:12.5px; font-weight:600;
+  border:1.5px solid var(--border); border-radius:9px; padding:7px 10px;
+  color:var(--text-main); background:var(--white); outline:none; cursor:pointer;
+}
+.date-nav input[type=date]:focus { border-color:var(--blue-main); }
+.btn-nav {
+  width:32px; height:32px; border-radius:8px; border:1.5px solid var(--border);
+  background:var(--white); color:var(--text-muted); font-size:13px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:all .15s;
+}
+.btn-nav:hover { background:var(--blue-light); color:var(--blue-main); border-color:var(--blue-main); }
+
+.att-table { width:100%; border-collapse:collapse; }
+.att-table thead th {
+  padding:10px 16px; font-size:11.5px; font-weight:700;
+  color:var(--text-muted); background:#f9fafb;
+  border-bottom:1px solid var(--border); text-transform:uppercase; letter-spacing:.4px; white-space:nowrap;
+}
+.att-table tbody tr { border-bottom:1px solid #f3f4f6; transition:background .15s; cursor:pointer; }
+.att-table tbody tr:last-child { border-bottom:none; }
+.att-table tbody tr:hover { background:#f8f9ff; }
+.att-table tbody td { padding:11px 16px; font-size:13px; color:var(--text-main); vertical-align:middle; }
+
+.expand-row { display:none; background:#fafbff; }
+.expand-row.active { display:table-row; }
+.expand-cell { padding:10px 16px 14px 60px !important; }
+.punch-timeline { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.punch-entry { display:flex; align-items:center; gap:5px; }
+.punch-time { font-size:12px; font-weight:600; color:var(--text-main); }
+.timeline-arrow { font-size:12px; color:var(--text-muted); }
+
+.user-avatar { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; color:#fff; }
+.user-cell { display:flex; align-items:center; gap:10px; }
+.user-name { font-size:13px; font-weight:600; color:var(--text-main); }
+.user-sub  { font-size:11px; color:var(--text-muted); margin-top:1px; }
+
+.bdg { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:20px; font-size:11.5px; font-weight:700; }
+.bdg-in       { background:#dbeafe; color:#1d4ed8; }
+.bdg-out      { background:#fce7f3; color:#be185d; }
+.bdg-present  { background:var(--green-light); color:var(--green); }
+.bdg-still    { background:var(--amber-light);  color:var(--amber); }
+.bdg-absent   { background:var(--red-light);    color:var(--red); }
+
+.time-chip { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--text-main); background:#f3f4f6; border-radius:8px; padding:3px 9px; }
+.time-chip.empty { color:var(--text-muted); background:transparent; font-weight:400; }
+
+.skel { background:#f0f1f3; border-radius:6px; animation:shimmer 1.4s infinite; display:block; }
+@keyframes shimmer { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.view-more-wrap { padding:16px 22px; border-top:1px solid var(--border); text-align:center; }
+.btn-view-more {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:10px 28px; border-radius:10px;
+  background:var(--blue-light); color:var(--blue-main);
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:13px; font-weight:700;
+  border:none; cursor:pointer; transition:all .2s;
+}
+.btn-view-more:hover:not(:disabled) { background:var(--blue-main); color:#fff; transform:translateY(-1px); }
+.btn-view-more:disabled { opacity:.5; cursor:not-allowed; }
+
+.empty-state { padding:48px 24px; text-align:center; }
+.empty-state i { font-size:36px; color:#d1d5db; margin-bottom:10px; display:block; }
+.empty-state p { font-size:13px; color:var(--text-muted); margin:0; }
+
+.toast-wrap { position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+.ems-toast { display:flex; align-items:flex-start; gap:12px; min-width:280px; max-width:360px; background:var(--white); border-radius:12px; border:1px solid var(--border); padding:14px 16px; box-shadow:0 8px 32px rgba(0,0,0,.13); animation:tIn .3s ease both; }
+.ems-toast.out { animation:tOut .3s ease both; }
+@keyframes tIn  { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+@keyframes tOut { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(30px)} }
+.ti { width:34px; height:34px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.ti.s { background:var(--green-light); color:var(--green); }
+.ti.e { background:var(--red-light);   color:var(--red); }
+.tt { font-size:13px; font-weight:700; color:var(--text-main); }
+.tm { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+@media (max-width:767px) {
+  .stats-row { grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+  .stat-card { padding:14px; gap:10px; }
+  .stat-icon { width:38px; height:38px; font-size:17px; }
+  .stat-val  { font-size:20px; }
+  .page-header-left h1 { font-size:18px; }
+  .panel-header { flex-direction:column; align-items:flex-start; }
+  .toolbar { width:100%; }
+  .search-bar input { width:110px; }
+  .device-bar { gap:8px; }
+}
+@media (max-width:480px) {
+  .att-table thead th:nth-child(5),
+  .att-table tbody td:nth-child(5),
+  .att-table thead th:nth-child(6),
+  .att-table tbody td:nth-child(6) { display:none; }
+  .search-bar input { width:90px; }
+  .toast-wrap { top:auto; bottom:14px; right:10px; left:10px; }
+  .ems-toast  { min-width:unset; width:100%; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1 id="greetingText">Good morning 👋</h1>
+      <p id="greetingSub">Here's today's attendance overview</p>
+    </div>
+    <div class="date-chip">
+      <i class="bi bi-calendar3"></i>
+      <span id="todayDateLabel">—</span>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+      <div><div class="stat-val" id="statTotal">—</div><div class="stat-lbl">Total Punches</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
+      <div><div class="stat-val" id="statComplete">—</div><div class="stat-lbl">Complete (IN+OUT)</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-clock-fill"></i></div>
+      <div><div class="stat-val" id="statStill">—</div><div class="stat-lbl">Still Inside</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-cpu"></i></div>
+      <div><div class="stat-val" id="statEmployees">—</div><div class="stat-lbl">Employees</div></div>
+    </div>
+  </div>
+
+  <div class="device-bar">
+    <label><i class="bi bi-cpu me-1"></i>Device</label>
+    <div class="sel-mini">
+      <select id="deviceSelect"></select>
+    </div>
+    <div class="conn-dot" id="connDot"></div>
+    <span class="conn-label" id="connLabel">Connecting…</span>
+    <span class="source-badge firebase" id="sourceBadge">
+      <i class="bi bi-lightning-charge-fill"></i> Live — Firebase
+    </span>
+    <span style="font-size:12px;color:var(--text-muted)" id="offlineBadge"></span>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-header-left">
+        <div class="panel-icon"><i class="bi bi-calendar-check"></i></div>
+        <div>
+          <div class="panel-title">Attendance Records</div>
+          <div class="panel-sub" id="recordCountLabel">Loading…</div>
+        </div>
+        <span class="badge-live ms-2" id="liveBadge">Live</span>
+      </div>
+      <div class="toolbar">
+        <div class="date-nav">
+          <button class="btn-nav" onclick="shiftDate(-1)" title="Previous day"><i class="bi bi-chevron-left"></i></button>
+          <input type="date" id="attDate">
+          <button class="btn-nav" onclick="shiftDate(1)" title="Next day"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="search-bar">
+          <i class="bi bi-search"></i>
+          <input type="text" id="searchInput" placeholder="Search name…">
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="att-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Employee</th>
+            <th>First IN</th>
+            <th>Last OUT</th>
+            <th>Duration</th>
+            <th>Punches</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="attBody">
+          <tr><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:130px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:45px;height:13px"></div></td><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:70px;height:20px;border-radius:20px"></div></td></tr>
+          <tr><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:110px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:45px;height:13px"></div></td><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:70px;height:20px;border-radius:20px"></div></td></tr>
+          <tr><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:145px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:45px;height:13px"></div></td><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:70px;height:20px;border-radius:20px"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="view-more-wrap" id="viewMoreWrap" style="display:none">
+      <button class="btn-view-more" id="viewMoreBtn" onclick="loadMore()">
+        <i class="bi bi-arrow-down-circle"></i>
+        <span id="viewMoreLabel">View More</span>
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module">
+import { db } from "./js/firebase-config.js";
+import { ref, onValue, off }
+  from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+
+// ── Auth guard ──
+const token = localStorage.getItem("token");
+if (!token) location.href = "index.html";
+
+let currentUser = {};
+try { currentUser = JSON.parse(localStorage.getItem("user") || "{}"); } catch(e) {}
+
+// ── Devices ──
+function loadDevices() {
+  try { return JSON.parse(localStorage.getItem("ems_devices") || "[]"); } catch { return []; }
+}
+let devices = loadDevices();
+if (!devices.length) devices = [{ token: "0e3c4f943db50534", name: "Office Main" }];
+
+let currentDevice = devices[0]?.token || "";
+let allLogs   = {};
+let userMap   = {};
+let listeners = [];
+
+// ── Constants ──
+const INITIAL_SHOW  = 15;
+const DB_API        = "get_attendance.php"; // path to your PHP file
+
+// ── State ──
+let allRows      = [];   // Firebase mode rows
+let filteredRows = [];
+let shownCount   = 0;
+let currentPage  = 1;    // DB mode page
+let dbHasMore    = false;
+let dbRemaining  = 0;
+let isDbMode     = false;
+
+// ── Ready guards (Firebase mode) ──
+let logsReady  = false;
+let usersReady = false;
+function tryRender() {
+  if (logsReady && usersReady) renderAttendance();
+}
+
+// ── Greeting ──
+(function() {
+  const h    = new Date().getHours();
+  const name = currentUser.username || currentUser.name || "Admin";
+  const g    = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  document.getElementById("greetingText").textContent = g + ", " + name + " 👋";
+  const today = new Date();
+  document.getElementById("todayDateLabel").textContent =
+    today.toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+  document.getElementById("greetingSub").textContent =
+    "Attendance overview — " + today.toLocaleDateString("en-IN", { day:"numeric", month:"long", year:"numeric" });
+})();
+
+// ── Date picker ──
+const dateInput = document.getElementById("attDate");
+dateInput.value = todayISO();
+dateInput.addEventListener("change", () => {
+  currentPage = 1;
+  renderAttendance();
+});
+
+window.shiftDate = n => {
+  const d = new Date(dateInput.value + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  dateInput.value = d.toISOString().slice(0,10);
+  currentPage = 1;
+  renderAttendance();
+};
+
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
+function isToday(dateStr) {
+  return dateStr === todayISO();
+}
+
+// ── Device dropdown ──
+(function buildDeviceSelect() {
+  const sel = document.getElementById("deviceSelect");
+  devices.forEach(d => {
+    const o = document.createElement("option");
+    o.value = d.token; o.text = d.name;
+    if (d.token === currentDevice) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener("change", e => {
+    currentDevice = e.target.value;
+    cleanupListeners();
+    allLogs   = {};
+    logsReady = false;
+    currentPage = 1;
+    renderAttendance();
+    initListeners();
+  });
+})();
+
+// ── Toast ──
+function toast(type, title, msg) {
+  const wrap = document.getElementById("toastWrap");
+  const el   = document.createElement("div");
+  el.className = "ems-toast";
+  el.innerHTML = `
+    <div class="ti ${type==="success"?"s":"e"}">
+      <i class="bi bi-${type==="success"?"check-circle-fill":"exclamation-circle-fill"}"></i>
+    </div>
+    <div><div class="tt">${title}</div><div class="tm">${msg}</div></div>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, 4000);
+}
+
+// ── Avatar ──
+const COLORS = ["#1a5dc8","#16a34a","#d97706","#dc2626","#7c3aed","#0891b2","#be185d","#065f46"];
+function avatarColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h<<5)-h);
+  return COLORS[Math.abs(h) % COLORS.length];
+}
+function initials(name) {
+  const p = (name||"?").trim().split(" ");
+  return (p[0][0]+(p[1]?.[0]||"")).toUpperCase();
+}
+
+// ── Time format ──
+function fmtTime(val) {
+  if (!val) return null;
+  // Firebase: millisecond timestamp (number)
+  if (typeof val === "number") {
+    return new Date(val).toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit", hour12:true });
+  }
+  // DB: "HH:MM:SS" string
+  if (typeof val === "string" && val.includes(":")) {
+    const [h, m] = val.split(":");
+    const d = new Date();
+    d.setHours(parseInt(h), parseInt(m), 0);
+    return d.toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit", hour12:true });
+  }
+  return null;
+}
+
+// ── Duration ──
+function calcDuration(start, end) {
+  // start/end can be timestamps (Firebase) or "HH:MM:SS" (DB)
+  let s, e;
+  if (typeof start === "number") {
+    s = start; e = end;
+  } else {
+    const today = new Date().toISOString().slice(0,10);
+    s = new Date(today + "T" + start).getTime();
+    e = new Date(today + "T" + end).getTime();
+  }
+  const ms = e - s;
+  if (ms <= 0) return "—";
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+// ── Cleanup Firebase listeners ──
+function cleanupListeners() {
+  listeners.forEach(([r, fn]) => off(r, "value", fn));
+  listeners = [];
+}
+
+// ── Init Firebase listeners ──
+function initListeners() {
+  const statRef = ref(db, `devices/${currentDevice}/status`);
+  const u1 = onValue(statRef, snap => {
+    const s = snap.val() || {};
+    const isOnline = s.lastSeen && (Date.now() - s.lastSeen < 90000);
+    document.getElementById("connDot").className   = "conn-dot" + (isOnline ? " online" : "");
+    document.getElementById("connLabel").textContent = isOnline ? "Online" : "Offline";
+    if (s.offlineLogs) {
+      document.getElementById("offlineBadge").textContent = `${s.offlineLogs} offline logs pending`;
+    }
+  });
+  listeners.push([statRef, u1]);
+
+  const logsRef = ref(db, `devices/${currentDevice}/logs`);
+  const u2 = onValue(logsRef, snap => {
+    allLogs    = snap.val() || {};
+    logsReady  = true;
+    tryRender();
+  });
+  listeners.push([logsRef, u2]);
+}
+
+// ── Users map (Firebase) ──
+onValue(ref(db, "users"), snap => {
+  const raw = snap.val() || {};
+  userMap = {};
+  Object.entries(raw).forEach(([id, val]) => {
+    if (typeof val === "object" && val !== null) {
+      userMap[id] = { name: val.name || ("User #" + id), company: val.company || "" };
+    } else {
+      userMap[id] = { name: String(val), company: "" };
+    }
+  });
+  usersReady = true;
+  tryRender();
+});
+
+// ── Animate count ──
+function animateCount(id, target) {
+  const el  = document.getElementById(id);
+  let cur   = 0;
+  const inc = Math.max(1, Math.ceil(target / 20));
+  const t   = setInterval(() => {
+    cur = Math.min(cur + inc, target);
+    el.textContent = cur;
+    if (cur >= target) clearInterval(t);
+  }, 30);
+}
+
+// ══════════════════════════════════════════
+// FIREBASE MODE — build grouped rows
+// ══════════════════════════════════════════
+function buildGroupedRows(selDate) {
+  const dayLogs = Object.values(allLogs)
+    .filter(l => l.date === selDate)
+    .sort((a,b) => (a.timestamp||0) - (b.timestamp||0));
+
+  if (!dayLogs.length) return [];
+
+  const grouped = {};
+  dayLogs.forEach(log => {
+    const id = log.FingerID;
+    if (!grouped[id]) grouped[id] = [];
+    grouped[id].push(log);
+  });
+
+  return Object.entries(grouped)
+    .sort((a,b) => (a[1][0].timestamp||0) - (b[1][0].timestamp||0))
+    .map(([fid, logs]) => ({
+      fid,
+      logs,
+      source: "firebase",
+      user: userMap[fid] || { name: logs[0].name || ("User #" + fid), company: logs[0].company || "" }
+    }));
+}
+
+// ══════════════════════════════════════════
+// DB MODE — fetch from PHP API
+// ══════════════════════════════════════════
+async function fetchDbPage(date, page, search = "") {
+  const params = new URLSearchParams({ date, page, limit: INITIAL_SHOW, search });
+  const resp   = await fetch(`${DB_API}?${params}`);
+  if (!resp.ok) throw new Error("API error " + resp.status);
+  return await resp.json();
+}
+
+// ══════════════════════════════════════════
+// BUILD ROW HTML — works for both sources
+// ══════════════════════════════════════════
+function buildRowHTML(item, idx) {
+  const { user, source } = item;
+  let firstIn, lastOut, duration, punchCount, isComplete;
+
+  if (source === "firebase") {
+    const logs   = item.logs;
+    const first  = logs[0];
+    const last   = logs[logs.length-1];
+    isComplete   = logs.length > 1;
+    firstIn      = first.timestamp ? fmtTime(first.timestamp) : null;
+    lastOut      = isComplete      ? fmtTime(last.timestamp)  : null;
+    duration     = isComplete ? calcDuration(first.timestamp, last.timestamp) : "—";
+    punchCount   = logs.length;
+  } else {
+    // DB row
+    isComplete   = item.is_complete;
+    firstIn      = item.first_in  ? fmtTime(item.first_in)  : null;
+    lastOut      = item.last_out  ? fmtTime(item.last_out)  : null;
+    duration     = (item.first_in && item.last_out) ? calcDuration(item.first_in, item.last_out) : "—";
+    punchCount   = item.punch_count;
+  }
+
+  const color = avatarColor(user.name);
+  const statusBadge = isComplete
+    ? `<span class="bdg bdg-present"><i class="bi bi-check-circle-fill"></i> Complete</span>`
+    : `<span class="bdg bdg-still"><i class="bi bi-clock-fill"></i> Still IN</span>`;
+
+  // Timeline — Firebase has full punch list, DB shows IN→OUT only
+  let timeline = "";
+  if (source === "firebase") {
+    timeline = item.logs.map((l, i) => {
+      const t   = fmtTime(l.timestamp) || "—";
+      const dir = l.direction || (i % 2 === 0 ? "IN" : "OUT");
+      return `<div class="punch-entry">
+        <span class="punch-time">${t}</span>
+        <span class="bdg ${dir==="IN"?"bdg-in":"bdg-out"}">${dir}</span>
+      </div>${i < item.logs.length-1 ? '<div class="timeline-arrow">→</div>' : ""}`;
+    }).join("");
+  } else {
+    if (firstIn)  timeline += `<div class="punch-entry"><span class="punch-time">${firstIn}</span><span class="bdg bdg-in">IN</span></div>`;
+    if (lastOut)  timeline += `<div class="timeline-arrow">→</div><div class="punch-entry"><span class="punch-time">${lastOut}</span><span class="bdg bdg-out">OUT</span></div>`;
+    if (!firstIn) timeline = `<span style="font-size:12px;color:var(--text-muted)">No punch data</span>`;
+  }
+
+  return `
+    <tr onclick="toggleExpand('exp-${idx}')" title="Click to see all punches">
+      <td style="color:var(--text-muted);font-size:12px;font-weight:600">${idx+1}</td>
+      <td>
+        <div class="user-cell">
+          <div class="user-avatar" style="background:${color}">${initials(user.name)}</div>
+          <div>
+            <div class="user-name">${user.name}</div>
+            <div class="user-sub">${user.company || ("#" + (item.fid || item.fingerprint_id))}</div>
+          </div>
+        </div>
+      </td>
+      <td>${firstIn ? `<span class="time-chip"><i class="bi bi-box-arrow-in-right" style="color:var(--green)"></i>${firstIn}</span>` : `<span class="time-chip empty">—</span>`}</td>
+      <td>${lastOut ? `<span class="time-chip"><i class="bi bi-box-arrow-right" style="color:var(--red)"></i>${lastOut}</span>`    : `<span class="time-chip empty">—</span>`}</td>
+      <td style="font-weight:600;color:var(--blue-main)">${duration}</td>
+      <td style="text-align:center;font-weight:600">${punchCount}</td>
+      <td>${statusBadge}</td>
+    </tr>
+    <tr class="expand-row" id="exp-${idx}">
+      <td class="expand-cell" colspan="7">
+        <div class="punch-timeline">${timeline}</div>
+      </td>
+    </tr>`;
+}
+
+window.toggleExpand = id => {
+  document.getElementById(id)?.classList.toggle("active");
+};
+
+// ══════════════════════════════════════════
+// MAIN RENDER
+// ══════════════════════════════════════════
+async function renderAttendance() {
+  const selDate = dateInput.value;
+  const search  = document.getElementById("searchInput").value.trim();
+  const body    = document.getElementById("attBody");
+
+  // Live badge + source badge
+  const liveEl   = document.getElementById("liveBadge");
+  const sourceEl = document.getElementById("sourceBadge");
+
+  if (isToday(selDate)) {
+    // ── FIREBASE MODE ──
+    isDbMode = false;
+    liveEl.style.display   = "inline-flex";
+    sourceEl.className     = "source-badge firebase";
+    sourceEl.innerHTML     = `<i class="bi bi-lightning-charge-fill"></i> Live — Firebase`;
+
+    allRows      = buildGroupedRows(selDate);
+    filteredRows = search
+      ? allRows.filter(r => r.user.name.toLowerCase().includes(search.toLowerCase()) || r.user.company.toLowerCase().includes(search.toLowerCase()))
+      : [...allRows];
+    shownCount = 0;
+
+    renderFirebaseSlice(0, INITIAL_SHOW);
+    updateFirebaseStats();
+    updateViewMore();
+
+  } else {
+    // ── DB MODE ──
+    isDbMode = true;
+    liveEl.style.display   = "none";
+    sourceEl.className     = "source-badge db";
+    sourceEl.innerHTML     = `<i class="bi bi-database-fill"></i> Database`;
+
+    // Show skeleton
+    body.innerHTML = skeletonRows(3);
+    document.getElementById("recordCountLabel").textContent = "Loading…";
+
+    try {
+      const data = await fetchDbPage(selDate, 1, search);
+      if (!data.status) throw new Error(data.error || "API error");
+
+      currentPage = 1;
+      dbHasMore   = data.has_more;
+      dbRemaining = data.remaining;
+
+      body.innerHTML = "";
+      if (!data.rows.length) {
+        renderEmpty(selDate);
+      } else {
+        data.rows.forEach((row, i) => {
+          body.insertAdjacentHTML("beforeend", buildRowHTML({
+            ...row,
+            source: "db",
+            user: { name: row.name, company: row.company || row.department || "" }
+          }, i));
+        });
+      }
+
+      updateDbStats(data.stats, data.rows.length);
+      updateViewMoreDb();
+
+    } catch(err) {
+      body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>Failed to load: ${err.message}</p></div></td></tr>`;
+      toast("error", "Load failed", err.message);
+    }
+  }
+}
+
+// ── Firebase slice render ──
+function renderFirebaseSlice(from, to) {
+  const body  = document.getElementById("attBody");
+  const slice = filteredRows.slice(from, to);
+
+  if (from === 0) body.innerHTML = "";
+
+  if (!slice.length && from === 0) {
+    renderEmpty(dateInput.value);
+    return;
+  }
+
+  body.insertAdjacentHTML("beforeend",
+    slice.map((item, i) => buildRowHTML(item, from + i)).join("")
+  );
+  shownCount = to;
+}
+
+// ── View More ──
+window.loadMore = async function() {
+  const btn = document.getElementById("viewMoreBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Loading…`;
+
+  if (!isDbMode) {
+    // Firebase — load next slice from memory
+    setTimeout(() => {
+      const next = Math.min(shownCount + INITIAL_SHOW, filteredRows.length);
+      renderFirebaseSlice(shownCount, next);
+      btn.disabled = false;
+      updateViewMore();
+    }, 200);
+
+  } else {
+    // DB mode — fetch next page from API
+    try {
+      const search = document.getElementById("searchInput").value.trim();
+      const data   = await fetchDbPage(dateInput.value, currentPage + 1, search);
+      if (!data.status) throw new Error(data.error);
+
+      currentPage++;
+      dbHasMore   = data.has_more;
+      dbRemaining = data.remaining;
+
+      const body      = document.getElementById("attBody");
+      const startIdx  = (currentPage - 1) * INITIAL_SHOW; // global row index offset
+
+      data.rows.forEach((row, i) => {
+        body.insertAdjacentHTML("beforeend", buildRowHTML({
+          ...row,
+          source: "db",
+          user: { name: row.name, company: row.company || row.department || "" }
+        }, startIdx + i));
+      });
+
+      btn.disabled = false;
+      updateViewMoreDb();
+
+    } catch(err) {
+      toast("error", "Load failed", err.message);
+      btn.disabled = false;
+      updateViewMoreDb();
+    }
+  }
+};
+
+// ── View More button state ──
+function updateViewMore() {
+  const wrap      = document.getElementById("viewMoreWrap");
+  const remaining = filteredRows.length - shownCount;
+  if (remaining > 0) {
+    wrap.style.display = "block";
+    document.getElementById("viewMoreBtn").innerHTML =
+      `<i class="bi bi-arrow-down-circle"></i> <span>View More (${remaining} remaining)</span>`;
+    document.getElementById("viewMoreBtn").disabled = false;
+  } else {
+    wrap.style.display = "none";
+  }
+}
+
+function updateViewMoreDb() {
+  const wrap = document.getElementById("viewMoreWrap");
+  const btn  = document.getElementById("viewMoreBtn");
+  if (dbHasMore) {
+    wrap.style.display = "block";
+    btn.innerHTML  = `<i class="bi bi-arrow-down-circle"></i> <span>View More (${dbRemaining} remaining)</span>`;
+    btn.disabled   = false;
+  } else {
+    wrap.style.display = "none";
+  }
+}
+
+// ── Stats ──
+function updateFirebaseStats() {
+  const total    = Object.values(allLogs).filter(l => l.date === dateInput.value).length;
+  const complete = filteredRows.filter(r => r.logs.length > 1).length;
+  const still    = filteredRows.filter(r => r.logs.length === 1).length;
+  const empCount = Object.keys(userMap).length;
+
+  animateCount("statTotal",     total);
+  animateCount("statComplete",  complete);
+  animateCount("statStill",     still);
+  animateCount("statEmployees", empCount);
+
+  document.getElementById("recordCountLabel").textContent =
+    `${filteredRows.length} employee${filteredRows.length!==1?"s":""} · ${total} punch${total!==1?"es":""}`;
+}
+
+function updateDbStats(stats, shownRows) {
+  animateCount("statTotal",     stats.total_punches);
+  animateCount("statComplete",  stats.complete);
+  animateCount("statStill",     stats.still_inside);
+  animateCount("statEmployees", stats.total_employees);
+
+  document.getElementById("recordCountLabel").textContent =
+    `${stats.total_employees} employee${stats.total_employees!==1?"s":""} · ${stats.total_punches} punch${stats.total_punches!==1?"es":""}`;
+}
+
+// ── Empty state ──
+function renderEmpty(dateStr) {
+  const d     = new Date(dateStr + "T00:00:00");
+  const label = d.toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"long" });
+  document.getElementById("attBody").innerHTML = `
+    <tr><td colspan="7">
+      <div class="empty-state">
+        <i class="bi bi-calendar-x"></i>
+        <p>No attendance records for ${label}</p>
+      </div>
+    </td></tr>`;
+  document.getElementById("viewMoreWrap").style.display = "none";
+}
+
+// ── Skeleton rows ──
+function skeletonRows(n) {
+  return Array(n).fill(`
+    <tr>
+      <td><div class="skel" style="width:20px;height:13px"></div></td>
+      <td><div class="skel" style="width:130px;height:13px"></div></td>
+      <td><div class="skel" style="width:60px;height:13px"></div></td>
+      <td><div class="skel" style="width:60px;height:13px"></div></td>
+      <td><div class="skel" style="width:45px;height:13px"></div></td>
+      <td><div class="skel" style="width:20px;height:13px"></div></td>
+      <td><div class="skel" style="width:70px;height:20px;border-radius:20px"></div></td>
+    </tr>`).join("");
+}
+
+// ── Search ──
+let searchTimer;
+document.getElementById("searchInput").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    currentPage = 1;
+    renderAttendance();
+  }, 350);
+});
+
+// ── Boot ──
+initListeners();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,2517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<script src="sidebar.js?v=2" data-page="dashboard"></script>
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --amber:       #d97706;
+  --amber-light: #fffbeb;
+  --bg:          #f0f2f8;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); margin: 0; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+}
+.page-header-left h1 { font-size: 22px; font-weight: 800; color: var(--text-main); margin: 0; }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin: 4px 0 0; }
+.page-header-right { display: flex; align-items: center; gap: 10px; }
+.date-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 14px;
+  font-size: 12.5px; font-weight: 600; color: var(--text-main);
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.date-chip i { color: var(--blue-main); font-size: 14px; }
+
+/* ── NOTIFICATION BELL ── */
+.notif-wrap { position: relative; }
+.notif-bell {
+  position: relative; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--white); border: 1px solid var(--border); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--text-muted); transition: all .15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.notif-bell:hover { border-color: var(--blue-main); color: var(--blue-main); background: var(--blue-light); }
+.notif-badge {
+  position: absolute; top: -5px; right: -5px;
+  background: var(--red); color: #fff; font-size: 10px; font-weight: 700;
+  min-width: 17px; height: 17px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center; padding: 0 4px;
+  border: 2px solid var(--bg);
+}
+.notif-dropdown {
+  display: none; position: absolute; top: 48px; right: 0; z-index: 1000;
+  width: 340px; max-height: 420px; background: var(--white);
+  border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.15); overflow: hidden;
+  flex-direction: column;
+}
+.notif-dropdown.show { display: flex; }
+.notif-dropdown-header {
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13.5px; font-weight: 700; color: var(--text-main); flex-shrink: 0;
+}
+.notif-markall { background: none; border: none; color: var(--blue-main); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.notif-markall:hover { text-decoration: underline; }
+.notif-list { overflow-y: auto; flex: 1; }
+.notif-item {
+  padding: 12px 16px; border-bottom: 1px solid #f3f4f6; cursor: pointer;
+  display: flex; gap: 10px; align-items: flex-start; transition: background .15s;
+}
+.notif-item:hover { background: #f8f9ff; }
+.notif-item:last-child { border-bottom: none; }
+.notif-item.unread { background: var(--blue-light); }
+.notif-item.unread:hover { background: #dce8fb; }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue-main); flex-shrink: 0; margin-top: 5px; }
+.notif-item.read .notif-dot { background: transparent; }
+.notif-body { flex: 1; min-width: 0; }
+.notif-title { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 2px; }
+.notif-msg   { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+.notif-time  { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+.notif-empty { padding: 32px 16px; text-align: center; font-size: 13px; color: var(--text-muted); }
+
+/* ── STAT CARDS ── */
+.stats-row {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 14px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--white); border-radius: 14px; border: 1px solid var(--border);
+  padding: 18px 20px; display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05); animation: fadeUp .4s ease both;
+}
+.stat-card:nth-child(1){ animation-delay:.05s }
+.stat-card:nth-child(2){ animation-delay:.10s }
+.stat-card:nth-child(3){ animation-delay:.15s }
+.stat-card:nth-child(4){ animation-delay:.20s }
+.stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.stat-icon.blue  { background: var(--blue-light);  color: var(--blue-main); }
+.stat-icon.green { background: var(--green-light); color: var(--green); }
+.stat-icon.red   { background: var(--red-light);   color: var(--red); }
+.stat-icon.amber { background: var(--amber-light); color: var(--amber); }
+.stat-val { font-size: 26px; font-weight: 800; color: var(--text-main); line-height: 1; }
+.stat-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; font-weight: 500; }
+
+/* ── QUICK ACTIONS ── */
+.quick-links {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-bottom: 24px;
+}
+.quick-btn {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; text-decoration: none; color: var(--text-main);
+  font-size: 13px; font-weight: 600; transition: all .2s;
+}
+.quick-btn:hover {
+  border-color: var(--blue-main); background: var(--blue-light);
+  color: var(--blue-main); transform: translateY(-1px);
+}
+.quick-btn .qicon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--blue-light); display: flex; align-items: center;
+  justify-content: center; font-size: 16px; color: var(--blue-main); flex-shrink: 0;
+}
+
+/* ── QUICK NAV TILES: Leave/WFH, Task Assignment, Documents Pending
+   Review — same small KPI-card look as the Total Punches / Complete /
+   Still Inside / Employees tiles above, just clickable (opens a modal
+   instead of just displaying a number). ── */
+.tile-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px; margin-bottom: 24px;
+}
+@media (max-width: 900px)  { .tile-row { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px)  { .tile-row { grid-template-columns: 1fr; } }
+
+/* ── ✅ ENERGY METER DEVICES modal — device cards with live V/C/P/E ── */
+.energy-summary-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-bottom: 18px;
+}
+@media (max-width: 640px) { .energy-summary-row { grid-template-columns: repeat(2, 1fr); } }
+.energy-summary-card {
+  background: #f9fafb; border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px;
+}
+.energy-summary-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; }
+.energy-summary-val { font-size: 20px; font-weight: 800; color: var(--text-main); margin-top: 4px; }
+.energy-device-card {
+  background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; margin-bottom: 12px;
+}
+.energy-device-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+.energy-device-name { font-size: 14px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+.energy-metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 640px) { .energy-metrics-row { grid-template-columns: repeat(2, 1fr); } }
+.energy-metric { background: var(--blue-light); border-radius: 10px; padding: 10px 12px; text-align: center; }
+.energy-metric-lbl { font-size: 10.5px; font-weight: 700; color: var(--blue-main); text-transform: uppercase; }
+.energy-metric-val { font-size: 16px; font-weight: 800; color: var(--text-main); margin-top: 3px; }
+
+.stat-card.clickable { cursor: pointer; transition: all .15s; }
+.stat-card.clickable:hover { border-color: var(--blue-main); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+
+/* ── SECTION DIVIDER ── */
+.section-divider {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+}
+.section-divider h2 { font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0; white-space: nowrap; }
+.section-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); margin: 0; }
+
+/* ── DEVICE BAR ── */
+.device-bar {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 16px; flex-wrap: wrap;
+}
+.device-bar label { font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.device-bar select {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600;
+  border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 6px 30px 6px 10px; background: var(--white); color: var(--text-main);
+  outline: none; cursor: pointer; appearance: none; -webkit-appearance: none;
+  transition: border-color .2s;
+}
+.device-bar select:focus { border-color: var(--blue-main); }
+.device-bar select:disabled { cursor: not-allowed; color: var(--text-muted); background: var(--bg); }
+.sel-mini { position: relative; }
+.sel-mini::after {
+  content: "\F282"; font-family: "bootstrap-icons";
+  position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+  pointer-events: none; color: var(--text-muted); font-size: 12px;
+}
+.conn-dot { width: 9px; height: 9px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; }
+.conn-dot.online { background: var(--green); box-shadow: 0 0 0 3px rgba(22,163,74,.2); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+.conn-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.source-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 20px; padding: 4px 11px; font-size: 11.5px; font-weight: 700;
+  margin-left: auto;
+}
+.source-badge.firebase { background: var(--amber-light); color: var(--amber); }
+.source-badge.db       { background: var(--blue-light);  color: var(--blue-main); }
+.device-warn {
+  display: none; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--red);
+  background: var(--red-light); border-radius: 8px; padding: 5px 10px;
+}
+.device-warn.show { display: flex; }
+
+/* ── PANEL ── */
+.panel {
+  background: var(--white); border-radius: 14px;
+  border: 1px solid var(--border); overflow: hidden;
+  animation: fadeUp .4s ease .25s both;
+  margin-bottom: 24px;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+.panel-header {
+  padding: 16px 22px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.panel-header-left { display: flex; align-items: center; gap: 10px; }
+.panel-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--blue-light); color: var(--blue-main);
+  display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+}
+.panel-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.panel-sub   { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.badge-live {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--green-light); color: var(--green);
+  border-radius: 20px; padding: 4px 10px; font-size: 11.5px; font-weight: 700;
+}
+.badge-live::before {
+  content: ''; width: 7px; height: 7px; background: var(--green);
+  border-radius: 50%; animation: pulse 1.5s infinite;
+}
+
+/* ── TOOLBAR ── */
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: #f9fafb; border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 7px 12px; transition: border-color .2s, box-shadow .2s;
+}
+.search-bar:focus-within {
+  border-color: var(--blue-main);
+  box-shadow: 0 0 0 3px rgba(26,93,200,.1); background: var(--white);
+}
+.search-bar i { color: var(--text-muted); font-size: 14px; }
+.search-bar input {
+  border: none; background: transparent; outline: none;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px;
+  color: var(--text-main); width: 160px;
+}
+.date-nav { display: flex; align-items: center; gap: 6px; }
+.date-nav input[type=date] {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600;
+  border: 1.5px solid var(--border); border-radius: 9px; padding: 7px 10px;
+  color: var(--text-main); background: var(--white); outline: none; cursor: pointer;
+}
+.date-nav input[type=date]:focus { border-color: var(--blue-main); }
+.btn-nav {
+  width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--border);
+  background: var(--white); color: var(--text-muted); font-size: 13px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s;
+}
+.btn-nav:hover { background: var(--blue-light); color: var(--blue-main); border-color: var(--blue-main); }
+.btn-nav:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── ATTENDANCE TABLE ── */
+.att-table { width: 100%; border-collapse: collapse; }
+.att-table thead th {
+  padding: 10px 16px; font-size: 11.5px; font-weight: 700;
+  color: var(--text-muted); background: #f9fafb;
+  border-bottom: 1px solid var(--border); text-transform: uppercase;
+  letter-spacing: .4px; white-space: nowrap;
+}
+.att-table tbody tr { border-bottom: 1px solid #f3f4f6; transition: background .15s; cursor: pointer; }
+.att-table tbody tr:last-child { border-bottom: none; }
+.att-table tbody tr:hover { background: #f8f9ff; }
+.att-table tbody td { padding: 11px 16px; font-size: 13px; color: var(--text-main); vertical-align: middle; }
+.expand-row { display: none; background: #fafbff; }
+.expand-row.active { display: table-row; }
+.expand-cell { padding: 10px 16px 14px 60px !important; }
+.punch-timeline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.punch-entry { display: flex; align-items: center; gap: 5px; }
+.punch-time { font-size: 12px; font-weight: 600; color: var(--text-main); }
+.timeline-arrow { font-size: 12px; color: var(--text-muted); }
+
+.user-avatar-t { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; color: #fff; }
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.user-name { font-size: 13px; font-weight: 600; color: var(--text-main); }
+.user-sub  { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+.bdg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
+.bdg-in      { background: #dbeafe; color: #1d4ed8; }
+.bdg-out     { background: #fce7f3; color: #be185d; }
+.bdg-present { background: var(--green-light); color: var(--green); }
+.bdg-still   { background: var(--amber-light); color: var(--amber); }
+.bdg-absent  { background: var(--red-light);   color: var(--red); }
+
+.time-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-main); background: #f3f4f6; border-radius: 8px; padding: 3px 9px; }
+.time-chip.empty { color: var(--text-muted); background: transparent; font-weight: 400; }
+
+/* ── VIEW MORE ── */
+.view-more-wrap { padding: 16px 22px; border-top: 1px solid var(--border); text-align: center; }
+.btn-view-more {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 28px; border-radius: 10px;
+  background: var(--blue-light); color: var(--blue-main);
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700;
+  border: none; cursor: pointer; transition: all .2s;
+}
+.btn-view-more:hover:not(:disabled) { background: var(--blue-main); color: #fff; transform: translateY(-1px); }
+.btn-view-more:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── SKELETON ── */
+.skel { background: #f0f1f3; border-radius: 6px; animation: shimmer 1.4s infinite; display: block; }
+@keyframes shimmer { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* ── EMPTY STATE ── */
+.empty-state { padding: 48px 24px; text-align: center; }
+.empty-state i { font-size: 36px; color: #d1d5db; margin-bottom: 10px; display: block; }
+.empty-state p { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+/* ── TOAST ── */
+.toast-wrap { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.ems-toast {
+  display: flex; align-items: flex-start; gap: 12px;
+  min-width: 280px; max-width: 360px; background: var(--white);
+  border-radius: 12px; border: 1px solid var(--border);
+  padding: 14px 16px; box-shadow: 0 8px 32px rgba(0,0,0,.13);
+  animation: tIn .3s ease both;
+}
+.ems-toast.out { animation: tOut .3s ease both; }
+@keyframes tIn  { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+@keyframes tOut { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(30px)} }
+.ti { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.ti.s { background: var(--green-light); color: var(--green); }
+.ti.e { background: var(--red-light);   color: var(--red); }
+.tt { font-size: 13px; font-weight: 700; color: var(--text-main); }
+.tm { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ── ✅ LEAVE/WFH REQUEST (ON BEHALF OF EMPLOYEE) — buttons + form fields ── */
+.btn-request {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 10px;
+  background: var(--white); border: 1.5px solid var(--blue-main);
+  color: var(--blue-main); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.btn-request:hover { background: var(--blue-light); }
+.ems-label {
+  font-size: 13px; font-weight: 600; color: var(--text-main);
+  margin-bottom: 6px; display: block;
+}
+.ems-input, .ems-select {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px; border-radius: 10px;
+  border: 1.5px solid var(--border); padding: 10px 14px;
+  color: var(--text-main); width: 100%; outline: none; background: var(--white);
+}
+.ems-input:focus, .ems-select:focus {
+  border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.1);
+}
+.btn-cancel-outline {
+  border-radius: 10px; padding: 9px 16px; border: 1.5px solid var(--border);
+  background: #fff; font-weight: 600; font-size: 13.5px;
+  font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1024px) {
+  .quick-links { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 767px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat-card { padding: 14px; gap: 10px; }
+  .stat-icon { width: 38px; height: 38px; font-size: 17px; }
+  .stat-val  { font-size: 20px; }
+  .page-header-left h1 { font-size: 18px; }
+  .panel-header { flex-direction: column; align-items: flex-start; }
+  .toolbar { width: 100%; }
+  .search-bar input { width: 110px; }
+  .quick-links { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .att-table thead th:nth-child(5),
+  .att-table tbody td:nth-child(5),
+  .att-table thead th:nth-child(6),
+  .att-table tbody td:nth-child(6) { display: none; }
+  .search-bar input { width: 90px; }
+  .toast-wrap { top: auto; bottom: 14px; right: 10px; left: 10px; }
+  .ems-toast  { min-width: unset; width: 100%; }
+  .quick-links { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .notif-dropdown { width: 290px; right: -60px; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <!-- ── PAGE HEADER ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1 id="greetingText">Good morning 👋</h1>
+      <p id="greetingSub">Here's today's attendance overview</p>
+    </div>
+    <div class="page-header-right">
+      <div class="date-chip">
+        <i class="bi bi-calendar3"></i>
+        <span id="todayDateLabel">—</span>
+      </div>
+
+      <!-- ✅ Notification Bell -->
+      <div class="notif-wrap">
+        <button class="notif-bell" id="notifBell" onclick="toggleNotifDropdown()">
+          <i class="bi bi-bell-fill"></i>
+          <span class="notif-badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-dropdown-header">
+            <span>Notifications</span>
+            <button class="notif-markall" id="notifMarkAllBtn" onclick="markAllNotificationsRead()">Mark all read</button>
+          </div>
+          <div class="notif-list" id="notifList">
+            <div class="notif-empty">Loading…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STAT CARDS ── -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+      <div><div class="stat-val" id="statTotal">—</div><div class="stat-lbl">Total Punches</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
+      <div><div class="stat-val" id="statComplete">—</div><div class="stat-lbl">Complete (IN+OUT)</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-clock-fill"></i></div>
+      <div><div class="stat-val" id="statStill">—</div><div class="stat-lbl">Still Inside</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-cpu"></i></div>
+      <div><div class="stat-val" id="statEmployees">—</div><div class="stat-lbl">Employees</div></div>
+    </div>
+  </div>
+
+  <!-- ── QUICK ACTIONS ── -->
+  <div class="quick-links">
+    <a class="quick-btn" href="add-employee.html">
+      <span class="qicon"><i class="bi bi-person-plus-fill"></i></span> Add Employee
+    </a>
+    <a class="quick-btn" href="departments.html">
+      <span class="qicon"><i class="bi bi-building-add"></i></span> Departments
+    </a>
+    <a class="quick-btn" href="employees.html">
+      <span class="qicon"><i class="bi bi-people-fill"></i></span> View Employees
+    </a>
+    <a class="quick-btn" href="#">
+      <span class="qicon"><i class="bi bi-file-earmark-bar-graph"></i></span> Reports
+    </a>
+  </div>
+
+  <!-- ── QUICK NAV TILES: Leave/WFH, Tickets, Documents Pending
+       Review — placed above Attendance, small KPI-card style like the
+       stats-row above. Each opens its own modal (Tickets navigates to
+       tickets.html). ── -->
+  <div class="tile-row">
+    <div class="stat-card clickable" onclick="openLeaveWfhModal()" role="button" tabindex="0">
+      <div class="stat-icon blue"><i class="bi bi-calendar-plus"></i></div>
+      <div>
+        <div class="stat-val" style="font-size:16px; display:flex; gap:12px; align-items:center">
+          <span style="display:flex; align-items:center; gap:3px; color:var(--green)" title="Approved">
+            <i class="bi bi-check-circle-fill" style="font-size:14px"></i><span id="leaveApprovedCountPill">0</span>
+          </span>
+          <span style="display:flex; align-items:center; gap:3px; color:var(--amber)" title="Pending">
+            <i class="bi bi-clock-fill" style="font-size:14px"></i><span id="leavePendingCountPill">0</span>
+          </span>
+          <span style="display:flex; align-items:center; gap:3px; color:var(--red)" title="Rejected">
+            <i class="bi bi-x-circle-fill" style="font-size:14px"></i><span id="leaveRejectedCountPill">0</span>
+          </span>
+        </div>
+        <div class="stat-lbl">Leave / WFH Requests</div>
+      </div>
+    </div>
+
+    <div class="stat-card clickable"  onclick="location.href='tickets.html'" role="button" tabindex="0">
+      <div class="stat-icon green"><i class="bi bi-list-task"></i></div>
+      <div><div class="stat-val" id="taskReviewCountPill">0</div><div class="stat-lbl">Tickets</div></div>
+    </div>
+
+    <div class="stat-card clickable" onclick="openDocumentsListModal()" role="button" tabindex="0">
+      <div class="stat-icon amber"><i class="bi bi-file-earmark-check"></i></div>
+      <div>
+        <div class="stat-val" style="font-size:16px; display:flex; gap:12px; align-items:center">
+          <span style="display:flex; align-items:center; gap:3px; color:var(--green)" title="Approved">
+            <i class="bi bi-check-circle-fill" style="font-size:14px"></i><span id="docApprovedCountPill">0</span>
+          </span>
+          <span style="display:flex; align-items:center; gap:3px; color:var(--amber)" title="Pending">
+            <i class="bi bi-clock-fill" style="font-size:14px"></i><span id="docPendingCountPill">0</span>
+          </span>
+          <span style="display:flex; align-items:center; gap:3px; color:var(--red)" title="Rejected">
+            <i class="bi bi-x-circle-fill" style="font-size:14px"></i><span id="docRejectedCountPill">0</span>
+          </span>
+        </div>
+        <div class="stat-lbl">Documents Review</div>
+      </div>
+    </div>
+
+    <div class="stat-card clickable" onclick="openEnergyMetersModal()" role="button" tabindex="0">
+      <div class="stat-icon green"><i class="bi bi-lightning-charge-fill"></i></div>
+      <div><div class="stat-val" id="energyDevicesCountPill">0</div><div class="stat-lbl">Energy Meter Devices</div></div>
+    </div>
+  </div>
+
+  <!-- ── ATTENDANCE SECTION ── -->
+  <div class="section-divider">
+    <h2><i class="bi bi-calendar-check me-2" style="color:var(--blue-main)"></i>Attendance</h2>
+    <hr>
+  </div>
+
+  <!-- Device Bar -->
+  <div class="device-bar">
+    <label><i class="bi bi-cpu me-1"></i>Device</label>
+    <div class="sel-mini">
+      <select id="deviceSelect"></select>
+    </div>
+    <div class="conn-dot" id="connDot"></div>
+    <span class="conn-label" id="connLabel">Connecting…</span>
+    <span class="device-warn" id="deviceWarn">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>No device assigned to your department</span>
+    </span>
+    <span class="source-badge firebase" id="sourceBadge">
+      <i class="bi bi-lightning-charge-fill"></i> Live — Firebase
+    </span>
+    <span style="font-size:12px;color:var(--text-muted)" id="offlineBadge"></span>
+  </div>
+
+  <!-- Attendance Panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-header-left">
+        <div class="panel-icon"><i class="bi bi-calendar-check"></i></div>
+        <div>
+          <div class="panel-title">Attendance Records</div>
+          <div class="panel-sub" id="recordCountLabel">Loading…</div>
+        </div>
+        <span class="badge-live ms-2" id="liveBadge">Live</span>
+      </div>
+      <div class="toolbar">
+        <div class="date-nav">
+          <button class="btn-nav" onclick="shiftDate(-1)" title="Previous day"><i class="bi bi-chevron-left"></i></button>
+          <input type="date" id="attDate">
+          <button class="btn-nav" onclick="shiftDate(1)" title="Next day"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="search-bar">
+          <i class="bi bi-search"></i>
+          <input type="text" id="searchInput" placeholder="Search name…">
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="att-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Employee</th>
+            <th>First IN</th>
+            <th>Last OUT</th>
+            <th>Duration</th>
+            <th>Punches</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="attBody">
+          <tr><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:130px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:45px;height:13px"></div></td><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:70px;height:20px;border-radius:20px"></div></td></tr>
+          <tr><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:110px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:45px;height:13px"></div></td><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:70px;height:20px;border-radius:20px"></div></td></tr>
+          <tr><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:145px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:60px;height:13px"></div></td><td><div class="skel" style="width:45px;height:13px"></div></td><td><div class="skel" style="width:20px;height:13px"></div></td><td><div class="skel" style="width:70px;height:20px;border-radius:20px"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="view-more-wrap" id="viewMoreWrap" style="display:none">
+      <button class="btn-view-more" id="viewMoreBtn" onclick="loadMore()">
+        <i class="bi bi-arrow-down-circle"></i>
+        <span id="viewMoreLabel">View More</span>
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ✅ Leave Request Review Modal -->
+<div class="modal fade" id="leaveReviewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px; border:none;">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title" style="font-weight:800; font-size:16px;">Leave Request Review</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="leaveReviewBody" style="padding:20px 22px;">
+        <div class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Loading…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Document Review Modal -->
+<div class="modal fade" id="documentReviewModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px; border:none;">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title" style="font-weight:800; font-size:16px;">Document Review</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="documentReviewBody" style="padding:20px 22px;">
+        <div class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Loading…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Admin: Request Leave/WFH on behalf of an Employee -->
+<div class="modal fade" id="adminRequestModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:16px;border:none">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title" style="font-weight:800;font-size:16px" id="adminRequestModalTitle">Request Leave</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="padding:20px 24px">
+        <div id="adminRequestModalAlert"></div>
+
+        <div class="mb-3">
+          <label class="ems-label">Employee <span class="text-danger">*</span></label>
+          <select id="adminReq_employee" class="ems-select">
+            <option value="">Loading employees…</option>
+          </select>
+        </div>
+
+        <!-- ✅ NEW: Day Type (Full Day / Half Day) -->
+        <div class="mb-3">
+          <label class="ems-label">Day Type <span class="text-danger">*</span></label>
+          <select id="adminReq_dayType" class="ems-select" onchange="onDayTypeChange()">
+            <option value="Full Day">Full Day</option>
+            <option value="Half Day">Half Day</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="ems-label">From Date <span class="text-danger">*</span></label>
+          <input type="date" id="adminReq_from" class="ems-input" onchange="onFromDateChange()">
+        </div>
+        <div class="mb-3">
+          <label class="ems-label">To Date <span class="text-danger">*</span></label>
+          <input type="date" id="adminReq_to" class="ems-input">
+        </div>
+        <div class="mb-0">
+          <label class="ems-label">Reason <span class="text-danger">*</span></label>
+          <textarea id="adminReq_reason" class="ems-input" rows="3" placeholder="Briefly describe the reason"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border)">
+        <button class="btn-cancel-outline" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-view-more" id="adminRequestSubmitBtn" onclick="submitAdminRequest()" style="background:var(--green-light);color:var(--green)">
+          <i class="bi bi-send"></i> Submit Request
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Leave / WFH tile modal — shows the list of ALL requests (with
+     filter by status/type + pagination), Approve/Reject via the existing
+     Leave Request Review modal, plus the "submit on behalf of an
+     employee" buttons. -->
+<div class="modal fade" id="leaveWfhModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius:16px;border:none">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title" style="font-weight:800;font-size:16px"><i class="bi bi-calendar-plus"></i> Leave / WFH Requests</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="padding:20px 24px">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0">
+            Review requests below, or submit one on an employee's behalf.
+          </p>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn-request" onclick="bootstrap.Modal.getInstance(document.getElementById('leaveWfhModal')).hide(); openAdminRequestModal('Leave')">
+              <i class="bi bi-airplane"></i> Request Leave
+            </button>
+            <button class="btn-request" onclick="bootstrap.Modal.getInstance(document.getElementById('leaveWfhModal')).hide(); openAdminRequestModal('WFH')">
+              <i class="bi bi-house-door"></i> Request WFH
+            </button>
+          </div>
+        </div>
+
+        <!-- ✅ Filter bar -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="d-flex gap-2 flex-wrap">
+            <select id="leaveStatusFilter" class="ems-select" style="width:auto;padding:6px 30px 6px 10px" onchange="onLeaveFilterChange()">
+              <option value="All">All statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <select id="leaveTypeFilter" class="ems-select" style="width:auto;padding:6px 30px 6px 10px" onchange="onLeaveFilterChange()">
+              <option value="All">All types</option>
+              <option value="Leave">Leave</option>
+              <option value="WFH">WFH</option>
+            </select>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted)" id="leaveRecordCountLabel">Loading…</div>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="leaveRequestsBody">
+              <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ✅ Pagination -->
+        <div class="d-flex justify-content-between align-items-center mt-3" id="leavePaginationBar" style="display:none">
+          <button class="btn-nav" id="leavePrevBtn" onclick="changeLeavePage(-1)"><i class="bi bi-chevron-left"></i></button>
+          <span style="font-size:12.5px;color:var(--text-muted)" id="leavePageLabel">Page 1</span>
+          <button class="btn-nav" id="leaveNextBtn" onclick="changeLeavePage(1)"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Documents Review modal — opened from the Documents Review tile
+     above Attendance. Filter + pagination. -->
+<div class="modal fade" id="documentsListModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content" style="border-radius:16px;border:none">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title" style="font-weight:800;font-size:16px"><i class="bi bi-file-earmark-check"></i> Documents Review</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="padding:20px 24px">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <select id="docStatusFilter" class="ems-select" style="width:auto;padding:6px 30px 6px 10px" onchange="onDocFilterChange()">
+            <option value="All" selected>All statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+          <div style="font-size:12.5px;color:var(--text-muted)" id="docRecordCountLabel">Loading…</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="att-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>File</th>
+                <th>Uploaded</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="docsBody">
+              <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ✅ Pagination -->
+        <div class="d-flex justify-content-between align-items-center mt-3" id="docPaginationBar" style="display:none">
+          <button class="btn-nav" id="docPrevBtn" onclick="changeDocPage(-1)"><i class="bi bi-chevron-left"></i></button>
+          <span style="font-size:12.5px;color:var(--text-muted)" id="docPageLabel">Page 1</span>
+          <button class="btn-nav" id="docNextBtn" onclick="changeDocPage(1)"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Energy Meter Devices modal — opened from the Energy Meter Devices
+     tile above Attendance. Shows live V/C/P/E readings straight from the
+     "disag-energy" Firebase Realtime Database, one card per device. -->
+<div class="modal fade" id="energyMetersModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content" style="border-radius:16px;border:none">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title" style="font-weight:800;font-size:16px"><i class="bi bi-lightning-charge-fill"></i> Energy Meter Devices</h5>
+        <span class="badge-live ms-2" id="energyLiveBadge">Live</span>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" style="margin-left:auto"></button>
+      </div>
+      <div class="modal-body" style="padding:20px 24px">
+
+        <!-- Overall summary (sum/avg across all devices), shown at the top -->
+        <div class="energy-summary-row" id="energySummaryRow">
+          <div class="energy-summary-card"><div class="energy-summary-lbl">Voltage</div><div class="energy-summary-val" id="energySumVoltage">—</div></div>
+          <div class="energy-summary-card"><div class="energy-summary-lbl">Current</div><div class="energy-summary-val" id="energySumCurrent">—</div></div>
+          <div class="energy-summary-card"><div class="energy-summary-lbl">Power</div><div class="energy-summary-val" id="energySumPower">—</div></div>
+          <div class="energy-summary-card"><div class="energy-summary-lbl">Energy</div><div class="energy-summary-val" id="energySumEnergy">—</div></div>
+        </div>
+
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px" id="energyRecordCountLabel">Loading…</div>
+
+        <div id="energyDevicesList">
+          <div class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Loading…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script type="module">
+import { db } from "./js/firebase-config.js";
+import { ref, onValue, off, get }
+  from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+import { getDatabase as getEnergyDatabase }
+  from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+
+// ✅ ENERGY METER DEVICES — separate Firebase project ("disag-energy") that
+// the energy-meter hardware writes voltage/current/power/energy readings
+// to (same config used by app.js's live-power dashboard). Initialized as a
+// second, independently-named app so it doesn't clash with the main `db`
+// (disag-ams) connection above.
+const energyFirebaseConfig = {
+  apiKey: "AIzaSyCQAg22xXMsXgRcDqAb0477vthUOffIG5k",
+  authDomain: "disag-energy.firebaseapp.com",
+  databaseURL: "https://disag-energy-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "disag-energy",
+  storageBucket: "disag-energy.firebasestorage.app",
+  messagingSenderId: "1026675792296",
+  appId: "1:1026675792296:web:add4cb8dbc34e20c70659d"
+};
+const energyApp = initializeApp(energyFirebaseConfig, "energyMetersApp");
+const energyDb  = getEnergyDatabase(energyApp);
+
+// ── Auth guard ──
+const token = localStorage.getItem("token");
+if (!token) location.href = "index.html";
+
+const API_URL   = "https://emsapi.disagglobal.com/api";
+const FB_DB_URL = "https://disag-ams-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+let currentUser = {};
+try { currentUser = JSON.parse(localStorage.getItem("user") || "{}"); } catch(e) {}
+
+const isSuperAdmin = currentUser.user_types_id == 1;
+const myDeptId      = currentUser.department_id || null;
+
+// ✅ NEW: name of the logged-in admin's own scope (department or company),
+// used to filter the shared Firebase device data down to only "my" people.
+// Firebase only stores a plain "company" string per fingerprint user (e.g.
+// "KITEZ", "DISAG"), not an id — so we match on that string, lower-cased.
+// Comes straight from the login response (department_name / company_name),
+// which the backend now returns for Department Admins / Company Admins.
+let myScopeName = (currentUser.department_name || currentUser.company_name || "")
+  .trim()
+  .toLowerCase();
+
+// ✅ NEW — shared helper used by the Leave/WFH and Documents lists so a
+// Department Admin only ever sees requests from their OWN department.
+// Super Admin (and anyone without a resolvable department) falls back
+// to seeing everything, same behavior as before.
+function matchesMyDepartment(row) {
+  if (isSuperAdmin) return true;
+  const deptId = row.department_id ?? row.employee?.department_id ?? null;
+  if (myDeptId && deptId !== null && deptId !== undefined) {
+    return String(deptId) === String(myDeptId);
+  }
+  const deptName = (row.department_name || row.department || row.employee?.department_name || "")
+    .trim().toLowerCase();
+  return !!myScopeName && deptName === myScopeName;
+}
+
+// ── Devices ──
+function loadDevicesFallback() {
+  try { return JSON.parse(localStorage.getItem("ems_devices") || "[]"); } catch { return []; }
+}
+
+let devices       = loadDevicesFallback();
+if (!devices.length) devices = [{ token: "0e3c4f943db50534", name: "Office Main" }];
+
+let currentDevice = "";
+let allLogs   = {};
+let userMap   = {};
+let listeners = [];
+let usersListenerRef = null;
+let usersListenerFn  = null;
+
+const INITIAL_SHOW = 15;
+const DB_API       = "get_attendance.php";
+
+let allRows      = [];
+let filteredRows = [];
+let shownCount   = 0;
+let currentPage  = 1;
+let dbHasMore    = false;
+let dbRemaining  = 0;
+let isDbMode     = false;
+
+let logsReady  = false;
+let usersReady = false;
+function tryRender() {
+  if (logsReady && usersReady) renderAttendance();
+}
+
+// ── Greeting ──
+(function() {
+  const h    = new Date().getHours();
+  const name = currentUser.username || currentUser.name || "Admin";
+  const g    = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  document.getElementById("greetingText").textContent = g + ", " + name + " 👋";
+  const today = new Date();
+  document.getElementById("todayDateLabel").textContent =
+    today.toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+  document.getElementById("greetingSub").textContent =
+    "Attendance overview — " + today.toLocaleDateString("en-IN", { day:"numeric", month:"long", year:"numeric" });
+})();
+
+// ── Date picker ──
+const dateInput = document.getElementById("attDate");
+dateInput.value = todayISO();
+dateInput.addEventListener("change", () => { currentPage = 1; renderAttendance(); });
+
+window.shiftDate = n => {
+  const d = new Date(dateInput.value + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  dateInput.value = toLocalISO(d);
+  currentPage = 1;
+  renderAttendance();
+};
+
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+function isToday(dateStr) { return dateStr === todayISO(); }
+
+function toLocalISO(d) {
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
+async function fetchDepartmentDevice(departmentId) {
+  if (!departmentId) return null;
+  try {
+    const res  = await fetch(`${API_URL}/departments`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data?.data || []);
+    const dept = list.find(d =>
+      String(d.id) === String(departmentId) ||
+      String(d.department_id) === String(departmentId)
+    );
+    if (!dept) return null;
+    return {
+      uid:  dept.device_uid || null,
+      name: dept.department_name || dept.name || null,
+    };
+  } catch(e) {
+    console.error("Failed to fetch department device:", e.message);
+    return null;
+  }
+}
+
+async function fetchAllFirebaseDevices() {
+  try {
+    const res  = await fetch(`${FB_DB_URL}/devices.json?shallow=true`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data) return [];
+
+    const uids = Object.keys(data);
+
+    const detailed = await Promise.all(uids.map(async uid => {
+      try {
+        const r = await fetch(`${FB_DB_URL}/devices/${uid}.json`);
+        const d = await r.json();
+        const name = d?.info?.name || d?.status?.name || d?.device_name || d?.name || uid;
+        const loc  = d?.info?.location || d?.status?.location || "";
+        return { token: uid, name: name + (loc ? ` (${loc})` : "") };
+      } catch(e) {
+        return { token: uid, name: uid };
+      }
+    }));
+
+    return detailed.sort((a, b) => a.name.localeCompare(b.name));
+  } catch(e) {
+    console.error("Failed to fetch Firebase devices list:", e.message);
+    return [];
+  }
+}
+
+async function resolveCurrentDevice() {
+  const warnEl = document.getElementById("deviceWarn");
+  warnEl.classList.remove("show");
+
+  if (isSuperAdmin) {
+    const liveDevices = await fetchAllFirebaseDevices();
+    if (liveDevices.length) {
+      devices = liveDevices;
+    } else if (!devices.length) {
+      devices = [{ token: "0e3c4f943db50534", name: "Office Main" }];
+    }
+    return devices[0]?.token || "";
+  }
+
+  const deptDevice = await fetchDepartmentDevice(myDeptId);
+
+  // ✅ Fallback: if the login payload didn't already give us a scope name
+  // (e.g. department_name was missing), use the name returned by the
+  // /departments lookup instead, so filtering still works.
+  if (!myScopeName && deptDevice?.name) {
+    myScopeName = deptDevice.name.trim().toLowerCase();
+  }
+
+  if (deptDevice && deptDevice.uid) {
+    if (!devices.some(d => d.token === deptDevice.uid)) {
+      devices = [{ token: deptDevice.uid, name: deptDevice.name || deptDevice.uid }];
+    } else {
+      devices = devices.filter(d => d.token === deptDevice.uid);
+    }
+    return deptDevice.uid;
+  }
+
+  warnEl.classList.add("show");
+  devices = [];
+  return "";
+}
+
+function rebuildDeviceSelect() {
+  const sel = document.getElementById("deviceSelect");
+  sel.innerHTML = "";
+
+  if (!devices.length) {
+    const o = document.createElement("option");
+    o.value = ""; o.text = "No device available";
+    sel.appendChild(o);
+    sel.disabled = true;
+    return;
+  }
+
+  devices.forEach(d => {
+    const o = document.createElement("option");
+    o.value = d.token; o.text = d.name;
+    if (d.token === currentDevice) o.selected = true;
+    sel.appendChild(o);
+  });
+
+  sel.disabled = !isSuperAdmin;
+}
+
+document.getElementById("deviceSelect").addEventListener("change", e => {
+  const newDevice = e.target.value;
+  if (newDevice === currentDevice) return;
+
+  currentDevice = newDevice;
+  cleanupListeners();
+
+  allLogs      = {};
+  userMap      = {};
+  allRows      = [];
+  filteredRows = [];
+  shownCount   = 0;
+  currentPage  = 1;
+  dbHasMore    = false;
+  dbRemaining  = 0;
+  logsReady    = false;
+  usersReady   = false;
+
+  document.getElementById("searchInput").value = "";
+  document.getElementById("recordCountLabel").textContent = "Loading…";
+
+  initListeners();
+});
+
+// ── Toast ──
+function toast(type, title, msg) {
+  const wrap = document.getElementById("toastWrap");
+  const el   = document.createElement("div");
+  el.className = "ems-toast";
+  el.innerHTML = `
+    <div class="ti ${type==="success"?"s":"e"}">
+      <i class="bi bi-${type==="success"?"check-circle-fill":"exclamation-circle-fill"}"></i>
+    </div>
+    <div><div class="tt">${title}</div><div class="tm">${msg}</div></div>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, 4000);
+}
+
+// ── Avatar ──
+const COLORS = ["#1a5dc8","#16a34a","#d97706","#dc2626","#7c3aed","#0891b2","#be185d","#065f46"];
+function avatarColor(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h<<5)-h);
+  return COLORS[Math.abs(h) % COLORS.length];
+}
+function initials(name) {
+  const p = (name||"?").trim().split(" ");
+  return (p[0][0]+(p[1]?.[0]||"")).toUpperCase();
+}
+
+// ── Time format ──
+function fmtTime(val) {
+  if (!val) return null;
+  if (typeof val === "number") {
+    return new Date(val).toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit", hour12:true });
+  }
+  if (typeof val === "string" && val.includes(":")) {
+    const [h, m] = val.split(":");
+    const d = new Date(); d.setHours(parseInt(h), parseInt(m), 0);
+    return d.toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit", hour12:true });
+  }
+  return null;
+}
+
+// ── Duration ──
+function calcDuration(start, end) {
+  let s, e;
+  if (typeof start === "number") {
+    s = start; e = end;
+  } else {
+    const today = new Date().toISOString().slice(0,10);
+    s = new Date(today + "T" + start).getTime();
+    e = new Date(today + "T" + end).getTime();
+  }
+  const ms = e - s;
+  if (ms <= 0) return "—";
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+// ── Cleanup Firebase listeners ──
+function cleanupListeners() {
+  listeners.forEach(([r, fn]) => {
+    try {
+      off(r, "value", fn);
+    } catch(e) {
+      console.warn("Cleanup error:", e.message);
+    }
+  });
+  listeners = [];
+
+  if (usersListenerRef && usersListenerFn) {
+    try {
+      off(usersListenerRef, "value", usersListenerFn);
+    } catch(e) {
+      console.warn("Users listener cleanup error:", e.message);
+    }
+    usersListenerRef = null;
+    usersListenerFn  = null;
+  }
+}
+
+// ── Init Firebase listeners ──
+function initListeners() {
+  if (!currentDevice) {
+    logsReady  = true;
+    usersReady = true;
+    allLogs    = {};
+    userMap    = {};
+    document.getElementById("connDot").className    = "conn-dot";
+    document.getElementById("connLabel").textContent = "No device";
+    renderAttendance();
+    return;
+  }
+
+  const statRef = ref(db, `devices/${currentDevice}/status`);
+  const u1 = onValue(statRef, snap => {
+    const s = snap.val() || {};
+    const isOnline = s.lastSeen && (Date.now() - s.lastSeen < 90000);
+    document.getElementById("connDot").className    = "conn-dot" + (isOnline ? " online" : "");
+    document.getElementById("connLabel").textContent = isOnline ? "Online" : "Offline";
+    if (s.offlineLogs) {
+      document.getElementById("offlineBadge").textContent = `${s.offlineLogs} offline logs pending`;
+    }
+  });
+  listeners.push([statRef, u1]);
+
+  const logsRef = ref(db, `devices/${currentDevice}/logs`);
+  const u2 = onValue(logsRef, snap => {
+    allLogs   = snap.val() || {};
+    logsReady = true;
+    tryRender();
+  });
+  listeners.push([logsRef, u2]);
+
+  usersListenerRef = ref(db, `devices/${currentDevice}/users`);
+  usersListenerFn  = onValue(usersListenerRef, snap => {
+    const raw = snap.val() || {};
+    userMap = {};
+    Object.entries(raw).forEach(([fid, val]) => {
+      if (val === null || val === undefined) return;
+      if (typeof val === "object") {
+        userMap[fid] = { name: val.name || ("User #" + fid), company: val.company || "" };
+      } else {
+        userMap[fid] = { name: String(val), company: "" };
+      }
+    });
+    usersReady = true;
+    tryRender();
+  });
+}
+
+// ── Animate count ──
+function animateCount(id, target) {
+  const el  = document.getElementById(id);
+  let cur   = 0;
+  const inc = Math.max(1, Math.ceil(target / 20));
+  const t   = setInterval(() => {
+    cur = Math.min(cur + inc, target);
+    el.textContent = cur;
+    if (cur >= target) clearInterval(t);
+  }, 30);
+}
+
+// ── Build grouped rows (Firebase) ──
+// ✅ UPDATED: non-super-admins (e.g. Department Admin Arya) now only see
+// fingerprint users whose Firebase "company" string matches their own
+// department/company name (myScopeName). Previously this showed EVERY
+// user enrolled on the shared device, regardless of who they belonged to.
+function buildGroupedRows(selDate) {
+  const dayLogs = Object.values(allLogs)
+    .filter(l => l.date === selDate)
+    .sort((a,b) => (a.timestamp||0) - (b.timestamp||0));
+
+  if (!dayLogs.length) return [];
+
+  const grouped = {};
+  dayLogs.forEach(log => {
+    const id = log.FingerID;
+
+    if (!isSuperAdmin) {
+      const u = userMap[id];
+      const userCompany = (u?.company || "").trim().toLowerCase();
+      // No scope name resolved yet, or this person's company doesn't
+      // match mine → skip them entirely.
+      if (!myScopeName || userCompany !== myScopeName) return;
+    }
+
+    if (!grouped[id]) grouped[id] = [];
+    grouped[id].push(log);
+  });
+
+  return Object.entries(grouped)
+    .sort((a,b) => (a[1][0].timestamp||0) - (b[1][0].timestamp||0))
+    .map(([fid, logs]) => ({
+      fid, logs, source: "firebase",
+      user: userMap[fid] || { name: logs[0].name || ("User #" + fid), company: logs[0].company || "" }
+    }));
+}
+
+function buildScopeParams() {
+  const scope = {};
+  if (isSuperAdmin) return scope;
+
+  switch (Number(currentUser.user_types_id)) {
+    case 2:
+      if (currentUser.company_id) scope.company_id = currentUser.company_id;
+      break;
+    case 3:
+      if (currentUser.branch_id) scope.branch_id = currentUser.branch_id;
+      break;
+    case 4:
+      if (currentUser.department_id) scope.department_id = currentUser.department_id;
+      break;
+    case 5:
+      if (currentUser.fingerprint_id) scope.fingerprint_id = currentUser.fingerprint_id;
+      if (currentDevice) scope.device_uid = currentDevice;
+      break;
+  }
+  return scope;
+}
+
+// ── Fetch DB page ──
+async function fetchDbPage(date, page, search = "") {
+  const params = new URLSearchParams({
+    date, page, limit: INITIAL_SHOW, search,
+    ...buildScopeParams(),
+    ...(currentDevice ? { device_uid: currentDevice } : {}),
+  });
+
+  const resp = await fetch(`get_attendance.php?${params}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  if (!resp.ok) throw new Error("API error " + resp.status);
+  return await resp.json();
+}
+
+// ── Build row HTML ──
+function buildRowHTML(item, idx) {
+  const { user, source } = item;
+  let firstIn, lastOut, duration, punchCount, isComplete;
+
+  if (source === "firebase") {
+    const logs  = item.logs;
+    const first = logs[0];
+    const last  = logs[logs.length-1];
+    isComplete  = logs.length > 1;
+    firstIn     = first.timestamp ? fmtTime(first.timestamp) : null;
+    lastOut     = isComplete      ? fmtTime(last.timestamp)  : null;
+    duration    = isComplete ? calcDuration(first.timestamp, last.timestamp) : "—";
+    punchCount  = logs.length;
+  } else {
+    isComplete  = item.is_complete;
+    firstIn     = item.first_in  ? fmtTime(item.first_in)  : null;
+    lastOut     = item.last_out  ? fmtTime(item.last_out)  : null;
+    duration    = (item.first_in && item.last_out) ? calcDuration(item.first_in, item.last_out) : "—";
+    punchCount  = item.punch_count;
+  }
+
+  const color = avatarColor(user.name);
+  const statusBadge = isComplete
+    ? `<span class="bdg bdg-present"><i class="bi bi-check-circle-fill"></i> Complete</span>`
+    : `<span class="bdg bdg-still"><i class="bi bi-clock-fill"></i> Still IN</span>`;
+
+  let timeline = "";
+  if (source === "firebase") {
+    timeline = item.logs.map((l, i) => {
+      const t   = fmtTime(l.timestamp) || "—";
+      const dir = l.direction || (i % 2 === 0 ? "IN" : "OUT");
+      return `<div class="punch-entry">
+        <span class="punch-time">${t}</span>
+        <span class="bdg ${dir==="IN"?"bdg-in":"bdg-out"}">${dir}</span>
+      </div>${i < item.logs.length-1 ? '<div class="timeline-arrow">→</div>' : ""}`;
+    }).join("");
+  } else {
+    if (firstIn)  timeline += `<div class="punch-entry"><span class="punch-time">${firstIn}</span><span class="bdg bdg-in">IN</span></div>`;
+    if (lastOut)  timeline += `<div class="timeline-arrow">→</div><div class="punch-entry"><span class="punch-time">${lastOut}</span><span class="bdg bdg-out">OUT</span></div>`;
+    if (!firstIn) timeline = `<span style="font-size:12px;color:var(--text-muted)">No punch data</span>`;
+  }
+
+  return `
+    <tr onclick="toggleExpand('exp-${idx}')" title="Click to see all punches">
+      <td style="color:var(--text-muted);font-size:12px;font-weight:600">${idx+1}</td>
+      <td>
+        <div class="user-cell">
+          <div class="user-avatar-t" style="background:${color}">${initials(user.name)}</div>
+          <div>
+            <div class="user-name">${user.name}</div>
+            <div class="user-sub">${user.company || ("#" + (item.fid || item.fingerprint_id))}</div>
+          </div>
+        </div>
+      </td>
+      <td>${firstIn ? `<span class="time-chip"><i class="bi bi-box-arrow-in-right" style="color:var(--green)"></i>${firstIn}</span>` : `<span class="time-chip empty">—</span>`}</td>
+      <td>${lastOut ? `<span class="time-chip"><i class="bi bi-box-arrow-right" style="color:var(--red)"></i>${lastOut}</span>` : `<span class="time-chip empty">—</span>`}</td>
+      <td style="font-weight:600;color:var(--blue-main)">${duration}</td>
+      <td style="text-align:center;font-weight:600">${punchCount}</td>
+      <td>${statusBadge}</td>
+    </tr>
+    <tr class="expand-row" id="exp-${idx}">
+      <td class="expand-cell" colspan="7">
+        <div class="punch-timeline">${timeline}</div>
+      </td>
+    </tr>`;
+}
+
+window.toggleExpand = id => {
+  document.getElementById(id)?.classList.toggle("active");
+};
+
+// ── Main render ──
+async function renderAttendance() {
+  const selDate = dateInput.value;
+  const search  = document.getElementById("searchInput").value.trim();
+  const body    = document.getElementById("attBody");
+  const liveEl  = document.getElementById("liveBadge");
+  const sourceEl = document.getElementById("sourceBadge");
+
+  if (isToday(selDate)) {
+    isDbMode = false;
+    liveEl.style.display   = "inline-flex";
+    sourceEl.className     = "source-badge firebase";
+    sourceEl.innerHTML     = `<i class="bi bi-lightning-charge-fill"></i> Live — Firebase`;
+
+    if (!currentDevice) {
+      renderEmpty(selDate);
+      document.getElementById("recordCountLabel").textContent = "No device assigned";
+      animateCount("statTotal", 0);
+      animateCount("statComplete", 0);
+      animateCount("statStill", 0);
+      animateCount("statEmployees", 0);
+      return;
+    }
+
+    allRows      = buildGroupedRows(selDate);
+    filteredRows = search
+      ? allRows.filter(r => r.user.name.toLowerCase().includes(search.toLowerCase()) || r.user.company.toLowerCase().includes(search.toLowerCase()))
+      : [...allRows];
+    shownCount = 0;
+    renderFirebaseSlice(0, INITIAL_SHOW);
+    updateFirebaseStats();
+    updateViewMore();
+
+  } else {
+    isDbMode = true;
+    liveEl.style.display   = "none";
+    sourceEl.className     = "source-badge db";
+    sourceEl.innerHTML     = `<i class="bi bi-database-fill"></i> Database`;
+
+    body.innerHTML = skeletonRows(3);
+    document.getElementById("recordCountLabel").textContent = "Loading…";
+
+    try {
+      const data = await fetchDbPage(selDate, 1, search);
+      if (!data.status) throw new Error(data.error || "API error");
+
+      currentPage = 1;
+      dbHasMore   = data.has_more;
+      dbRemaining = data.remaining;
+
+      body.innerHTML = "";
+      if (!data.rows.length) {
+        renderEmpty(selDate);
+      } else {
+        data.rows.forEach((row, i) => {
+          body.insertAdjacentHTML("beforeend", buildRowHTML({
+            ...row, source: "db",
+            user: { name: row.name, company: row.company || row.department || "" }
+          }, i));
+        });
+      }
+      updateDbStats(data.stats, data.rows.length);
+      updateViewMoreDb();
+
+    } catch(err) {
+      body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>Failed to load: ${err.message}</p></div></td></tr>`;
+      toast("error", "Load failed", err.message);
+    }
+  }
+}
+
+// ── Firebase slice render ──
+function renderFirebaseSlice(from, to) {
+  const body  = document.getElementById("attBody");
+  const slice = filteredRows.slice(from, to);
+  if (from === 0) body.innerHTML = "";
+  if (!slice.length && from === 0) { renderEmpty(dateInput.value); return; }
+  body.insertAdjacentHTML("beforeend", slice.map((item, i) => buildRowHTML(item, from + i)).join(""));
+  shownCount = to;
+}
+
+// ── View More ──
+window.loadMore = async function() {
+  const btn = document.getElementById("viewMoreBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Loading…`;
+
+  if (!isDbMode) {
+    setTimeout(() => {
+      const next = Math.min(shownCount + INITIAL_SHOW, filteredRows.length);
+      renderFirebaseSlice(shownCount, next);
+      btn.disabled = false;
+      updateViewMore();
+    }, 200);
+  } else {
+    try {
+      const search = document.getElementById("searchInput").value.trim();
+      const data   = await fetchDbPage(dateInput.value, currentPage + 1, search);
+      if (!data.status) throw new Error(data.error);
+      currentPage++;
+      dbHasMore   = data.has_more;
+      dbRemaining = data.remaining;
+      const body     = document.getElementById("attBody");
+      const startIdx = (currentPage - 1) * INITIAL_SHOW;
+      data.rows.forEach((row, i) => {
+        body.insertAdjacentHTML("beforeend", buildRowHTML({
+          ...row, source: "db",
+          user: { name: row.name, company: row.company || row.department || "" }
+        }, startIdx + i));
+      });
+      btn.disabled = false;
+      updateViewMoreDb();
+    } catch(err) {
+      toast("error", "Load failed", err.message);
+      btn.disabled = false;
+      updateViewMoreDb();
+    }
+  }
+};
+
+function updateViewMore() {
+  const wrap      = document.getElementById("viewMoreWrap");
+  const remaining = filteredRows.length - shownCount;
+  if (remaining > 0) {
+    wrap.style.display = "block";
+    document.getElementById("viewMoreBtn").innerHTML =
+      `<i class="bi bi-arrow-down-circle"></i> <span>View More (${remaining} remaining)</span>`;
+    document.getElementById("viewMoreBtn").disabled = false;
+  } else {
+    wrap.style.display = "none";
+  }
+}
+
+function updateViewMoreDb() {
+  const wrap = document.getElementById("viewMoreWrap");
+  const btn  = document.getElementById("viewMoreBtn");
+  if (dbHasMore) {
+    wrap.style.display = "block";
+    btn.innerHTML  = `<i class="bi bi-arrow-down-circle"></i> <span>View More (${dbRemaining} remaining)</span>`;
+    btn.disabled   = false;
+  } else {
+    wrap.style.display = "none";
+  }
+}
+
+// ── Stats ──
+function updateFirebaseStats() {
+  const total    = filteredRows.reduce((sum, r) => sum + r.logs.length, 0);
+  const complete = filteredRows.filter(r => r.logs.length > 1).length;
+  const still    = filteredRows.filter(r => r.logs.length === 1).length;
+  const empCount = filteredRows.length; // ✅ now reflects only "my" scoped employees, not the whole device's userMap
+  animateCount("statTotal",     total);
+  animateCount("statComplete",  complete);
+  animateCount("statStill",     still);
+  animateCount("statEmployees", empCount);
+  document.getElementById("recordCountLabel").textContent =
+    `${filteredRows.length} employee${filteredRows.length!==1?"s":""} · ${total} punch${total!==1?"es":""}`;
+}
+
+function updateDbStats(stats) {
+  animateCount("statTotal",     stats.total_punches);
+  animateCount("statComplete",  stats.complete);
+  animateCount("statStill",     stats.still_inside);
+  animateCount("statEmployees", stats.total_employees);
+  document.getElementById("recordCountLabel").textContent =
+    `${stats.total_employees} employee${stats.total_employees!==1?"s":""} · ${stats.total_punches} punch${stats.total_punches!==1?"es":""}`;
+}
+
+// ── Empty state ──
+function renderEmpty(dateStr) {
+  const d     = new Date(dateStr + "T00:00:00");
+  const label = d.toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"long" });
+  document.getElementById("attBody").innerHTML = `
+    <tr><td colspan="7">
+      <div class="empty-state">
+        <i class="bi bi-calendar-x"></i>
+        <p>No attendance records for ${label}</p>
+      </div>
+    </td></tr>`;
+  document.getElementById("viewMoreWrap").style.display = "none";
+}
+
+// ── Skeleton rows ──
+function skeletonRows(n) {
+  return Array(n).fill(`
+    <tr>
+      <td><div class="skel" style="width:20px;height:13px"></div></td>
+      <td><div class="skel" style="width:130px;height:13px"></div></td>
+      <td><div class="skel" style="width:60px;height:13px"></div></td>
+      <td><div class="skel" style="width:60px;height:13px"></div></td>
+      <td><div class="skel" style="width:45px;height:13px"></div></td>
+      <td><div class="skel" style="width:20px;height:13px"></div></td>
+      <td><div class="skel" style="width:70px;height:20px;border-radius:20px"></div></td>
+    </tr>`).join("");
+}
+
+// ── Search ──
+let searchTimer;
+document.getElementById("searchInput").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { currentPage = 1; renderAttendance(); }, 350);
+});
+
+// ══════════════════════════════════════════════════════════
+// ✅ NOTIFICATIONS — bell dropdown, badge count, mark read
+// ══════════════════════════════════════════════════════════
+
+let lastNotifRows = [];   // ✅ store latest notifications so click handler can look up by id
+
+function timeAgo(dateStr) {
+  const diff = Math.floor((Date.now() - new Date(dateStr.replace(' ', 'T'))) / 1000);
+  if (diff < 60)    return "just now";
+  if (diff < 3600)  return Math.floor(diff/60) + "m ago";
+  if (diff < 86400) return Math.floor(diff/3600) + "h ago";
+  return Math.floor(diff/86400) + "d ago";
+}
+
+async function fetchNotifications() {
+  try {
+    const res  = await fetch(`${API_URL}/notifications`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if (!data.status) return;
+
+    lastNotifRows = data.rows;   // ✅ keep a copy for lookup on click
+
+    const badge = document.getElementById("notifBadge");
+    if (data.unread_count > 0) {
+      badge.style.display = "flex";
+      badge.textContent = data.unread_count > 9 ? "9+" : data.unread_count;
+    } else {
+      badge.style.display = "none";
+    }
+
+    const list = document.getElementById("notifList");
+    if (!data.rows.length) {
+      list.innerHTML = `<div class="notif-empty">No notifications yet.</div>`;
+      return;
+    }
+
+    list.innerHTML = data.rows.map(n => `
+      <div class="notif-item ${n.is_read ? 'read' : 'unread'}" onclick="openNotification(${n.id}, ${n.is_read})">
+        <div class="notif-dot"></div>
+        <div class="notif-body">
+          <div class="notif-title">${n.title}</div>
+          <div class="notif-msg">${n.message || ''}</div>
+          <div class="notif-time">${timeAgo(n.created_at)}</div>
+        </div>
+      </div>
+    `).join("");
+  } catch(e) {
+    console.error("Failed to load notifications:", e.message);
+  }
+}
+
+window.toggleNotifDropdown = function() {
+  const dd = document.getElementById("notifDropdown");
+  dd.classList.toggle("show");
+  if (dd.classList.contains("show")) fetchNotifications();
+};
+
+document.addEventListener("click", (e) => {
+  const wrap = document.querySelector(".notif-wrap");
+  const dd   = document.getElementById("notifDropdown");
+  if (wrap && dd && !wrap.contains(e.target)) dd.classList.remove("show");
+});
+
+// ✅ Notification click — mark as read, then open the relevant review
+// modal depending on the notification type (leave/WFH request, or a
+// newly uploaded document), or navigate to the task detail page.
+window.openNotification = async function(id, isRead) {
+  if (!isRead) {
+    try {
+      await fetch(`${API_URL}/notifications/${id}/read`, {
+        method: "PUT",
+        headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+      });
+      fetchNotifications();
+    } catch(e) {}
+  }
+
+  const notif = lastNotifRows.find(n => n.id === id);
+  if (!notif || !notif.reference_id) return;
+
+  document.getElementById("notifDropdown").classList.remove("show");
+
+  if (notif.type === "leave_request_submitted") {
+    openLeaveReviewModal(notif.reference_id);
+  } else if (notif.type === "document") {
+    openDocumentReviewModal(notif.reference_id);
+  } else if (notif.type === "task_completed") {
+    location.href = `task-detail.html?id=${notif.reference_id}`;
+  }
+};
+
+window.markAllNotificationsRead = async function() {
+  try {
+    await fetch(`${API_URL}/notifications/read-all`, {
+      method: "PUT",
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    fetchNotifications();
+  } catch(e) {}
+};
+
+// ══════════════════════════════════════════════════════════
+// ✅ LEAVE REQUEST REVIEW MODAL — approve / reject (with reason)
+// ══════════════════════════════════════════════════════════
+
+async function openLeaveReviewModal(leaveId) {
+  const modalEl = document.getElementById("leaveReviewModal");
+  const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+  const body    = document.getElementById("leaveReviewBody");
+  body.innerHTML = `<div class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Loading…</div>`;
+  bsModal.show();
+
+  try {
+    const res  = await fetch(`${API_URL}/admin/leave-requests?status=All`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to load");
+
+    const leave = data.rows.find(r => String(r.id) === String(leaveId));
+    if (!leave) {
+      body.innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>Request not found (already reviewed elsewhere?)</p></div>`;
+      return;
+    }
+
+    if (leave.status !== "Pending") {
+      body.innerHTML = `
+        <p><strong>${leave.username}</strong> — ${leave.type} (${leave.day_type || 'Full Day'})</p>
+        <p>${leave.from_date} to ${leave.to_date}</p>
+        <p style="color:var(--text-muted)">${leave.reason}</p>
+        <span class="bdg ${leave.status === 'Approved' ? 'bdg-present' : 'bdg-absent'}">${leave.status}</span>
+        ${leave.admin_reason ? `<p class="mt-2" style="font-size:12.5px;color:var(--text-muted)">Note: ${leave.admin_reason}</p>` : ""}
+      `;
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="mb-3">
+        <div style="font-weight:700;font-size:14px">${leave.username}</div>
+        <div style="font-size:12.5px;color:var(--text-muted)">${leave.type} · ${leave.day_type || 'Full Day'} · ${leave.from_date} to ${leave.to_date}</div>
+      </div>
+      <div class="mb-3" style="background:#f9fafb;border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-main)">
+        ${leave.reason}
+      </div>
+
+      <div id="rejectReasonWrap" style="display:none" class="mb-3">
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted)">Reason for rejection (required)</label>
+        <textarea id="rejectReasonInput" class="form-control mt-1" rows="3" placeholder="Explain why this is rejected…"></textarea>
+      </div>
+
+      <div class="d-flex gap-2 justify-content-end">
+        <button class="btn-view-more" style="background:var(--red-light);color:var(--red)" onclick="handleReviewClick(${leave.id}, 'Rejected')">
+          <i class="bi bi-x-circle"></i> Reject
+        </button>
+        <button class="btn-view-more" style="background:var(--green-light);color:var(--green)" onclick="handleReviewClick(${leave.id}, 'Approved')">
+          <i class="bi bi-check-circle"></i> Approve
+        </button>
+      </div>
+    `;
+  } catch(err) {
+    body.innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>${err.message}</p></div>`;
+  }
+}
+
+window.handleReviewClick = async function(leaveId, decision) {
+  const rejectWrap  = document.getElementById("rejectReasonWrap");
+  const rejectInput = document.getElementById("rejectReasonInput");
+
+  // First click on Reject just reveals the reason box — doesn't submit yet.
+  if (decision === "Rejected" && rejectWrap && rejectWrap.style.display === "none") {
+    rejectWrap.style.display = "block";
+    rejectInput.focus();
+    return;
+  }
+
+  let reason = "";
+  if (decision === "Rejected") {
+    reason = rejectInput ? rejectInput.value.trim() : "";
+    if (!reason) {
+      toast("error", "Reason required", "Please explain why this request is being rejected.");
+      rejectInput.focus();
+      return;
+    }
+  }
+
+  try {
+    const res  = await fetch(`${API_URL}/admin/leave-requests/${leaveId}/review`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ decision, reason: reason || undefined })
+    });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to submit review");
+
+    toast("success", `Request ${decision}`, "The employee has been notified.");
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("leaveReviewModal")).hide();
+    fetchNotifications();
+    loadPendingLeaveRequests();
+  } catch(err) {
+    toast("error", "Failed", err.message);
+  }
+};
+
+// ══════════════════════════════════════════════════════════
+// ✅ DOCUMENT REVIEW MODAL — approve / reject (with reason)
+// Mirrors the Leave Request review flow above, wired to
+// AdminDocumentsController (/admin/documents, /admin/documents/{id}/review).
+// ══════════════════════════════════════════════════════════
+
+let lastDocRows = [];
+
+window.openDocumentReviewModal = async function(docId) {
+  const modalEl = document.getElementById("documentReviewModal");
+  const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+  const body    = document.getElementById("documentReviewBody");
+  body.innerHTML = `<div class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Loading…</div>`;
+  bsModal.show();
+
+  try {
+    const res  = await fetch(`${API_URL}/admin/documents?status=All`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to load");
+
+    lastDocRows = data.rows || [];
+    const doc = lastDocRows.find(r => String(r.id) === String(docId));
+    if (!doc) {
+      body.innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>Document not found (already reviewed elsewhere?)</p></div>`;
+      return;
+    }
+
+    if (doc.status !== "Pending") {
+      body.innerHTML = `
+        <p><strong>${doc.employee_name}</strong> — ${doc.type}</p>
+        <p><a href="${doc.file_url}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-text"></i> ${doc.file_name}</a></p>
+        <span class="bdg ${doc.status === 'Approved' ? 'bdg-present' : 'bdg-absent'}">${doc.status}</span>
+        ${doc.admin_reason ? `<p class="mt-2" style="font-size:12.5px;color:var(--text-muted)">Note: ${doc.admin_reason}</p>` : ""}
+      `;
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="mb-3">
+        <div style="font-weight:700;font-size:14px">${doc.employee_name}</div>
+        <div style="font-size:12.5px;color:var(--text-muted)">${doc.type} · uploaded ${doc.uploaded_at}</div>
+      </div>
+      <div class="mb-3" style="background:#f9fafb;border-radius:10px;padding:10px 12px;font-size:13px">
+        <a href="${doc.file_url}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-text"></i> ${doc.file_name}</a>
+      </div>
+
+      <div id="docRejectReasonWrap" style="display:none" class="mb-3">
+        <label style="font-size:12px;font-weight:700;color:var(--text-muted)">Reason for rejection (required)</label>
+        <textarea id="docRejectReasonInput" class="form-control mt-1" rows="3" placeholder="Explain why this is rejected…"></textarea>
+      </div>
+
+      <div class="d-flex gap-2 justify-content-end">
+        <button class="btn-view-more" style="background:var(--red-light);color:var(--red)" onclick="handleDocumentReviewClick(${doc.id}, 'Rejected')">
+          <i class="bi bi-x-circle"></i> Reject
+        </button>
+        <button class="btn-view-more" style="background:var(--green-light);color:var(--green)" onclick="handleDocumentReviewClick(${doc.id}, 'Approved')">
+          <i class="bi bi-check-circle"></i> Approve
+        </button>
+      </div>
+    `;
+  } catch(err) {
+    body.innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>${err.message}</p></div>`;
+  }
+};
+
+window.handleDocumentReviewClick = async function(docId, decision) {
+  const rejectWrap  = document.getElementById("docRejectReasonWrap");
+  const rejectInput = document.getElementById("docRejectReasonInput");
+
+  // First click on Reject just reveals the reason box — doesn't submit yet.
+  if (decision === "Rejected" && rejectWrap && rejectWrap.style.display === "none") {
+    rejectWrap.style.display = "block";
+    rejectInput.focus();
+    return;
+  }
+
+  let reason = "";
+  if (decision === "Rejected") {
+    reason = rejectInput ? rejectInput.value.trim() : "";
+    if (!reason) {
+      toast("error", "Reason required", "Please explain why this document is being rejected.");
+      rejectInput.focus();
+      return;
+    }
+  }
+
+  try {
+    const res  = await fetch(`${API_URL}/admin/documents/${docId}/review`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ status: decision, admin_reason: reason || undefined })
+    });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to submit review");
+
+    toast("success", `Document ${decision}`, "The employee has been notified.");
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("documentReviewModal")).hide();
+    fetchNotifications();
+    loadPendingDocuments();
+  } catch(err) {
+    toast("error", "Failed", err.message);
+  }
+};
+
+// ══════════════════════════════════════════════════════════
+// ✅ DOCUMENTS LIST — filter by status + pagination, scoped to my
+// department. GET /admin/documents?status=All — list of all documents,
+// then we filter client-side by status/department so the pagination
+// and filter dropdowns don't need extra round-trips.
+// ══════════════════════════════════════════════════════════
+
+let allDocuments    = [];
+let docFilterStatus = "All";
+let docPage         = 1;
+const DOC_PAGE_SIZE = 10;
+
+async function loadPendingDocuments() {
+  const tbody = document.getElementById("docsBody");
+  try {
+    const res  = await fetch(`${API_URL}/admin/documents?status=All`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to load");
+
+    // ✅ scope to my department only (Super Admin sees everything)
+    allDocuments = (data.rows || []).filter(matchesMyDepartment);
+
+    // ✅ Tile pills = Approved / Pending / Rejected counts within MY
+    // scope only, same pattern as the Leave/WFH tile.
+    const approvedPill = document.getElementById("docApprovedCountPill");
+    const pendingPill  = document.getElementById("docPendingCountPill");
+    const rejectedPill = document.getElementById("docRejectedCountPill");
+    if (approvedPill) approvedPill.textContent = allDocuments.filter(d => d.status === "Approved").length;
+    if (pendingPill)  pendingPill.textContent  = allDocuments.filter(d => d.status === "Pending").length;
+    if (rejectedPill) rejectedPill.textContent = allDocuments.filter(d => d.status === "Rejected").length;
+
+    docPage = 1;
+    renderDocumentsPage();
+  } catch(err) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--red)">Failed to load: ${err.message}</td></tr>`;
+  }
+}
+
+function statusBadgeDoc(status) {
+  if (status === "Approved") return `<span class="bdg bdg-present"><i class="bi bi-check-circle-fill"></i> Approved</span>`;
+  if (status === "Rejected") return `<span class="bdg bdg-absent"><i class="bi bi-x-circle-fill"></i> Rejected</span>`;
+  return `<span class="bdg bdg-still"><i class="bi bi-clock-fill"></i> Pending</span>`;
+}
+
+function renderDocumentsPage() {
+  const tbody = document.getElementById("docsBody");
+  const filtered = allDocuments.filter(d => docFilterStatus === "All" || d.status === docFilterStatus);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / DOC_PAGE_SIZE));
+  docPage = Math.min(docPage, totalPages);
+
+  document.getElementById("docRecordCountLabel").textContent =
+    `${filtered.length} document${filtered.length!==1?"s":""} found`;
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted)">No matching documents.</td></tr>`;
+    document.getElementById("docPaginationBar").style.display = "none";
+    return;
+  }
+
+  const start = (docPage - 1) * DOC_PAGE_SIZE;
+  tbody.innerHTML = filtered.slice(start, start + DOC_PAGE_SIZE).map(doc => `
+    <tr onclick="openDocumentReviewModal(${doc.id})" title="Click to review">
+      <td style="font-weight:600">${doc.employee_name}</td>
+      <td>${doc.type}</td>
+      <td>
+        <a href="${doc.file_url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+          <i class="bi bi-file-earmark-text"></i> ${doc.file_name}
+        </a>
+      </td>
+      <td style="font-size:12px;color:var(--text-muted)">${doc.uploaded_at}</td>
+      <td>${statusBadgeDoc(doc.status)}</td>
+      <td>
+        <button class="btn-nav" title="Review" onclick="event.stopPropagation(); openDocumentReviewModal(${doc.id})">
+          <i class="bi bi-eye"></i>
+        </button>
+      </td>
+    </tr>
+  `).join("");
+
+  const bar = document.getElementById("docPaginationBar");
+  bar.style.display = totalPages > 1 ? "flex" : "none";
+  document.getElementById("docPageLabel").textContent = `Page ${docPage} of ${totalPages}`;
+  document.getElementById("docPrevBtn").disabled = docPage <= 1;
+  document.getElementById("docNextBtn").disabled = docPage >= totalPages;
+}
+
+window.onDocFilterChange = function() {
+  docFilterStatus = document.getElementById("docStatusFilter").value;
+  docPage = 1;
+  renderDocumentsPage();
+};
+window.changeDocPage = function(delta) {
+  docPage += delta;
+  renderDocumentsPage();
+};
+
+// ══════════════════════════════════════════════════════════
+// ✅ LEAVE/WFH REQUESTS — filter by status/type + pagination, scoped to
+// my department. GET /admin/leave-requests?status=All — list of ALL
+// requests (Pending/Approved/Rejected), Approve/Reject still happens via
+// openLeaveReviewModal / reviewFromLeaveTile below.
+// ══════════════════════════════════════════════════════════
+
+let allLeaveRequests  = [];
+let leaveFilterStatus = "All";
+let leaveFilterType   = "All";
+let leavePage         = 1;
+const LEAVE_PAGE_SIZE = 10;
+
+async function loadPendingLeaveRequests() {
+  const tbody = document.getElementById("leaveRequestsBody");
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted)">Loading…</td></tr>`;
+  try {
+    const res  = await fetch(`${API_URL}/admin/leave-requests?status=All`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to load");
+
+    // ✅ scope to my department only (Super Admin sees everything)
+    allLeaveRequests = (data.rows || []).filter(matchesMyDepartment);
+
+    // ✅ Tile pills = Approved / Pending / Rejected counts within MY
+    // scope only (Super Admin = whole company, Dept Admin = own dept).
+    const approvedPill = document.getElementById("leaveApprovedCountPill");
+    const pendingPill  = document.getElementById("leavePendingCountPill");
+    const rejectedPill = document.getElementById("leaveRejectedCountPill");
+    if (approvedPill) approvedPill.textContent = allLeaveRequests.filter(r => r.status === "Approved").length;
+    if (pendingPill)  pendingPill.textContent  = allLeaveRequests.filter(r => r.status === "Pending").length;
+    if (rejectedPill) rejectedPill.textContent = allLeaveRequests.filter(r => r.status === "Rejected").length;
+
+    leavePage = 1;
+    renderLeaveRequestsPage();
+  } catch(err) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--red)">Failed to load: ${err.message}</td></tr>`;
+  }
+}
+
+function statusBadgeLeave(status) {
+  if (status === "Approved") return `<span class="bdg bdg-present"><i class="bi bi-check-circle-fill"></i> Approved</span>`;
+  if (status === "Rejected") return `<span class="bdg bdg-absent"><i class="bi bi-x-circle-fill"></i> Rejected</span>`;
+  return `<span class="bdg bdg-still"><i class="bi bi-clock-fill"></i> Pending</span>`;
+}
+
+function renderLeaveRequestsPage() {
+  const tbody = document.getElementById("leaveRequestsBody");
+  const filtered = allLeaveRequests.filter(r =>
+    (leaveFilterStatus === "All" || r.status === leaveFilterStatus) &&
+    (leaveFilterType   === "All" || r.type   === leaveFilterType)
+  );
+  const totalPages = Math.max(1, Math.ceil(filtered.length / LEAVE_PAGE_SIZE));
+  leavePage = Math.min(leavePage, totalPages);
+
+  document.getElementById("leaveRecordCountLabel").textContent =
+    `${filtered.length} request${filtered.length!==1?"s":""} found`;
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted)">No matching leave/WFH requests.</td></tr>`;
+    document.getElementById("leavePaginationBar").style.display = "none";
+    return;
+  }
+
+  const start = (leavePage - 1) * LEAVE_PAGE_SIZE;
+  tbody.innerHTML = filtered.slice(start, start + LEAVE_PAGE_SIZE).map(r => `
+    <tr onclick="reviewFromLeaveTile(${r.id})" title="Click to view">
+      <td style="font-weight:600">${r.username}</td>
+      <td>${r.type}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${r.from_date}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${r.to_date}</td>
+      <td style="font-size:12px;color:var(--text-muted);max-width:180px">${r.reason}</td>
+      <td>${statusBadgeLeave(r.status)}</td>
+      <td>
+        <button class="btn-nav" title="View" onclick="event.stopPropagation(); reviewFromLeaveTile(${r.id})">
+          <i class="bi bi-eye"></i>
+        </button>
+      </td>
+    </tr>
+  `).join("");
+
+  const bar = document.getElementById("leavePaginationBar");
+  bar.style.display = totalPages > 1 ? "flex" : "none";
+  document.getElementById("leavePageLabel").textContent = `Page ${leavePage} of ${totalPages}`;
+  document.getElementById("leavePrevBtn").disabled = leavePage <= 1;
+  document.getElementById("leaveNextBtn").disabled = leavePage >= totalPages;
+}
+
+window.onLeaveFilterChange = function() {
+  leaveFilterStatus = document.getElementById("leaveStatusFilter").value;
+  leaveFilterType   = document.getElementById("leaveTypeFilter").value;
+  leavePage = 1;
+  renderLeaveRequestsPage();
+};
+window.changeLeavePage = function(delta) {
+  leavePage += delta;
+  renderLeaveRequestsPage();
+};
+
+// Opens the Leave Request Review modal on top of (hiding) the Leave/WFH
+// tile modal, same as clicking a leave notification does.
+window.reviewFromLeaveTile = function(leaveId) {
+  const tileModal = bootstrap.Modal.getInstance(document.getElementById("leaveWfhModal"));
+  if (tileModal) tileModal.hide();
+  openLeaveReviewModal(leaveId);
+};
+
+fetchNotifications();
+setInterval(fetchNotifications, 30000);
+
+loadPendingDocuments();
+setInterval(loadPendingDocuments, 60000);
+
+loadPendingLeaveRequests();
+setInterval(loadPendingLeaveRequests, 60000);
+
+// ══════════════════════════════════════════════════════════
+// ✅ QUICK NAV TILES — Leave/WFH, Documents Review. Each tile
+// opens its own modal; the modals just contain what used to be inline
+// panels on the page. (Tickets navigates straight to tickets.html.)
+// ══════════════════════════════════════════════════════════
+
+window.openLeaveWfhModal = function() {
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("leaveWfhModal")).show();
+  loadPendingLeaveRequests();
+};
+
+window.openDocumentsListModal = function() {
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("documentsListModal")).show();
+  loadPendingDocuments();
+};
+
+// ══════════════════════════════════════════════════════════
+// ✅ ADMIN: REQUEST LEAVE/WFH ON BEHALF OF AN EMPLOYEE
+// ══════════════════════════════════════════════════════════
+
+let pendingAdminRequestType = "Leave";
+let employeesLoaded = false;
+
+// GET employee list for the dropdown — scoped by the backend to whatever
+// this admin is allowed to see (own department for Dept Admin, own
+// company for Company Admin, everyone for Super Admin, etc.), same as
+// employees.html already does.
+async function loadEmployeesForDropdown() {
+  const sel = document.getElementById("adminReq_employee");
+  sel.innerHTML = `<option value="">Loading employees…</option>`;
+  try {
+    const res  = await fetch(`${API_URL}/manageusers`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    const rows = data.rows || data.data || (Array.isArray(data) ? data : []);
+
+    if (!rows.length) {
+      sel.innerHTML = `<option value="">No employees found</option>`;
+      return;
+    }
+
+    sel.innerHTML = `<option value="">Select employee…</option>` +
+      rows.map(u => {
+        const label = (u.username || u.name || ("User #" + u.id)) +
+          (u.department_name ? ` — ${u.department_name}` : "");
+        return `<option value="${u.id}">${label}</option>`;
+      }).join("");
+    employeesLoaded = true;
+  } catch(e) {
+    sel.innerHTML = `<option value="">Failed to load employees</option>`;
+  }
+}
+
+window.openAdminRequestModal = function(type) {
+  pendingAdminRequestType = type;
+  document.getElementById("adminRequestModalTitle").textContent = `Request ${type}`;
+  document.getElementById("adminReq_dayType").value = "Full Day";   // ✅ NEW — reset day type
+  document.getElementById("adminReq_from").value   = "";
+  document.getElementById("adminReq_to").value     = "";
+  document.getElementById("adminReq_to").disabled  = false;         // ✅ NEW — re-enable in case Half Day locked it
+  document.getElementById("adminReq_reason").value = "";
+  document.getElementById("adminRequestModalAlert").innerHTML = "";
+
+  if (!employeesLoaded) {
+    loadEmployeesForDropdown();
+  } else {
+    document.getElementById("adminReq_employee").value = "";
+  }
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("adminRequestModal")).show();
+};
+
+// ✅ NEW — Half Day locks To Date to match From Date (single-day request)
+window.onDayTypeChange = function() {
+  const dayType  = document.getElementById("adminReq_dayType").value;
+  const fromInput = document.getElementById("adminReq_from");
+  const toInput   = document.getElementById("adminReq_to");
+  if (dayType === "Half Day") {
+    toInput.value    = fromInput.value;
+    toInput.disabled = true;
+  } else {
+    toInput.disabled = false;
+  }
+};
+
+// ✅ NEW — if From Date changes while Half Day is selected, keep To Date in sync
+window.onFromDateChange = function() {
+  const dayType   = document.getElementById("adminReq_dayType").value;
+  const fromInput = document.getElementById("adminReq_from");
+  const toInput   = document.getElementById("adminReq_to");
+  if (dayType === "Half Day") {
+    toInput.value = fromInput.value;
+  }
+};
+
+function showAdminRequestAlert(msg, type = "error") {
+  const bg = type === "error" ? "var(--red-light)" : "var(--green-light)";
+  const fg = type === "error" ? "var(--red)" : "var(--green)";
+  document.getElementById("adminRequestModalAlert").innerHTML =
+    `<div style="background:${bg};color:${fg};padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:12px">${msg}</div>`;
+}
+
+// POST /admin/leave-requests { user_id, type, day_type, from_date, to_date, reason }
+window.submitAdminRequest = async function() {
+  const userId  = document.getElementById("adminReq_employee").value;
+  const dayType = document.getElementById("adminReq_dayType").value;   // ✅ NEW
+  const from    = document.getElementById("adminReq_from").value;
+  const to      = document.getElementById("adminReq_to").value;
+  const reason  = document.getElementById("adminReq_reason").value.trim();
+  const submitBtn = document.getElementById("adminRequestSubmitBtn");
+
+  if (!userId) { showAdminRequestAlert("Please select an employee."); return; }
+  if (!from || !to) { showAdminRequestAlert("Please select both from and to dates."); return; }
+  if (new Date(to) < new Date(from)) { showAdminRequestAlert("To date cannot be before from date."); return; }
+  if (dayType === "Half Day" && from !== to) { showAdminRequestAlert("Half Day requests must use the same From and To date."); return; }
+  if (!reason) { showAdminRequestAlert("Please enter a reason."); return; }
+
+  const originalHtml = submitBtn.innerHTML;
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Submitting…`;
+
+  try {
+    const res  = await fetch(`${API_URL}/admin/leave-requests`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ user_id: userId, type: pendingAdminRequestType, day_type: dayType, from_date: from, to_date: to, reason })
+    });
+    const data = await res.json();
+
+    if (res.ok && data.status) {
+      toast("success", `${pendingAdminRequestType} request submitted`, "The employee's request has been recorded.");
+      bootstrap.Modal.getInstance(document.getElementById("adminRequestModal")).hide();
+      loadPendingLeaveRequests();
+    } else {
+      showAdminRequestAlert(data.message || "Failed to submit request.");
+    }
+  } catch(e) {
+    showAdminRequestAlert("Connection error: " + e.message);
+  }
+
+  submitBtn.disabled = false;
+  submitBtn.innerHTML = originalHtml;
+};
+
+// ══════════════════════════════════════════════════════════
+// ✅ TICKETS COUNT — "Tickets" tile reflects the real Tickets system
+// (tickets.html). TicketController::index() already department-scopes
+// counts.All server-side (Dept Admin → own dept, Super Admin → whole
+// company), so no client-side filtering needed here.
+// ══════════════════════════════════════════════════════════
+async function loadTicketsCount() {
+  try {
+    const res  = await fetch(`${API_URL}/admin/tickets`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    const pill = document.getElementById("taskReviewCountPill");
+    if (pill) pill.textContent = data?.counts?.All ?? 0;
+  } catch(e) {
+    console.error("Failed to load tickets count:", e.message);
+  }
+}
+loadTicketsCount();
+setInterval(loadTicketsCount, 60000);
+
+// ══════════════════════════════════════════════════════════
+// ✅ ENERGY METER DEVICES — modal listing every device on the
+// "disag-energy" Firebase project, each with live voltage / current /
+// power / energy readings (devices/{uid}/status), plus a summary strip
+// at the top of the popup. Uses onValue listeners while the modal is
+// open and cleans them up when it's closed.
+// ══════════════════════════════════════════════════════════
+
+let energyListeners     = [];   // [ [ref, fn], ... ] — active live listeners
+let energyDeviceReadings = {};  // uid -> { name, voltage, current, power, energy, lastSeen, hasHeartbeat }
+
+function fmtNum(v, digits) {
+  return (typeof v === "number" && !isNaN(v)) ? v.toFixed(digits) : "—";
+}
+
+// ✅ Some devices send lastSeen/lastUpdate as seconds-since-epoch (10
+// digits) instead of milliseconds (13 digits) — without normalizing this,
+// "Date.now() - lastSeen" comes out to decades, so a live device would
+// always look "Offline". This converts seconds → ms when needed.
+function normalizeEpoch(ts) {
+  if (ts === null || ts === undefined || ts === "") return null;
+  const n = Number(ts);
+  if (isNaN(n) || n <= 0) return null;
+  return n < 10000000000 ? n * 1000 : n; // < 10-digit range = seconds
+}
+
+function cleanupEnergyListeners() {
+  energyListeners.forEach(([r, fn]) => {
+    try { off(r, "value", fn); } catch(e) {}
+  });
+  energyListeners = [];
+}
+
+function renderEnergySummary() {
+  const readings = Object.values(energyDeviceReadings);
+  if (!readings.length) {
+    energySumSet("energySumVoltage", "—");
+    energySumSet("energySumCurrent", "—");
+    energySumSet("energySumPower", "—");
+    energySumSet("energySumEnergy", "—");
+    return;
+  }
+  const avg = (key) => readings.reduce((s,r) => s + (r[key] || 0), 0) / readings.length;
+  const sum = (key) => readings.reduce((s,r) => s + (r[key] || 0), 0);
+  energySumSet("energySumVoltage", fmtNum(avg("voltage"), 1) + " V");
+  energySumSet("energySumCurrent", fmtNum(sum("current"), 2) + " A");
+  energySumSet("energySumPower",   fmtNum(sum("power"), 1) + " W");
+  energySumSet("energySumEnergy",  fmtNum(sum("energy"), 3) + " kWh");
+}
+function energySumSet(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+// ✅ A device counts as online if: we have a recent (normalized) heartbeat
+// timestamp within the last 2 minutes, OR the device has no heartbeat
+// field at all but IS actively pushing live readings to us (in which case
+// treating it as "Offline" would be misleading — we're literally getting
+// its data right now).
+function isDeviceOnline(d) {
+  const ts = normalizeEpoch(d.lastSeen);
+  if (ts) return (Date.now() - ts) < 120000;
+  return d.hasHeartbeat ? false : true;
+}
+
+function renderEnergyDeviceCards() {
+  const wrap = document.getElementById("energyDevicesList");
+  const uids = Object.keys(energyDeviceReadings);
+
+  document.getElementById("energyRecordCountLabel").textContent =
+    `${uids.length} device${uids.length!==1?"s":""}`;
+
+  const pill = document.getElementById("energyDevicesCountPill");
+  if (pill) pill.textContent = uids.length;
+
+  if (!uids.length) {
+    wrap.innerHTML = `<div class="empty-state"><i class="bi bi-cpu"></i><p>No energy meter devices found.</p></div>`;
+    return;
+  }
+
+  wrap.innerHTML = uids.map(uid => {
+    const d = energyDeviceReadings[uid];
+    const isOnline = isDeviceOnline(d);
+    return `
+      <div class="energy-device-card">
+        <div class="energy-device-head">
+          <div class="energy-device-name">
+            <div class="conn-dot${isOnline ? ' online' : ''}"></div>
+            ${d.name || uid}
+          </div>
+          <span class="bdg ${isOnline ? 'bdg-present' : 'bdg-absent'}">
+            <i class="bi bi-${isOnline ? 'wifi' : 'wifi-off'}"></i> ${isOnline ? 'Online' : 'Offline'}
+          </span>
+        </div>
+        <div class="energy-metrics-row">
+          <div class="energy-metric"><div class="energy-metric-lbl">Voltage</div><div class="energy-metric-val">${fmtNum(d.voltage,1)} V</div></div>
+          <div class="energy-metric"><div class="energy-metric-lbl">Current</div><div class="energy-metric-val">${fmtNum(d.current,2)} A</div></div>
+          <div class="energy-metric"><div class="energy-metric-lbl">Power</div><div class="energy-metric-val">${fmtNum(d.power,1)} W</div></div>
+          <div class="energy-metric"><div class="energy-metric-lbl">Energy</div><div class="energy-metric-val">${fmtNum(d.energy,3)} kWh</div></div>
+        </div>
+      </div>`;
+  }).join("");
+
+  renderEnergySummary();
+}
+
+async function loadEnergyDevices() {
+  cleanupEnergyListeners();
+  energyDeviceReadings = {};
+
+  const wrap = document.getElementById("energyDevicesList");
+  wrap.innerHTML = `<div class="text-center py-4"><span class="spinner-border spinner-border-sm"></span> Loading…</div>`;
+  document.getElementById("energyRecordCountLabel").textContent = "Loading…";
+
+  try {
+    const devicesRef = ref(energyDb, "devices");
+    const snap = await get(devicesRef);
+    const data = snap.val();
+    const uids = data ? Object.keys(data) : [];
+
+    if (!uids.length) {
+      energyDeviceReadings = {};
+      renderEnergyDeviceCards();
+      return;
+    }
+
+    uids.forEach(uid => {
+      // ✅ Some devices keep their readings nested under "status", others
+      // write voltage/current/power/energy directly on the device node
+      // itself — listen on whichever one actually exists so every device
+      // shows up (previously a device without a "status" child was
+      // effectively invisible / stuck with no data).
+      const hasStatusChild = data[uid] && typeof data[uid] === "object" && data[uid].status;
+      const targetPath = hasStatusChild ? `devices/${uid}/status` : `devices/${uid}`;
+      const liveRef = ref(energyDb, targetPath);
+
+      const fn = onValue(liveRef, s => {
+        const st = s.val() || {};
+        const lastSeenRaw = st.lastSeen ?? st.lastUpdate ?? st.last_seen ?? st.updatedAt ?? st.ts ?? st.timestamp ?? null;
+        energyDeviceReadings[uid] = {
+          name:         st.name || st.device_name || (data[uid] && data[uid].info && data[uid].info.name) || uid,
+          voltage:      typeof st.voltage === "number" ? st.voltage : (parseFloat(st.voltage) || null),
+          current:      typeof st.current === "number" ? st.current : (parseFloat(st.current) || null),
+          power:        typeof st.power   === "number" ? st.power   : (parseFloat(st.power)   || null),
+          energy:       typeof st.energy  === "number" ? st.energy  : (parseFloat(st.energy)  || null),
+          lastSeen:     lastSeenRaw,
+          hasHeartbeat: lastSeenRaw !== null,
+        };
+        renderEnergyDeviceCards();
+      });
+      energyListeners.push([liveRef, fn]);
+    });
+  } catch(err) {
+    wrap.innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-circle"></i><p>Failed to load: ${err.message}</p></div>`;
+    document.getElementById("energyRecordCountLabel").textContent = "Failed to load";
+  }
+}
+
+window.openEnergyMetersModal = function() {
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("energyMetersModal")).show();
+  loadEnergyDevices();
+};
+
+// Stop the live listeners once the modal is closed, so they don't keep
+// running (and racking up reads) in the background.
+document.getElementById("energyMetersModal")?.addEventListener("hidden.bs.modal", cleanupEnergyListeners);
+
+// Populate the tile's count pill once on load too, so it isn't stuck at 0
+// until the admin actually opens the modal.
+(async function primeEnergyDeviceCount() {
+  try {
+    const snap = await get(ref(energyDb, "devices"));
+    const data = snap.val();
+    const count = data ? Object.keys(data).length : 0;
+    const pill = document.getElementById("energyDevicesCountPill");
+    if (pill) pill.textContent = count;
+  } catch(e) {}
+})();
+
+// ── Boot ──
+(async function boot() {
+  currentDevice = await resolveCurrentDevice();
+  rebuildDeviceSelect();
+  initListeners();
+})();
+
+</script>
+</body>
+</html>

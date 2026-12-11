@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – User List</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="sidebar.js" data-page="employees"></script>
+
+<style>
+.page-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+}
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.breadcrumb-bar {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+}
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.panel {
+  background: var(--white); border-radius: 14px;
+  border: 1px solid var(--border); overflow: hidden;
+}
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 22px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px;
+}
+.panel-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+.count-label { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+
+.search-wrap {
+  display: flex; align-items: center;
+  background: var(--bg-page); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0 14px; gap: 8px; height: 38px; width: 240px;
+}
+.search-wrap i { color: var(--text-muted); font-size: 14px; }
+.search-wrap input {
+  border: none; background: transparent; outline: none;
+  font-size: 13px; color: var(--text-main); width: 100%; font-family: inherit;
+}
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 12px 18px; text-align: left;
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .6px; color: var(--text-muted);
+  background: var(--bg-page); border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 14px 18px; font-size: 13.5px;
+  border-bottom: 1px solid var(--border); vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--blue-light); }
+.empty-row td { text-align: center; padding: 48px; color: var(--text-muted); font-size: 14px; }
+
+.fp-badge {
+  display: inline-block; padding: 3px 10px;
+  background: var(--blue-light); color: var(--blue-main);
+  border-radius: 20px; font-size: 12px; font-weight: 700; font-family: monospace;
+}
+.company-chip {
+  display: inline-block; padding: 3px 10px;
+  background: #f3f4f6; color: var(--text-muted);
+  border-radius: 20px; font-size: 12px; font-weight: 500;
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main" id="pageContent">
+
+  <div class="breadcrumb-bar">
+    <a href="home.html">Home</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Device Users</span>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Device User List</h1>
+      <p>All users registered on the fingerprint device</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="panel-title">Registered Users</span>
+        <span class="count-label" id="userCount"></span>
+      </div>
+      <div class="search-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" id="searchInput" placeholder="Search by name, company or ID...">
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th width="130">Finger ID</th>
+            <th>Name</th>
+            <th>Company</th>
+          </tr>
+        </thead>
+        <tbody id="userTable">
+          <tr class="empty-row"><td colspan="3">Loading users...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script type="module">
+import { db } from './js/firebase-config.js';
+import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+
+const userTable   = document.getElementById('userTable');
+const searchInput = document.getElementById('searchInput');
+const userCount   = document.getElementById('userCount');
+let allUsers = {};
+
+function renderUsers() {
+  const kw = searchInput.value.trim().toLowerCase();
+  let html = '', count = 0;
+
+  Object.entries(allUsers)
+    .sort((a, b) => Number(a[0]) - Number(b[0]))
+    .forEach(([id, user]) => {
+      let name = '', company = '';
+      if (typeof user === 'string') { name = user; }
+      else if (typeof user === 'object' && user) { name = user.name || ''; company = user.company || ''; }
+      if (kw && !`${id} ${name} ${company}`.toLowerCase().includes(kw)) return;
+      count++;
+      html += `<tr>
+        <td><span class="fp-badge">#${id}</span></td>
+        <td><strong>${name}</strong></td>
+        <td>${company ? `<span class="company-chip">${company}</span>` : '—'}</td>
+      </tr>`;
+    });
+
+  userTable.innerHTML = html || `<tr class="empty-row"><td colspan="3"><i class="bi bi-person-x me-2"></i>No users found</td></tr>`;
+  userCount.textContent = count + " user(s)";
+}
+
+onValue(ref(db, 'users'), snap => {
+  allUsers = snap.val() || {};
+  renderUsers();
+}, err => {
+  userTable.innerHTML = `<tr class="empty-row"><td colspan="3"><i class="bi bi-exclamation-triangle me-2"></i>Failed to load users</td></tr>`;
+});
+
+searchInput.addEventListener('input', renderUsers);
+</script>
+
+</body>
+</html>

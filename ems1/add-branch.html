@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">EMS – Add Branch</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<script src="menubar.js?=v4" data-page="branches"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+<style>
+:root {
+  --blue-main: #1a5dc8; --blue-light: #e8f0fd;
+  --text-main: #111827; --text-muted: #6b7280;
+  --border: #e5e7eb; --white: #ffffff;
+  --red: #dc2626; --red-light: #fef2f2;
+  --green: #16a34a; --green-light: #f0fdf4;
+}
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f5f6fa; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.breadcrumb-bar {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar a:hover { text-decoration: underline; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.panel { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; animation: fadeUp .4s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+.panel-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.panel-icon { width:40px; height:40px; border-radius:10px; background:var(--blue-light); color:var(--blue-main); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.panel-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.panel-sub   { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.panel-body  { padding: 28px 24px; }
+
+.form-label { font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; display: block; }
+.form-label .req { color: var(--red); margin-left: 2px; }
+.form-control, .form-select {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; border-radius: 9px;
+  border: 1.5px solid var(--border); padding: 9px 13px;
+  transition: border-color .2s, box-shadow .2s; color: var(--text-main);
+  width: 100%;
+}
+.form-control:focus, .form-select:focus { border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.12); outline: none; }
+.form-control.is-invalid, .form-select.is-invalid { border-color: var(--red); }
+.form-select:disabled { background: #f9fafb; color: var(--text-muted); }
+.invalid-feedback { font-size: 11.5px; color: var(--red); margin-top: 4px; display: block; }
+.input-icon-wrap { position: relative; }
+.input-icon-wrap .bi { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; }
+.input-icon-wrap .form-control { padding-left: 36px; }
+
+.company-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--blue-light); border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 24px;
+}
+.company-card .cc-icon {
+  width: 36px; height: 36px; border-radius: 9px;
+  background: var(--blue-main); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; flex-shrink: 0;
+}
+.company-card .cc-name { font-size: 13px; font-weight: 700; color: var(--blue-main); }
+.company-card .cc-sub  { font-size: 11px; color: #4a6fa5; margin-top: 1px; }
+
+.btn-save {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 28px; border-radius: 9px;
+  background: var(--blue-main); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px; font-weight: 700; border: none; cursor: pointer;
+  transition: all .2s; box-shadow: 0 2px 8px rgba(26,93,200,.25);
+  min-height: 44px;
+}
+.btn-save:hover:not(:disabled) { background: #1450b0; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,93,200,.35); }
+.btn-save:disabled { opacity: .65; cursor: not-allowed; }
+
+.btn-cancel {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 22px; border-radius: 9px;
+  background: #f3f4f6; color: var(--text-main); font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px; font-weight: 600; border: 1.5px solid var(--border); cursor: pointer;
+  transition: all .2s; min-height: 44px;
+}
+.btn-cancel:hover { background: var(--border); }
+
+.btn-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+
+.toast-container { position: fixed; top: 20px; right: 24px; z-index: 9999; }
+.ems-toast {
+  display: flex; align-items: flex-start; gap: 12px;
+  min-width: 280px; max-width: 360px; background: var(--white);
+  border-radius: 12px; border: 1px solid var(--border);
+  padding: 14px 16px; box-shadow: 0 8px 32px rgba(0,0,0,.12);
+  animation: slideIn .3s ease both;
+}
+.ems-toast.hide { animation: slideOut .3s ease both; }
+@keyframes slideIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+@keyframes slideOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(40px); } }
+.toast-icon { width:34px; height:34px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:16px; }
+.toast-icon.success { background:var(--green-light); color:var(--green); }
+.toast-icon.error   { background:var(--red-light);   color:var(--red); }
+.toast-title { font-size:13px; font-weight:700; color:var(--text-main); }
+.toast-msg   { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+/* ── Mobile ── */
+@media (max-width: 576px) {
+  .panel-body  { padding: 18px 14px; }
+  .panel-header { padding: 14px 16px; }
+  .page-header-left h1 { font-size: 18px; }
+
+  .btn-row { flex-direction: column; gap: 10px; }
+  .btn-save, .btn-cancel { width: 100%; }
+
+  .row.g-3 > .col-md-6 { padding-left: 0; padding-right: 0; }
+
+  .toast-container { top: auto; bottom: 16px; right: 12px; left: 12px; }
+  .ems-toast { min-width: unset; max-width: 100%; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb-bar">
+        <span>Home</span>
+        <i class="bi bi-chevron-right"></i>
+        <a href="companies.html">Companies</a>
+        <i class="bi bi-chevron-right"></i>
+        <span id="breadcrumbText">Add Branch</span>
+      </div>
+      <h1 id="pageHeading">Add Branch</h1>
+      <p id="pageSub">Create a new branch for the selected company</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-icon"><i class="bi bi-diagram-3-fill"></i></div>
+      <div>
+        <div class="panel-title" id="panelTitle">New Branch</div>
+        <div class="panel-sub">Fields marked <span style="color:var(--red)">*</span> are required</div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+
+      <!-- Company info card (shown when company is auto-selected) -->
+      <div class="company-card" id="companyCard" style="display:none">
+        <div class="cc-icon" id="companyInitial">C</div>
+        <div>
+          <div class="cc-name" id="companyName">Loading...</div>
+          <div class="cc-sub">Branch will be created under this company</div>
+        </div>
+      </div>
+
+      <!-- Super Admin without preset: company dropdown -->
+      <div id="companyDropdownRow" style="display:none" class="mb-4">
+        <label class="form-label">Company <span class="req">*</span></label>
+        <select id="companySelect" class="form-select" onchange="onCompanySelect()">
+          <option value="">— Select Company —</option>
+        </select>
+        <div class="invalid-feedback" id="err-companySelect"></div>
+      </div>
+
+      <form id="addBranchForm" novalidate>
+        <input type="hidden" id="selectedCompanyId">
+
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label">Branch Name <span class="req">*</span></label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-diagram-3"></i>
+              <input type="text" id="branchName" class="form-control" placeholder="e.g. Kochi Branch">
+            </div>
+            <div class="invalid-feedback" id="err-branchName"></div>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label">Contact Number</label>
+            <div class="input-icon-wrap">
+              <i class="bi bi-telephone"></i>
+              <input type="text" id="branchNumber" class="form-control" placeholder="+91 98765 43210">
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-save" id="submitBtn">
+            <i class="bi bi-check2-circle" id="submitIcon"></i> <span id="submitText">Create Branch</span>
+          </button>
+          <button type="button" class="btn-cancel" onclick="goBack()">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_URL = "https://emsapis.disagglobal.com/api";
+const token   = localStorage.getItem("token");
+if (!token) window.location.href = "index.html";
+
+const headers = {
+  "Content-Type": "application/json",
+  "Accept": "application/json",
+  "Authorization": "Bearer " + token
+};
+
+let currentUser = {};
+try { currentUser = JSON.parse(localStorage.getItem("user") || "{}"); } catch(e) {}
+const isSuperAdmin   = currentUser.user_types_id === 1;
+const isCompanyAdmin = currentUser.user_types_id === 2;
+
+const presetCompanyId = localStorage.getItem("company_id");
+
+/* ── Edit mode detection ── */
+const editBranchId = localStorage.getItem("edit_branch_id");
+const isEditMode = !!editBranchId;
+
+document.addEventListener("DOMContentLoaded", async () => {
+  if (isEditMode) {
+    document.getElementById("pageTitle").textContent      = "EMS – Edit Branch";
+    document.getElementById("breadcrumbText").textContent = "Edit Branch";
+    document.getElementById("pageHeading").textContent    = "Edit Branch";
+    document.getElementById("pageSub").textContent        = "Update branch details";
+    document.getElementById("panelTitle").textContent     = "Edit Branch";
+    document.getElementById("submitIcon").className       = "bi bi-check2-circle";
+    document.getElementById("submitText").textContent     = "Update Branch";
+  }
+
+  if (isSuperAdmin) {
+    if (presetCompanyId) {
+      await loadCompanyInfo(presetCompanyId);
+      document.getElementById("selectedCompanyId").value = presetCompanyId;
+    } else {
+      document.getElementById("companyDropdownRow").style.display = "block";
+      await loadCompanies();
+    }
+  } else if (isCompanyAdmin) {
+    await loadMyCompany();
+  }
+
+  if (isEditMode) {
+    await loadBranchForEdit(editBranchId);
+  }
+});
+
+async function loadBranchForEdit(id) {
+  try {
+    const res  = await fetch(API_URL + "/branch/" + id, { headers });
+    const data = await res.json();
+    const branch = data.branch || data;
+
+    document.getElementById("branchName").value   = branch.branch_name || "";
+    document.getElementById("branchNumber").value = branch.number || "";
+
+    if (branch.company_id) {
+      document.getElementById("selectedCompanyId").value = branch.company_id;
+
+      // If super admin is picking company from dropdown, pre-select it there too
+      if (isSuperAdmin && !presetCompanyId) {
+        const sel = document.getElementById("companySelect");
+        sel.value = branch.company_id;
+        const opt = sel.selectedOptions[0];
+        if (opt && opt.value) showCompanyCard(opt.text);
+      }
+    }
+  } catch(e) {
+    Swal.fire({
+      icon: "error",
+      title: "Failed to load branch",
+      text: "Could not fetch branch details.",
+      confirmButtonColor: "#1a5dc8",
+    });
+  }
+}
+
+async function loadCompanyInfo(id) {
+  try {
+    const res  = await fetch(API_URL + "/company/" + id, { headers });
+    const data = await res.json();
+    showCompanyCard(data.name || "Company");
+  } catch(e) {
+    showCompanyCard("Company #" + id);
+  }
+}
+
+async function loadMyCompany() {
+  try {
+    const res  = await fetch(API_URL + "/company", { headers });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : [];
+    if (list.length) {
+      const c = list[0];
+      document.getElementById("selectedCompanyId").value = c.id;
+      showCompanyCard(c.name);
+    }
+  } catch(e) {}
+}
+
+async function loadCompanies() {
+  try {
+    const res  = await fetch(API_URL + "/company", { headers });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : [];
+    const sel  = document.getElementById("companySelect");
+    sel.innerHTML = '<option value="">— Select Company —</option>';
+    list.forEach(c => sel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+  } catch(e) {}
+}
+
+function onCompanySelect() {
+  const sel  = document.getElementById("companySelect");
+  const id   = sel.value;
+  const name = sel.selectedOptions[0]?.text || "";
+  document.getElementById("selectedCompanyId").value = id;
+  sel.classList.remove("is-invalid");
+  document.getElementById("err-companySelect").textContent = "";
+  if (id) showCompanyCard(name);
+  else document.getElementById("companyCard").style.display = "none";
+}
+
+function showCompanyCard(name) {
+  document.getElementById("companyCard").style.display  = "flex";
+  document.getElementById("companyName").textContent    = name;
+  document.getElementById("companyInitial").textContent = name[0]?.toUpperCase() || "C";
+}
+
+function goBack() {
+  localStorage.removeItem("edit_branch_id");
+  window.location.href = presetCompanyId ? "companies.html" : "branches.html";
+}
+
+/* ── Toast (now a SweetAlert popup) ── */
+function showToast(type, title, msg) {
+  Swal.fire({
+    icon: type === "success" ? "success" : "error",
+    title: title,
+    text: msg,
+    confirmButtonText: "OK",
+    confirmButtonColor: "#1a5dc8",
+  });
+}
+
+function setError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("is-invalid");
+  const err = document.getElementById("err-" + id);
+  if (err) err.textContent = msg;
+}
+function clearErrors() {
+  document.querySelectorAll(".form-control, .form-select").forEach(el => el.classList.remove("is-invalid"));
+  document.querySelectorAll("[id^='err-']").forEach(el => el.textContent = "");
+}
+
+/* ── Submit (handles both Create + Update) ── */
+document.getElementById("addBranchForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  clearErrors();
+
+  const companyId  = document.getElementById("selectedCompanyId").value;
+  const branchName = document.getElementById("branchName").value.trim();
+  const number     = document.getElementById("branchNumber").value.trim();
+
+  // Only validate dropdown if it's visible (super admin without preset company)
+  const dropdownVisible = document.getElementById("companyDropdownRow").style.display !== "none";
+
+  let hasError = false;
+  if (!companyId && dropdownVisible) {
+    setError("companySelect", "Please select a company.");
+    hasError = true;
+  }
+  if (!branchName) {
+    setError("branchName", "Branch name is required.");
+    hasError = true;
+  }
+  if (hasError) return;
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> ${isEditMode ? "Updating..." : "Creating..."}`;
+
+  try {
+    const url    = isEditMode ? API_URL + "/branch/" + editBranchId : API_URL + "/branch";
+    const method = isEditMode ? "PUT" : "POST";
+
+    const res  = await fetch(url, {
+      method,
+      headers,
+      body: JSON.stringify({
+        company_id:  parseInt(companyId),
+        branch_name: branchName,
+        number:      number || undefined,
+      })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      localStorage.removeItem("edit_branch_id");
+      Swal.fire({
+        icon: "success",
+        title: isEditMode ? "Branch Updated!" : "Branch Created!",
+        text: data.message || (isEditMode ? "Branch updated successfully." : "Branch added successfully."),
+        confirmButtonText: "OK",
+        confirmButtonColor: "#1a5dc8",
+      }).then(() => { window.location.href = "companies.html"; });
+    } else {
+      if (data.errors) {
+        const map = { company_id: "companySelect", branch_name: "branchName" };
+        for (const [key, fieldId] of Object.entries(map)) {
+          if (data.errors[key]) setError(fieldId, data.errors[key][0]);
+        }
+        showToast("error", "Validation Error", "Please fix the highlighted fields.");
+      } else {
+        showToast("error", "Failed", data.message || "Something went wrong.");
+      }
+    }
+  } catch(err) {
+    showToast("error", "Network Error", "Could not connect to the server.");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-check2-circle" id="submitIcon"></i> <span id="submitText">${isEditMode ? "Update Branch" : "Create Branch"}</span>`;
+  }
+});
+</script>
+</body>
+</html>

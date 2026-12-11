@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Add Employee</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="sidebar.js" data-page="add-employee"></script>
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --amber:       #b45309;
+  --amber-light: #fff8e1;
+  --bg-page:     #f0f2f8;
+}
+
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); margin: 0; }
+
+.page-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+}
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.breadcrumb-bar {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+}
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.back-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 10px;
+  background: var(--white); border: 1px solid var(--border);
+  color: var(--text-main); font-size: 13.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: all .2s;
+}
+.back-btn:hover { background: var(--bg-page); color: var(--text-main); }
+
+.form-panel {
+  background: var(--white); border-radius: 16px;
+  border: 1px solid var(--border); padding: 32px;
+  max-width: 620px;
+}
+
+.step-bar { display: flex; gap: 6px; margin-bottom: 28px; }
+.step-seg {
+  flex: 1; height: 4px; border-radius: 4px;
+  background: var(--border); transition: background .3s;
+}
+.step-seg.done   { background: var(--green); }
+.step-seg.active { background: var(--blue-main); }
+
+.form-label { font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
+.form-control, .form-select {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px; border-radius: 10px;
+  border: 1.5px solid var(--border); padding: 10px 14px;
+  color: var(--text-main); transition: border .2s;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.1);
+}
+.form-select:disabled, .form-control:disabled {
+  background: #f9fafb; color: var(--text-muted); cursor: not-allowed;
+}
+
+.cascade-wrap { position: relative; }
+.cascade-spinner {
+  position: absolute; right: 36px; top: 50%; transform: translateY(-50%);
+  display: none;
+}
+
+.section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .7px; color: var(--blue-main);
+  padding-bottom: 8px; margin-bottom: 16px; margin-top: 4px;
+  border-bottom: 2px solid var(--blue-light);
+  display: flex; align-items: center; gap: 7px;
+}
+
+.save-status {
+  display: none; padding: 11px 16px; border-radius: 10px;
+  font-size: 13px; margin-bottom: 14px; align-items: center; gap: 9px;
+}
+.save-status.db-ok   { background: var(--green-light); color: var(--green); display: flex; }
+.save-status.db-fail { background: var(--red-light);   color: var(--red);   display: flex; }
+
+.submit-btn {
+  width: 100%; padding: 12px;
+  background: var(--blue-main); color: #fff;
+  border: none; border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.submit-btn:hover:not(:disabled) { background: #1649a8; }
+.submit-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+.success-card {
+  display: none; text-align: center; padding: 24px 0;
+}
+.success-icon { font-size: 56px; color: var(--green); margin-bottom: 12px; }
+.success-card h4 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.success-card p  { font-size: 14px; color: var(--text-muted); }
+.success-actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+.btn-outline-new {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 18px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--white);
+  color: var(--text-main); font-size: 13.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: all .2s;
+}
+.btn-outline-new:hover { background: var(--bg-page); }
+.btn-primary-new {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 18px; border-radius: 10px;
+  background: var(--blue-main); color: #fff; border: none;
+  font-size: 13.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none; transition: all .2s;
+}
+.btn-primary-new:hover { background: #1649a8; color: #fff; }
+
+.superadmin-only { display: none; }
+
+.info-note {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: 10px;
+  background: var(--blue-light); color: var(--blue-main);
+  font-size: 12.5px; font-weight: 600; margin-bottom: 18px;
+}
+
+.serial-wrap { position: relative; }
+.serial-badge {
+  display: none; position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 20px; background: var(--blue-light); color: var(--blue-main);
+  pointer-events: none;
+}
+.serial-badge.show { display: inline-flex; align-items: center; gap: 4px; }
+.serial-badge.loading { background: var(--bg-page); color: var(--text-muted); }
+.serial-badge.error   { background: var(--red-light); color: var(--red); }
+
+.serial-hint {
+  font-size: 11.5px; margin-top: 5px;
+  color: var(--text-muted);
+}
+.serial-hint.error   { color: var(--red); font-weight: 600; }
+.serial-hint.warning { color: #d97706; font-weight: 600; }
+
+.device-info-box {
+  background: var(--blue-light); border: 1px solid #c3d8f8;
+  border-radius: 10px; padding: 12px 14px;
+  font-size: 12px; margin-bottom: 14px;
+  display: none;
+}
+.device-info-box.show { display: block; }
+.device-info-box i { margin-right: 6px; color: var(--blue-main); }
+
+/* ── User Type & Login fields ── */
+.user-type-card {
+  border: 1.5px solid var(--border); border-radius: 12px;
+  overflow: hidden; margin-bottom: 14px;
+}
+.user-type-option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; cursor: pointer;
+  transition: background .15s; border-bottom: 1px solid var(--border);
+}
+.user-type-option:last-child { border-bottom: none; }
+.user-type-option:hover { background: var(--blue-light); }
+.user-type-option input[type="radio"] { accent-color: var(--blue-main); width: 16px; height: 16px; flex-shrink: 0; }
+.user-type-option label {
+  cursor: pointer; margin: 0; font-size: 13.5px; font-weight: 600;
+  color: var(--text-main); flex: 1;
+}
+.user-type-option small { font-size: 11.5px; color: var(--text-muted); font-weight: 400; }
+.user-type-option .type-badge {
+  font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+  background: var(--bg-page); color: var(--text-muted);
+}
+.user-type-option.selected { background: var(--blue-light); }
+.user-type-option.selected .type-badge { background: var(--blue-main); color: #fff; }
+
+.login-fields-wrap {
+  display: none; padding: 16px;
+  background: #fafbff; border: 1.5px solid var(--blue-light);
+  border-radius: 12px; margin-bottom: 14px;
+}
+.login-fields-wrap.show { display: block; }
+.login-fields-header {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; color: var(--blue-main);
+  text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 14px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--blue-light);
+}
+
+.pwd-wrap { position: relative; }
+.pwd-toggle {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-muted);
+  cursor: pointer; font-size: 16px; padding: 0; line-height: 1;
+}
+.pwd-toggle:hover { color: var(--blue-main); }
+</style>
+</head>
+<body>
+
+<main class="ems-main" id="pageContent">
+
+  <div class="breadcrumb-bar">
+    <a href="Dashboard.html">Dashboard</a>
+    <i class="bi bi-chevron-right"></i>
+    <a href="employees.html">Employees</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Add Employee</span>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Add Employee</h1>
+      <p>Create a new employee record</p>
+    </div>
+    <a href="employees.html" class="back-btn">
+      <i class="bi bi-arrow-left"></i> Back
+    </a>
+  </div>
+
+  <div class="form-panel">
+
+    <div class="step-bar">
+      <div class="step-seg active" id="step1"></div>
+      <div class="step-seg" id="step2"></div>
+    </div>
+
+    <div class="info-note">
+      <i class="bi bi-info-circle-fill"></i>
+      Serial Number is auto-filled from device. Fingerprint enrollment happens later.
+    </div>
+
+    <div class="save-status" id="dbStatus"></div>
+    <div id="alertMsg"></div>
+
+    <div id="addForm">
+
+      <div class="section-label"><i class="bi bi-diagram-3"></i> Assignment</div>
+
+      <!-- Company — Super Admin only -->
+      <div class="mb-3 superadmin-only" id="companyRow">
+        <label class="form-label">Company <span class="text-danger">*</span></label>
+        <div class="cascade-wrap">
+          <select id="sel_company" class="form-select" onchange="onCompanyChange()">
+            <option value="">— Select Company —</option>
+          </select>
+          <span class="cascade-spinner" id="spin_company">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Branch -->
+      <div class="mb-3">
+        <label class="form-label">Branch <span class="text-danger">*</span></label>
+        <div class="cascade-wrap">
+          <select id="sel_branch" class="form-select" onchange="onBranchChange()" disabled>
+            <option value="">— Select Branch —</option>
+          </select>
+          <span class="cascade-spinner" id="spin_branch">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Department -->
+      <div class="mb-3">
+        <label class="form-label">Department <span class="text-danger">*</span></label>
+        <div class="cascade-wrap">
+          <select id="department_name" class="form-select" onchange="onDepartmentChange()" disabled>
+            <option value="">— Select Department —</option>
+          </select>
+          <span class="cascade-spinner" id="spin_dept">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Device Info -->
+      <div class="device-info-box" id="deviceInfoBox">
+        <i class="bi bi-cpu-fill"></i>
+        <span id="deviceInfoText"></span>
+      </div>
+
+      <div class="section-label mt-4"><i class="bi bi-person"></i> Employee Details</div>
+
+      <!-- Full Name -->
+      <div class="mb-3">
+        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+        <input type="text" id="username" class="form-control" placeholder="Enter full name">
+      </div>
+
+      <!-- Serial Number — auto-filled from Firebase -->
+      <div class="mb-3">
+        <label class="form-label">
+          Serial Number
+          <span id="serialSpinner" style="display:none">
+            <span class="spinner-border spinner-border-sm text-primary" style="width:11px;height:11px;margin-left:6px"></span>
+          </span>
+        </label>
+        <div class="serial-wrap">
+          <input type="text" id="serialnumber" class="form-control"
+                 placeholder="Auto-filled from device"
+                 disabled style="padding-right: 90px;">
+          <span class="serial-badge" id="serialBadge"></span>
+        </div>
+        <div class="serial-hint" id="serialHint"></div>
+      </div>
+
+      <!-- Gender -->
+      <div class="mb-3">
+        <label class="form-label">Gender <span class="text-danger">*</span></label>
+        <select id="gender" class="form-select">
+          <option value="">— Select Gender —</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+
+      <!-- ═══════════════════════════════
+           USER TYPE SELECTION
+      ════════════════════════════════ -->
+      <div class="section-label mt-4"><i class="bi bi-shield-check"></i> User Role</div>
+
+      <div class="mb-3">
+        <label class="form-label">User Type <span class="text-danger">*</span></label>
+        <div class="user-type-card" id="userTypeCard">
+          <!-- Populated by JS from API -->
+          <div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px">
+            <span class="spinner-border spinner-border-sm me-2"></span> Loading roles…
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════
+           LOGIN FIELDS (non-employee only)
+      ════════════════════════════════ -->
+      <div class="login-fields-wrap" id="loginFieldsWrap">
+        <div class="login-fields-header">
+          <i class="bi bi-key-fill"></i> Login Credentials
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email Address <span class="text-danger">*</span></label>
+          <input type="email" id="login_email" class="form-control" placeholder="user@example.com">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password <span class="text-danger">*</span></label>
+          <div class="pwd-wrap">
+            <input type="password" id="login_password" class="form-control" placeholder="Min. 8 characters" style="padding-right:42px">
+            <button class="pwd-toggle" type="button" onclick="togglePwd('login_password', this)">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="mb-0">
+          <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+          <div class="pwd-wrap">
+            <input type="password" id="login_password_confirm" class="form-control" placeholder="Re-enter password" style="padding-right:42px">
+            <button class="pwd-toggle" type="button" onclick="togglePwd('login_password_confirm', this)">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submitBtn" onclick="addEmployee()">
+        <i class="bi bi-save"></i> Save Employee
+      </button>
+    </div>
+
+    <div class="success-card" id="successCard">
+      <div class="success-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <h4>Employee Added Successfully!</h4>
+      <p id="successName"></p>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">
+        Serial #<strong id="successSerial"></strong> registered
+      </p>
+      <div class="success-actions">
+        <button class="btn-outline-new" onclick="resetForm()">
+          <i class="bi bi-plus-circle"></i> Add Another
+        </button>
+        <a href="employees.html" class="btn-primary-new">
+          <i class="bi bi-fingerprint"></i> Enroll Fingerprint
+        </a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script type="module">
+import { db } from "./js/firebase-config.js";
+
+const API_URL    = "https://emsapi.disagglobal.com/api";
+const FB_DB_URL  = "https://disag-ams-default-rtdb.asia-southeast1.firebasedatabase.app";
+const token      = localStorage.getItem("token");
+if (!token) window.location.href = "index.html";
+
+const headers = {
+  "Content-Type": "application/json",
+  "Accept": "application/json",
+  "Authorization": "Bearer " + token
+};
+
+let currentUser = {};
+try { currentUser = JSON.parse(localStorage.getItem("user") || "{}"); } catch(e) {}
+const userRole       = currentUser.user_types_id || 0;
+const isSuperAdmin   = userRole === 1;
+const isCompanyAdmin = userRole === 2;
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let deptMap = {};
+let selectedDeviceUid  = null;
+let selectedDeviceName = null;
+let selectedUserTypeId = null;   // selected user_type id
+const EMPLOYEE_TYPE_ID = 5;      // id=5 is "Employee" — no login needed
+
+// ════════════════════════════════════════
+// INITIALIZATION
+// ════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  loadUserTypes();
+  if (isSuperAdmin) {
+    document.querySelectorAll(".superadmin-only").forEach(el => el.style.display = "block");
+    loadCompanies();
+  } else if (isCompanyAdmin) {
+    const companyId = getMyCompanyId();
+    if (companyId) loadBranches(companyId);
+  } else {
+    loadBranches();
+  }
+});
+
+function getMyCompanyId() {
+  return currentUser.company_id || localStorage.getItem("company_id") || null;
+}
+
+// ════════════════════════════════════════
+// USER TYPES
+// ════════════════════════════════════════
+async function loadUserTypes() {
+  const card = document.getElementById("userTypeCard");
+  try {
+    const res  = await fetch(`${API_URL}/usertypes`, { headers });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data?.data || []);
+
+    if (!list.length) {
+      card.innerHTML = `<div style="padding:14px;text-align:center;font-size:13px;color:var(--text-muted)">No roles found</div>`;
+      return;
+    }
+
+    const icons = {
+      1: "bi-shield-lock-fill",
+      2: "bi-building",
+      3: "bi-diagram-2-fill",
+      4: "bi-person-gear",
+      5: "bi-person-fill"
+    };
+    const hints = {
+      1: "Full system access",
+      2: "Manages company settings",
+      3: "Manages branch operations",
+      4: "Manages department",
+      5: "Attendance only, no login"
+    };
+
+    card.innerHTML = list.map(t => `
+      <label class="user-type-option" id="utopt_${t.id}" onclick="onUserTypeSelect(${t.id})">
+        <input type="radio" name="user_type" value="${t.id}" id="ut_${t.id}">
+        <i class="bi ${icons[t.id] || 'bi-person'}" style="font-size:18px;color:var(--blue-main);flex-shrink:0"></i>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13.5px;font-weight:600;color:var(--text-main)">${t.name}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:1px">${hints[t.id] || ''}</div>
+        </div>
+        <span class="type-badge">ID ${t.id}</span>
+      </label>`).join("");
+
+    // Default: select Employee (id=5)
+    onUserTypeSelect(EMPLOYEE_TYPE_ID);
+    const defaultRadio = document.getElementById(`ut_${EMPLOYEE_TYPE_ID}`);
+    if (defaultRadio) defaultRadio.checked = true;
+
+  } catch(e) {
+    card.innerHTML = `<div style="padding:14px;text-align:center;font-size:13px;color:var(--red)">
+      <i class="bi bi-exclamation-triangle me-1"></i>Failed to load roles</div>`;
+  }
+}
+
+window.onUserTypeSelect = function(typeId) {
+  selectedUserTypeId = typeId;
+
+  // Update visual selection
+  document.querySelectorAll(".user-type-option").forEach(el => el.classList.remove("selected"));
+  const opt = document.getElementById(`utopt_${typeId}`);
+  if (opt) opt.classList.add("selected");
+
+  const radio = document.getElementById(`ut_${typeId}`);
+  if (radio) radio.checked = true;
+
+  // Show/hide login fields
+  const loginWrap = document.getElementById("loginFieldsWrap");
+  if (typeId === EMPLOYEE_TYPE_ID) {
+    loginWrap.classList.remove("show");
+    // Clear login fields when hidden
+    document.getElementById("login_email").value            = "";
+    document.getElementById("login_password").value         = "";
+    document.getElementById("login_password_confirm").value = "";
+  } else {
+    loginWrap.classList.add("show");
+  }
+};
+
+// ════════════════════════════════════════
+// PASSWORD TOGGLE
+// ════════════════════════════════════════
+window.togglePwd = function(fieldId, btn) {
+  const input = document.getElementById(fieldId);
+  const isText = input.type === "text";
+  input.type = isText ? "password" : "text";
+  btn.querySelector("i").className = isText ? "bi bi-eye" : "bi bi-eye-slash";
+};
+
+// ════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════
+function showSpin(id) { document.getElementById("spin_" + id).style.display = "inline-block"; }
+function hideSpin(id) { document.getElementById("spin_" + id).style.display = "none"; }
+
+function resetSelect(id, placeholder) {
+  const sel = document.getElementById(id);
+  sel.innerHTML = `<option value="">${placeholder}</option>`;
+  sel.disabled = true;
+}
+
+function showAlert(msg) {
+  document.getElementById("alertMsg").innerHTML = `
+    <div style="background:var(--red-light);color:var(--red);padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:14px">
+      <i class="bi bi-exclamation-triangle me-2"></i>${msg}
+    </div>`;
+  document.getElementById("alertMsg").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function showStatus(id, type, icon, msg) {
+  const el = document.getElementById(id);
+  el.className = "save-status " + type;
+  el.innerHTML = `<i class="bi ${icon}"></i> ${msg}`;
+}
+
+function setStep(n) {
+  [1,2].forEach(i => {
+    document.getElementById("step"+i).className =
+      "step-seg" + (i < n ? " done" : i === n ? " active" : "");
+  });
+}
+
+// ════════════════════════════════════════
+// SERIAL NUMBER HELPERS
+// ════════════════════════════════════════
+function clearSerialNumber() {
+  document.getElementById("serialnumber").value = "";
+  document.getElementById("serialBadge").className = "serial-badge";
+  document.getElementById("serialBadge").innerHTML = "";
+  document.getElementById("serialHint").textContent = "";
+  document.getElementById("serialHint").className = "serial-hint";
+  document.getElementById("serialSpinner").style.display = "none";
+  document.getElementById("deviceInfoBox").classList.remove("show");
+}
+
+function setSerialLoading(on) {
+  document.getElementById("serialSpinner").style.display = on ? "inline" : "none";
+  if (on) {
+    document.getElementById("serialBadge").className = "serial-badge show loading";
+    document.getElementById("serialBadge").innerHTML = `<span class="spinner-border spinner-border-sm" style="width:9px;height:9px"></span> Loading`;
+  }
+}
+
+function setSerialBadge(cls, html) {
+  const b = document.getElementById("serialBadge");
+  b.className = "serial-badge " + cls;
+  b.innerHTML = html;
+}
+
+function setSerialHint(msg, type = "ok") {
+  const el = document.getElementById("serialHint");
+  el.textContent = msg;
+  el.className = "serial-hint" + (type === "error" ? " error" : type === "warning" ? " warning" : "");
+}
+
+function setDeviceInfo(name, usersCount) {
+  const box = document.getElementById("deviceInfoBox");
+  const text = document.getElementById("deviceInfoText");
+  text.textContent = `Device: ${name} · ${usersCount} users enrolled`;
+  box.classList.add("show");
+}
+
+// ════════════════════════════════════════
+// CASCADE SELECTS
+// ════════════════════════════════════════
+async function loadCompanies() {
+  showSpin("company");
+  try {
+    const res  = await fetch(API_URL + "/company", { headers });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : [];
+    const sel  = document.getElementById("sel_company");
+    sel.innerHTML = '<option value="">— Select Company —</option>';
+    list.forEach(c => sel.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+    sel.disabled = false;
+  } catch(e) {
+    document.getElementById("sel_company").innerHTML = '<option value="">Failed to load</option>';
+  }
+  hideSpin("company");
+}
+
+function onCompanyChange() {
+  const companyId = document.getElementById("sel_company").value;
+  resetSelect("sel_branch",      "— Select Branch —");
+  resetSelect("department_name", "— Select Department —");
+  clearSerialNumber();
+  if (!companyId) return;
+  loadBranches(companyId);
+}
+
+async function loadBranches(companyId = null) {
+  showSpin("branch");
+  resetSelect("sel_branch", "Loading...");
+  try {
+    const url  = API_URL + "/branch" + (companyId ? "?company_id=" + companyId : "");
+    const res  = await fetch(url, { headers });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data.data || []);
+    const sel  = document.getElementById("sel_branch");
+    sel.innerHTML = '<option value="">— Select Branch —</option>';
+    list.forEach(b => sel.innerHTML += `<option value="${b.id}">${b.branch_name}</option>`);
+    sel.disabled = false;
+  } catch(e) {
+    document.getElementById("sel_branch").innerHTML = '<option value="">Failed to load</option>';
+  }
+  hideSpin("branch");
+}
+
+function onBranchChange() {
+  const branchId = document.getElementById("sel_branch").value;
+  resetSelect("department_name", "— Select Department —");
+  clearSerialNumber();
+  deptMap = {};
+  if (!branchId) return;
+  loadDepartments(branchId);
+}
+
+async function loadDepartments(branchId) {
+  showSpin("dept");
+  resetSelect("department_name", "Loading...");
+  try {
+    const res  = await fetch(API_URL + "/departments", { headers });
+    const data = await res.json();
+    const all  = Array.isArray(data) ? data : (data?.data || []);
+    const list = all.filter(d =>
+      String(d.branch_id) === String(branchId) ||
+      String(d.branchId)  === String(branchId)
+    );
+    const sel = document.getElementById("department_name");
+    if (!list.length) {
+      sel.innerHTML = '<option value="">No departments found for this branch</option>';
+      sel.disabled  = true;
+      hideSpin("dept");
+      return;
+    }
+    sel.innerHTML = '<option value="">— Select Department —</option>';
+    deptMap = {};
+    list.forEach(d => {
+      deptMap[d.department_name] = d;
+      sel.innerHTML += `<option value="${d.department_name}">${d.department_name}</option>`;
+    });
+    sel.disabled = false;
+  } catch(e) {
+    document.getElementById("department_name").innerHTML = '<option value="">Failed to load</option>';
+  }
+  hideSpin("dept");
+}
+
+// ════════════════════════════════════════
+// SERIAL NUMBER FROM FIREBASE
+// ════════════════════════════════════════
+async function onDepartmentChange() {
+  const deptName = document.getElementById("department_name").value;
+  clearSerialNumber();
+  if (!deptName) return;
+
+  const dept      = deptMap[deptName];
+  const deviceUid = dept?.device_uid || dept?.deviceUid || dept?.device_id || null;
+  selectedDeviceUid  = deviceUid;
+  selectedDeviceName = dept?.department_name || deptName;
+
+  if (!deviceUid) {
+    setSerialHint("⚠️ No device linked to this department", "error");
+    return;
+  }
+
+  setSerialLoading(true);
+
+  try {
+    const res  = await fetch(`${FB_DB_URL}/devices/${deviceUid}/users.json`);
+    const data = await res.json();
+
+    if (!data || typeof data !== "object") {
+      document.getElementById("serialnumber").value = "1";
+      setSerialBadge("show", `<i class="bi bi-magic"></i> Auto`);
+      setSerialHint("Device is empty. Starting with Serial #1");
+      setDeviceInfo(deptName, 0);
+      setSerialLoading(false);
+      return;
+    }
+
+    const usedSet = new Set(
+      Object.keys(data)
+        .map(Number)
+        .filter(n => !isNaN(n) && n >= 1 && n <= 127)
+    );
+
+    let nextSerial = null;
+    for (let i = 1; i <= 127; i++) {
+      if (!usedSet.has(i)) { nextSerial = i; break; }
+    }
+
+    if (nextSerial === null) {
+      document.getElementById("serialnumber").value = "";
+      setSerialBadge("show error", `<i class="bi bi-exclamation-circle"></i> Full`);
+      setSerialHint("❌ All 127 slots are used on this device. Contact admin.", "error");
+      setDeviceInfo(deptName, usedSet.size);
+    } else {
+      document.getElementById("serialnumber").value = nextSerial;
+      setSerialBadge("show", `<i class="bi bi-magic"></i> Auto`);
+      setSerialHint(`Device has ${usedSet.size} users · Next available: #${nextSerial}`);
+      setDeviceInfo(deptName, usedSet.size);
+    }
+  } catch(e) {
+    setSerialHint(`Failed to fetch device users: ${e.message}`, "error");
+  }
+
+  setSerialLoading(false);
+}
+
+// ════════════════════════════════════════
+// VALIDATE & SAVE EMPLOYEE
+// ════════════════════════════════════════
+async function addEmployee() {
+  const username        = document.getElementById("username").value.trim();
+  const serialnumber    = document.getElementById("serialnumber").value.trim();
+  const gender          = document.getElementById("gender").value;
+  const department_name = document.getElementById("department_name").value;
+  const login_email     = document.getElementById("login_email").value.trim();
+  const login_password  = document.getElementById("login_password").value;
+  const login_confirm   = document.getElementById("login_password_confirm").value;
+
+  document.getElementById("alertMsg").innerHTML = "";
+
+  // Validation
+  if (isSuperAdmin && !document.getElementById("sel_company").value) {
+    showAlert("Please select a Company."); return;
+  }
+  if (!document.getElementById("sel_branch").value) {
+    showAlert("Please select a Branch."); return;
+  }
+  if (!department_name) {
+    showAlert("Please select a Department."); return;
+  }
+  if (!username) {
+    showAlert("Please enter employee name."); return;
+  }
+  if (!gender) {
+    showAlert("Please select gender."); return;
+  }
+  if (!serialnumber) {
+    showAlert("Serial number is not available. Please check department settings."); return;
+  }
+  if (!selectedUserTypeId) {
+    showAlert("Please select a User Role."); return;
+  }
+
+  // Login field validation — only for non-employee types
+  if (selectedUserTypeId !== EMPLOYEE_TYPE_ID) {
+    if (!login_email) {
+      showAlert("Please enter login email address."); return;
+    }
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login_email);
+    if (!emailOk) {
+      showAlert("Please enter a valid email address."); return;
+    }
+    if (!login_password) {
+      showAlert("Please enter a password."); return;
+    }
+    if (login_password.length < 8) {
+      showAlert("Password must be at least 8 characters."); return;
+    }
+    if (login_password !== login_confirm) {
+      showAlert("Passwords do not match."); return;
+    }
+  }
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Saving...`;
+  document.getElementById("dbStatus").style.display = "none";
+  setStep(2);
+
+  try {
+    // Duplicate slot check on Firebase
+    if (selectedDeviceUid) {
+      const checkRes = await fetch(
+        `${FB_DB_URL}/devices/${selectedDeviceUid}/users/${serialnumber}.json`
+      );
+      const existing = await checkRes.json();
+
+      const slotOccupied =
+        existing !== null &&
+        typeof existing === "object" &&
+        Object.keys(existing).length > 0;
+
+      if (slotOccupied) {
+        showStatus("dbStatus", "db-fail", "bi-x-circle-fill",
+          `Serial #${serialnumber} is already in use on this device`);
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-save"></i> Save Employee`;
+        setStep(1);
+        return;
+      }
+    }
+
+    // Build API payload
+    const body = {
+      username,
+      gender,
+      department_name,
+      serialnumber,
+      user_types_id: selectedUserTypeId
+    };
+
+    // Attach login credentials if not a regular employee
+    if (selectedUserTypeId !== EMPLOYEE_TYPE_ID) {
+      body.email    = login_email;
+      body.password = login_password;
+    }
+
+    const res  = await fetch(API_URL + "/manageusers", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body)
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.user) {
+      showStatus("dbStatus", "db-ok", "bi-check-circle-fill",
+        `Saved to database (ID: ${data.user.id})`);
+      document.getElementById("addForm").style.display     = "none";
+      document.getElementById("successCard").style.display = "block";
+      document.getElementById("successName").textContent   =
+        `${username} added to ${department_name}`;
+      document.getElementById("successSerial").textContent = serialnumber;
+    } else {
+      showStatus("dbStatus", "db-fail", "bi-x-circle-fill",
+        "Database error: " + (data.message || "Failed to save"));
+      btn.disabled = false;
+      btn.innerHTML = `<i class="bi bi-save"></i> Save Employee`;
+      setStep(1);
+    }
+  } catch(e) {
+    showStatus("dbStatus", "db-fail", "bi-x-circle-fill",
+      "Cannot connect to server: " + e.message);
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-save"></i> Save Employee`;
+    setStep(1);
+  }
+}
+
+function resetForm() {
+  document.getElementById("addForm").style.display     = "block";
+  document.getElementById("successCard").style.display = "none";
+  document.getElementById("addForm").querySelectorAll("input").forEach(el => el.value = "");
+  document.getElementById("gender").value = "";
+  if (isSuperAdmin) document.getElementById("sel_company").value = "";
+  resetSelect("sel_branch",      "— Select Branch —");
+  resetSelect("department_name", "— Select Department —");
+  clearSerialNumber();
+  deptMap = {};
+  selectedDeviceUid  = null;
+  selectedDeviceName = null;
+  document.getElementById("dbStatus").style.display = "none";
+  document.getElementById("alertMsg").innerHTML = "";
+  document.getElementById("loginFieldsWrap").classList.remove("show");
+
+  // Re-select default Employee type
+  onUserTypeSelect(EMPLOYEE_TYPE_ID);
+  const defaultRadio = document.getElementById(`ut_${EMPLOYEE_TYPE_ID}`);
+  if (defaultRadio) defaultRadio.checked = true;
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = false;
+  btn.innerHTML = `<i class="bi bi-save"></i> Save Employee`;
+  setStep(1);
+  if (!isSuperAdmin) loadBranches(getMyCompanyId());
+}
+
+// Expose to window
+window.onCompanyChange    = onCompanyChange;
+window.onBranchChange     = onBranchChange;
+window.onDepartmentChange = onDepartmentChange;
+window.addEmployee        = addEmployee;
+window.resetForm          = resetForm;
+</script>
+
+</body>
+</html>

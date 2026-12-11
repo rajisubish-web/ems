@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Holidays</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+<script src="menubar.js?v=4" data-page="holidays"></script>
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --amber:       #b45309;
+  --amber-light: #fff8e1;
+  --bg-page:     #f0f2f8;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); margin: 0; }
+.swal2-container { z-index: 2000 !important; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); margin: 0; }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.breadcrumb-bar { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.btn-primary-add {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+  border: none; cursor: pointer; background: var(--blue-main); color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif; transition: background .2s;
+}
+.btn-primary-add:hover { background: #1649a8; }
+
+.btn-secondary-add {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+  border: none; cursor: pointer; background: #0f766e; color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif; transition: background .2s;
+}
+.btn-secondary-add:hover { background: #0b5a54; }
+
+.panel { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 20px; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+.panel-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+.filter-grid {
+  display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 12px;
+  padding: 18px 22px; border-bottom: 1px solid var(--border); overflow-x: auto;
+}
+.filter-field label {
+  display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .4px; color: var(--text-muted); margin-bottom: 6px; white-space: nowrap;
+}
+.filter-field { position: relative; flex: 1 1 150px; min-width: 130px; }
+.filter-field select, .filter-field input {
+  width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 500;
+  color: var(--text-main); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 8px 10px; outline: none; background: var(--white);
+}
+.filter-field select:focus, .filter-field input:focus { border-color: var(--blue-main); }
+.filter-field select:disabled { background: var(--bg-page); color: var(--text-muted); cursor: not-allowed; }
+
+.filter-actions-inline { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.btn-icon-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px; font-size: 15px;
+  border: none; cursor: pointer; transition: background .2s, color .2s; flex-shrink: 0;
+}
+.btn-icon-action.apply { background: var(--blue-main); color: #fff; }
+.btn-icon-action.apply:hover { background: #1649a8; }
+.btn-icon-action.clear { background: var(--white); color: var(--text-muted); border: 1.5px solid var(--border); }
+.btn-icon-action.clear:hover { background: var(--border); color: var(--text-main); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 12px 18px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .6px; color: var(--text-muted); background: var(--bg-page);
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+tbody td { padding: 13px 18px; font-size: 13.5px; border-bottom: 1px solid var(--border); color: var(--text-main); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--blue-light); }
+.empty-row td { text-align: center; padding: 48px; color: var(--text-muted); font-size: 14px; }
+
+.badge-dept    { display: inline-block; padding: 3px 10px; background: var(--blue-light); color: var(--blue-main); border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-recur   { display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;background:var(--green-light);color:var(--green); }
+.badge-edited  { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;background:#fff3cd;color:#92400e; }
+
+.action-btns { display: flex; align-items: center; gap: 6px; }
+.btn-row-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 8px; border: none; font-size: 14px;
+  cursor: pointer; transition: all .2s;
+}
+.btn-row-icon.edit { background: var(--green-light); color: var(--green); }
+.btn-row-icon.edit:hover { background: var(--green); color: #fff; }
+.btn-row-icon.del  { background: var(--red-light); color: var(--red); }
+.btn-row-icon.del:hover { background: var(--red); color: #fff; }
+
+.pagination-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 22px; flex-wrap: wrap; gap: 10px;
+}
+.page-info { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+.page-btns { display: flex; align-items: center; gap: 8px; }
+.page-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  border: 1.5px solid var(--border); background: var(--white); color: var(--text-main);
+  cursor: pointer; transition: all .15s; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.page-btn:hover:not(:disabled) { background: var(--blue-light); color: var(--blue-main); border-color: var(--blue-main); }
+.page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Modal form */
+.modal-field { margin-bottom: 14px; text-align: left; }
+.modal-field label {
+  display: block; font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .4px; color: var(--text-muted); margin-bottom: 6px;
+}
+.modal-field select, .modal-field input, .modal-field textarea {
+  width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px;
+  border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 12px; outline: none;
+}
+.modal-field select:focus, .modal-field input:focus, .modal-field textarea:focus { border-color: var(--blue-main); }
+.modal-hint { font-size: 12.5px; color: var(--text-muted); margin-top: -4px; margin-bottom: 14px; line-height: 1.5; }
+
+/* Multi-company checkbox list */
+.multi-box { border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 12px; max-height: 200px; overflow-y: auto; }
+.multi-box label.multi-item {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 0;
+  text-transform: none; letter-spacing: 0; font-size: 13.5px; font-weight: 500; color: var(--text-main);
+}
+.multi-box label.multi-all {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 700; color: var(--text-main);
+}
+.multi-box input[type="checkbox"] { width: auto; }
+</style>
+</head>
+<body>
+
+<main class="ems-main" id="pageContent">
+
+  <div class="breadcrumb-bar">
+    <a href="Dashboard.html">Dashboard</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>Holidays</span>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Holidays</h1>
+      <p>Manage department-wise holidays across companies and branches</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary-add" id="btnGenSundays" onclick="openSundayModal()" style="display:none">
+        <i class="bi bi-calendar-week"></i> Generate Sundays
+      </button>
+      <button class="btn-primary-add" id="btnAddHoliday" onclick="openAddModal()" style="display:none">
+        <i class="bi bi-plus-lg"></i> Add Holiday
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title"><i class="bi bi-funnel-fill me-2" style="color:var(--blue-main)"></i>Filters</span>
+    </div>
+
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label>Company</label>
+        <select id="f_company" onchange="onFilterCompanyChange()">
+          <option value="">Loading…</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Branch</label>
+        <select id="f_branch" disabled onchange="onFilterBranchChange()">
+          <option value="">All Branches</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Department</label>
+        <select id="f_department" disabled>
+          <option value="">All Departments</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>From Date</label>
+        <input type="date" id="f_from">
+      </div>
+      <div class="filter-field">
+        <label>To Date</label>
+        <input type="date" id="f_to">
+      </div>
+
+      <div class="filter-actions-inline">
+        <button class="btn-icon-action apply" onclick="applyFilters()" title="Apply Filters">
+          <i class="bi bi-search"></i>
+        </button>
+        <button class="btn-icon-action clear" onclick="clearFilters()" title="Clear Filters">
+          <i class="bi bi-x-circle"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Holiday</th><th>Date</th><th>Company</th><th>Branch</th>
+            <th>Department</th><th>Recurring</th><th id="actionHead" style="display:none">Action</th>
+          </tr>
+        </thead>
+        <tbody id="holidaysTable">
+          <tr><td colspan="8" style="padding:48px;text-align:center;color:var(--text-muted)">
+            <span class="spinner-border spinner-border-sm me-2"></span> Loading…
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar">
+      <span class="page-info" id="pageInfo">—</span>
+      <div class="page-btns">
+        <button class="page-btn" id="prevBtn" onclick="goPrevPage()"><i class="bi bi-chevron-left"></i> Prev</button>
+        <button class="page-btn" id="nextBtn" onclick="goNextPage()">Next <i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Add / Edit Modal -->
+<div class="modal fade" id="holidayModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="holidayModalTitle">Add Holiday</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="m_id">
+
+        <!-- Multi-department toggle (Super / Company / Branch Admin, add mode only) -->
+        <div class="modal-field form-check" id="multiToggleRow" style="display:none">
+          <input type="checkbox" class="form-check-input" id="m_multi" onchange="toggleMultiDept()" style="width:auto">
+          <label class="form-check-label" for="m_multi" style="display:inline;text-transform:none;font-weight:600;font-size:13px;margin-left:6px">
+            Add to multiple departments at once
+          </label>
+        </div>
+
+        <div class="modal-field">
+          <label>Company</label>
+          <select id="m_company" onchange="onModalCompanyChange()"></select>
+        </div>
+        <div class="modal-field">
+          <label>Branch</label>
+          <select id="m_branch" onchange="onModalBranchChange()" disabled></select>
+        </div>
+
+        <!-- Single department -->
+        <div class="modal-field" id="singleDeptWrap">
+          <label>Department</label>
+          <select id="m_department" disabled></select>
+        </div>
+
+        <!-- Multiple departments -->
+        <div class="modal-field" id="multiDeptWrap" style="display:none">
+          <label>Departments</label>
+          <div class="multi-box">
+            <label class="multi-all">
+              <input type="checkbox" id="m_deptAll" onchange="toggleAllDepts(this)"> Select all
+            </label>
+            <div id="m_deptList"><div style="font-size:12.5px;color:var(--text-muted)">Select a company and branch first</div></div>
+          </div>
+          <div class="modal-hint" style="margin-top:6px">Holiday will be added to every selected department. Departments that already have a holiday on this date are skipped.</div>
+        </div>
+
+        <div class="modal-field">
+          <label>Holiday Name</label>
+          <input type="text" id="m_name" placeholder="e.g. Onam">
+        </div>
+        <div class="modal-field">
+          <label>Date</label>
+          <input type="date" id="m_date">
+        </div>
+        <div class="modal-field">
+          <label>Description (optional)</label>
+          <textarea id="m_desc" rows="2"></textarea>
+        </div>
+        <div class="modal-field form-check">
+          <input type="checkbox" class="form-check-input" id="m_recurring" style="width:auto">
+          <label class="form-check-label" for="m_recurring" style="display:inline;text-transform:none;font-weight:500;font-size:13px;margin-left:6px">
+            Repeats every year
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="saveHoliday()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Generate Sundays Modal -->
+<div class="modal fade" id="sundayModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-calendar-week me-2"></i>Generate Sundays</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">
+          Choose Company, Branch, Department and Year. All Sundays of that year will be added
+          as <strong>"Sunday"</strong> holidays for that department. Dates that already have a
+          holiday will be skipped automatically.
+        </p>
+
+        <div class="modal-field form-check" id="s_multiToggleRow" style="display:none">
+          <input type="checkbox" class="form-check-input" id="s_multi" onchange="toggleSundayMulti()" style="width:auto">
+          <label class="form-check-label" for="s_multi" style="display:inline;text-transform:none;font-weight:600;font-size:13px;margin-left:6px">
+            Generate for multiple departments at once
+          </label>
+        </div>
+
+        <div class="modal-field">
+          <label>Company</label>
+          <select id="s_company" onchange="onSundayCompanyChange()"></select>
+        </div>
+        <div class="modal-field">
+          <label>Branch</label>
+          <select id="s_branch" onchange="onSundayBranchChange()" disabled></select>
+        </div>
+        <div class="modal-field" id="s_singleDeptWrap">
+          <label>Department</label>
+          <select id="s_department" disabled></select>
+        </div>
+
+        <div class="modal-field" id="s_multiDeptWrap" style="display:none">
+          <label>Departments</label>
+          <div class="multi-box">
+            <label class="multi-all">
+              <input type="checkbox" id="s_deptAll" onchange="toggleAllSundayDepts(this)"> Select all
+            </label>
+            <div id="s_deptList"><div style="font-size:12.5px;color:var(--text-muted)">Select a company and branch first</div></div>
+          </div>
+        </div>
+
+        <div class="modal-field">
+          <label>Year</label>
+          <select id="s_year"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnGenerateSubmit" style="background:#0f766e;border-color:#0f766e" onclick="generateSundays()">
+          <i class="bi bi-magic"></i> Generate
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module">
+const API_URL = "https://emsapis.disagglobal.com/api";
+const token   = localStorage.getItem("token");
+if (!token) window.location.href = "index.html";
+
+let currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem("user") || "null"); } catch(e) { currentUser = null; }
+
+// ✅ Roles 1-4 (Super Admin, Company Admin, Branch Admin, Department Admin) can manage.
+// Employee (5) is read-only. Server-side scope is still enforced regardless.
+const role = currentUser ? Number(currentUser.user_types_id) : 5;
+const canManage = [1, 2, 3, 4].includes(role);
+
+let currentPage = 1;
+const perPage   = 25;
+let hasMore     = false;
+let holidayModal;
+let sundayModal;
+
+function escHtml(s) {
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function formatDate(d) {
+  if (!d) return "—";
+  const dt = new Date(d + "T00:00:00");
+  return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", weekday: "short" });
+}
+
+if (canManage) {
+  document.getElementById("btnAddHoliday").style.display = "inline-flex";
+  document.getElementById("btnGenSundays").style.display = "inline-flex";
+  document.getElementById("actionHead").style.display = "";
+}
+
+/* ═══════════════ Filter cascade (Company → Branch → Department) ═══════════════ */
+
+async function fetchJSON(url) {
+  const res = await fetch(url, { headers: { "Accept": "application/json", "Authorization": "Bearer " + token } });
+  return res.json();
+}
+
+async function loadCompaniesInto(selectEl, includeAllOption = true) {
+  selectEl.innerHTML = '<option value="">Loading…</option>';
+  try {
+    const data = await fetchJSON(`${API_URL}/company`);
+    const list = Array.isArray(data) ? data : (data.data || []);
+    selectEl.innerHTML = includeAllOption ? '<option value="">All Companies</option>' : '<option value="">Select Company</option>';
+    list.forEach(c => selectEl.innerHTML += `<option value="${c.id}">${escHtml(c.company_name || c.name)}</option>`);
+  } catch(e) {
+    selectEl.innerHTML = '<option value="">Failed to load</option>';
+  }
+}
+
+async function loadBranchesInto(selectEl, companyId, includeAllOption = true) {
+  selectEl.innerHTML = '<option value="">Loading…</option>';
+  selectEl.disabled = true;
+  try {
+    const data = await fetchJSON(`${API_URL}/branch?company_id=${companyId}`);
+    const list = Array.isArray(data) ? data : (data.data || []);
+    selectEl.innerHTML = includeAllOption ? '<option value="">All Branches</option>' : '<option value="">Select Branch</option>';
+    list.forEach(b => selectEl.innerHTML += `<option value="${b.id}">${escHtml(b.branch_name)}</option>`);
+    selectEl.disabled = false;
+  } catch(e) {
+    selectEl.innerHTML = '<option value="">Failed to load</option>';
+  }
+}
+
+async function loadDepartmentsInto(selectEl, branchId, includeAllOption = true) {
+  selectEl.innerHTML = '<option value="">Loading…</option>';
+  selectEl.disabled = true;
+  try {
+    const data = await fetchJSON(`${API_URL}/departments`);
+    const all  = Array.isArray(data) ? data : (data?.data || []);
+    const list = all.filter(d => String(d.branch_id) === String(branchId));
+    selectEl.innerHTML = includeAllOption ? '<option value="">All Departments</option>' : '<option value="">Select Department</option>';
+    list.forEach(d => selectEl.innerHTML += `<option value="${d.id}">${escHtml(d.department_name)}</option>`);
+    selectEl.disabled = false;
+  } catch(e) {
+    selectEl.innerHTML = '<option value="">Failed to load</option>';
+  }
+}
+
+/* ── Page filter row ── */
+window.onFilterCompanyChange = async function() {
+  const companyId = document.getElementById("f_company").value;
+  const branchSel = document.getElementById("f_branch");
+  const deptSel    = document.getElementById("f_department");
+  branchSel.innerHTML = '<option value="">All Branches</option>';
+  branchSel.disabled = true;
+  deptSel.innerHTML = '<option value="">All Departments</option>';
+  deptSel.disabled = true;
+  if (companyId) await loadBranchesInto(branchSel, companyId);
+};
+
+window.onFilterBranchChange = async function() {
+  const branchId = document.getElementById("f_branch").value;
+  const deptSel = document.getElementById("f_department");
+  deptSel.innerHTML = '<option value="">All Departments</option>';
+  deptSel.disabled = true;
+  if (branchId) await loadDepartmentsInto(deptSel, branchId);
+};
+
+window.applyFilters = () => { currentPage = 1; fetchHolidays(); };
+window.clearFilters = () => {
+  document.getElementById("f_company").value = "";
+  onFilterCompanyChange();
+  document.getElementById("f_from").value = "";
+  document.getElementById("f_to").value = "";
+  currentPage = 1;
+  fetchHolidays();
+};
+window.goNextPage = () => { if (hasMore) { currentPage++; fetchHolidays(); } };
+window.goPrevPage = () => { if (currentPage > 1) { currentPage--; fetchHolidays(); } };
+
+/* ═══════════════ Fetch + render list ═══════════════ */
+
+function buildParams() {
+  const p = new URLSearchParams({ page: currentPage, limit: perPage });
+  const company = document.getElementById("f_company").value;
+  const branch  = document.getElementById("f_branch").value;
+  const dept    = document.getElementById("f_department").value;
+  const from    = document.getElementById("f_from").value;
+  const to      = document.getElementById("f_to").value;
+  if (company) p.set("company_id", company);
+  if (branch)  p.set("branch_id", branch);
+  if (dept)    p.set("department_id", dept);
+  if (from)    p.set("from_date", from);
+  if (to)      p.set("to_date", to);
+  return p;
+}
+
+async function fetchHolidays() {
+  const tbody = document.getElementById("holidaysTable");
+  const colspan = canManage ? 8 : 7;
+  tbody.innerHTML = `<tr><td colspan="${colspan}" style="padding:48px;text-align:center;color:var(--text-muted)">
+    <span class="spinner-border spinner-border-sm me-2"></span> Loading…</td></tr>`;
+
+  try {
+    const params = buildParams();
+    const result = await fetchJSON(`${API_URL}/holidays?${params}`);
+    if (!result.status) throw new Error(result.message || "API error");
+
+    renderTable(result.rows || []);
+    hasMore = !!result.has_more;
+
+    const start = (currentPage - 1) * perPage + 1;
+    const end   = start + (result.rows?.length || 0) - 1;
+    document.getElementById("pageInfo").textContent = result.rows?.length
+      ? `Showing ${start}–${end} of ${result.total} (page ${currentPage})`
+      : `No holidays found`;
+    document.getElementById("prevBtn").disabled = currentPage <= 1;
+    document.getElementById("nextBtn").disabled = !hasMore;
+  } catch(e) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${colspan}">
+      <i class="bi bi-exclamation-triangle me-2"></i>Failed to load holidays: ${escHtml(e.message)}</td></tr>`;
+    document.getElementById("prevBtn").disabled = true;
+    document.getElementById("nextBtn").disabled = true;
+  }
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById("holidaysTable");
+  const colspan = canManage ? 8 : 7;
+  if (!rows.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${colspan}"><i class="bi bi-calendar-x me-2"></i>No holidays found</td></tr>`;
+    return;
+  }
+  const start = (currentPage - 1) * perPage;
+
+  tbody.innerHTML = rows.map((h, i) => {
+    let actionCell = "";
+    if (canManage) {
+      const editedBadge = h.is_edited
+        ? `<span class="badge-edited" title="Edited by ${escHtml(h.edited_by||'')}"><i class="bi bi-pencil-fill"></i></span>` : "";
+      actionCell = `<td>
+        <div class="action-btns">
+          ${editedBadge}
+          <button class="btn-row-icon edit" onclick='openEditModal(${JSON.stringify(h)})' title="Edit"><i class="bi bi-pencil"></i></button>
+          <button class="btn-row-icon del" onclick="deleteHoliday(${h.id}, '${escHtml(h.holiday_name)}')" title="Delete"><i class="bi bi-trash"></i></button>
+        </div>
+      </td>`;
+    }
+    return `<tr>
+      <td style="color:var(--text-muted);font-size:12px;font-weight:600">${start + i + 1}</td>
+      <td><strong>${escHtml(h.holiday_name)}</strong>${h.description ? `<div style="font-size:12px;color:var(--text-muted);margin-top:2px">${escHtml(h.description)}</div>` : ""}</td>
+      <td style="font-weight:600">${formatDate(h.holiday_date)}</td>
+      <td>${escHtml(h.company_name || "—")}</td>
+      <td>${escHtml(h.branch_name || "—")}</td>
+      <td><span class="badge-dept">${escHtml(h.department_name || "—")}</span></td>
+      <td>${h.is_recurring ? `<span class="badge-recur"><i class="bi bi-arrow-repeat"></i> Yearly</span>` : `<span style="color:var(--text-muted);font-size:12px">One-time</span>`}</td>
+      ${actionCell}
+    </tr>`;
+  }).join("");
+}
+
+/* ═══════════════ Add / Edit Modal ═══════════════ */
+
+window.openAddModal = async function() {
+  document.getElementById("holidayModalTitle").textContent = "Add Holiday";
+  document.getElementById("m_id").value = "";
+  document.getElementById("m_name").value = "";
+  document.getElementById("m_date").value = "";
+  document.getElementById("m_desc").value = "";
+  document.getElementById("m_recurring").checked = false;
+
+  // multi-department toggle (roles 1-3 only)
+  document.getElementById("m_multi").checked = false;
+  document.getElementById("multiToggleRow").style.display = [1, 2, 3].includes(role) ? "" : "none";
+  resetDeptCheckboxes();
+  toggleMultiDept();
+
+  const compSel = document.getElementById("m_company");
+  compSel.disabled = false; // edit-il disable cheythath reset
+  await loadCompaniesInto(compSel, false);
+  document.getElementById("m_branch").innerHTML = '<option value="">Select Branch</option>';
+  document.getElementById("m_branch").disabled = true;
+  document.getElementById("m_department").innerHTML = '<option value="">Select Department</option>';
+  document.getElementById("m_department").disabled = true;
+
+  holidayModal.show();
+};
+
+window.openEditModal = async function(h) {
+  document.getElementById("holidayModalTitle").textContent = "Edit Holiday";
+  document.getElementById("m_id").value = h.id;
+  document.getElementById("m_name").value = h.holiday_name;
+  document.getElementById("m_date").value = h.holiday_date;
+  document.getElementById("m_desc").value = h.description || "";
+  document.getElementById("m_recurring").checked = !!h.is_recurring;
+
+  document.getElementById("m_multi").checked = false;
+  document.getElementById("multiToggleRow").style.display = "none";
+  toggleMultiDept();
+
+  const compSel = document.getElementById("m_company");
+  await loadCompaniesInto(compSel, false);
+  compSel.value = h.company_id;
+  compSel.disabled = true; // ✅ company/branch/department fixed on edit — only name/date/desc editable
+
+  const branchSel = document.getElementById("m_branch");
+  await loadBranchesInto(branchSel, h.company_id, false);
+  branchSel.value = h.branch_id;
+  branchSel.disabled = true;
+
+  const deptSel = document.getElementById("m_department");
+  await loadDepartmentsInto(deptSel, h.branch_id, false);
+  deptSel.value = h.department_id;
+  deptSel.disabled = true;
+
+  holidayModal.show();
+};
+
+window.onModalCompanyChange = async function() {
+  const companyId = document.getElementById("m_company").value;
+  const branchSel = document.getElementById("m_branch");
+  const deptSel    = document.getElementById("m_department");
+  branchSel.innerHTML = '<option value="">Select Branch</option>';
+  branchSel.disabled = true;
+  deptSel.innerHTML = '<option value="">Select Department</option>';
+  deptSel.disabled = true;
+  resetDeptCheckboxes();
+  if (companyId) await loadBranchesInto(branchSel, companyId, false);
+};
+
+window.onModalBranchChange = async function() {
+  const branchId = document.getElementById("m_branch").value;
+  const deptSel = document.getElementById("m_department");
+  deptSel.innerHTML = '<option value="">Select Department</option>';
+  deptSel.disabled = true;
+  resetDeptCheckboxes();
+  if (!branchId) return;
+  if (document.getElementById("m_multi").checked) {
+    await loadDeptCheckboxes(branchId);
+  } else {
+    await loadDepartmentsInto(deptSel, branchId, false);
+  }
+};
+
+/* ── Multi-department add ── */
+
+window.toggleMultiDept = function() {
+  const on = document.getElementById("m_multi").checked;
+  document.getElementById("singleDeptWrap").style.display = on ? "none" : "";
+  document.getElementById("multiDeptWrap").style.display  = on ? "" : "none";
+  const branchId = document.getElementById("m_branch").value;
+  if (on && branchId) loadDeptCheckboxes(branchId);
+};
+
+function resetDeptCheckboxes() {
+  document.getElementById("m_deptList").innerHTML =
+    '<div style="font-size:12.5px;color:var(--text-muted)">Select a company and branch first</div>';
+  document.getElementById("m_deptAll").checked = false;
+}
+
+async function loadDeptCheckboxes(branchId) {
+  const box = document.getElementById("m_deptList");
+  document.getElementById("m_deptAll").checked = false;
+  box.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted)">Loading…</div>';
+  try {
+    const data = await fetchJSON(`${API_URL}/departments`);
+    const all  = Array.isArray(data) ? data : (data?.data || []);
+    const list = all.filter(d => String(d.branch_id) === String(branchId));
+    box.innerHTML = list.length
+      ? list.map(d => `
+          <label class="multi-item">
+            <input type="checkbox" class="m-dept-chk" value="${d.id}"> ${escHtml(d.department_name)}
+          </label>`).join("")
+      : '<div style="font-size:12.5px;color:var(--text-muted)">No departments in this branch</div>';
+  } catch (e) {
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--red)">Failed to load departments</div>';
+  }
+}
+
+window.toggleAllDepts = function(cb) {
+  document.querySelectorAll(".m-dept-chk").forEach(x => x.checked = cb.checked);
+};
+
+async function saveBulkHoliday(company, branch, name, date, desc, recur) {
+  if (!company || !branch) {
+    Swal.fire("Missing fields", "Please select Company and Branch.", "warning");
+    return;
+  }
+  const deptIds = [...document.querySelectorAll(".m-dept-chk:checked")].map(x => x.value);
+  if (!deptIds.length) {
+    Swal.fire("Missing fields", "Select at least one department.", "warning");
+    return;
+  }
+  if (!name || !date) {
+    Swal.fire("Missing fields", "Holiday name and date are required.", "warning");
+    return;
+  }
+
+  const ok = await Swal.fire({
+    title: "Add to multiple departments?",
+    text: `"${name}" will be added to ${deptIds.length} department${deptIds.length > 1 ? "s" : ""}.`,
+    icon: "question", showCancelButton: true, confirmButtonText: "Yes, add", confirmButtonColor: "#1a5dc8"
+  });
+  if (!ok.isConfirmed) return;
+
+  try {
+    const res = await fetch(`${API_URL}/holidays/bulk`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ company_id: company, branch_id: branch, department_ids: deptIds, holiday_name: name, holiday_date: date, description: desc, is_recurring: recur })
+    });
+    const result = await res.json();
+    if (result.status) {
+      holidayModal.hide();
+      Swal.fire({ icon: "success", title: "Done!", text: result.message, confirmButtonColor: "#1a5dc8" });
+      currentPage = 1;
+      fetchHolidays();
+    } else {
+      Swal.fire({ icon: "error", title: "Failed", text: result.message || "Something went wrong.", confirmButtonColor: "#1a5dc8" });
+    }
+  } catch (e) {
+    Swal.fire({ icon: "error", title: "Connection Error", text: e.message, confirmButtonColor: "#1a5dc8" });
+  }
+}
+
+window.saveHoliday = async function() {
+  const id       = document.getElementById("m_id").value;
+  const company  = document.getElementById("m_company").value;
+  const branch   = document.getElementById("m_branch").value;
+  const dept     = document.getElementById("m_department").value;
+  const name     = document.getElementById("m_name").value.trim();
+  const date     = document.getElementById("m_date").value;
+  const desc     = document.getElementById("m_desc").value.trim();
+  const recur    = document.getElementById("m_recurring").checked;
+
+  if (!id && document.getElementById("m_multi").checked) {
+    return saveBulkHoliday(company, branch, name, date, desc, recur);
+  }
+
+  if (!id && (!company || !branch || !dept)) {
+    Swal.fire("Missing fields", "Please select Company, Branch and Department.", "warning");
+    return;
+  }
+  if (!name || !date) {
+    Swal.fire("Missing fields", "Holiday name and date are required.", "warning");
+    return;
+  }
+
+  const isEdit = !!id;
+  const url    = isEdit ? `${API_URL}/holidays/${id}` : `${API_URL}/holidays`;
+  const method = isEdit ? "PUT" : "POST";
+
+  const body = isEdit
+    ? { holiday_name: name, holiday_date: date, description: desc, is_recurring: recur }
+    : { company_id: company, branch_id: branch, department_id: dept, holiday_name: name, holiday_date: date, description: desc, is_recurring: recur };
+
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify(body)
+    });
+    const result = await res.json();
+
+    if (result.status) {
+      holidayModal.hide();
+      Swal.fire({ icon: "success", title: isEdit ? "Updated!" : "Added!", confirmButtonColor: "#1a5dc8" });
+      fetchHolidays();
+    } else {
+      Swal.fire({ icon: "error", title: "Failed", text: result.message || "Something went wrong.", confirmButtonColor: "#1a5dc8" });
+    }
+  } catch(e) {
+    Swal.fire({ icon: "error", title: "Connection Error", text: e.message, confirmButtonColor: "#1a5dc8" });
+  }
+};
+
+window.deleteHoliday = async function(id, name) {
+  const confirm = await Swal.fire({
+    title: "Delete Holiday?",
+    text: `"${name}" will be permanently removed.`,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Delete",
+    confirmButtonColor: "#dc2626"
+  });
+  if (!confirm.isConfirmed) return;
+
+  try {
+    const res = await fetch(`${API_URL}/holidays/${id}`, {
+      method: "DELETE",
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const result = await res.json();
+    if (result.status) {
+      Swal.fire({ icon: "success", title: "Deleted", confirmButtonColor: "#1a5dc8" });
+      fetchHolidays();
+    } else {
+      Swal.fire({ icon: "error", title: "Failed", text: result.message, confirmButtonColor: "#1a5dc8" });
+    }
+  } catch(e) {
+    Swal.fire({ icon: "error", title: "Connection Error", text: e.message, confirmButtonColor: "#1a5dc8" });
+  }
+};
+
+/* ═══════════════ Generate Sundays Modal ═══════════════ */
+
+window.openSundayModal = async function() {
+  const compSel   = document.getElementById("s_company");
+  const branchSel = document.getElementById("s_branch");
+  const deptSel   = document.getElementById("s_department");
+  const yearSel   = document.getElementById("s_year");
+
+  document.getElementById("s_multi").checked = false;
+  document.getElementById("s_multiToggleRow").style.display = [1, 2, 3].includes(role) ? "" : "none";
+  resetSundayDeptCheckboxes();
+  toggleSundayMulti();
+
+  await loadCompaniesInto(compSel, false);
+  branchSel.innerHTML = '<option value="">Select Branch</option>';
+  branchSel.disabled = true;
+  deptSel.innerHTML = '<option value="">Select Department</option>';
+  deptSel.disabled = true;
+
+  const thisYear = new Date().getFullYear();
+  yearSel.innerHTML = "";
+  for (let y = thisYear - 1; y <= thisYear + 2; y++) {
+    yearSel.innerHTML += `<option value="${y}" ${y === thisYear ? "selected" : ""}>${y}</option>`;
+  }
+
+  sundayModal.show();
+};
+
+window.onSundayCompanyChange = async function() {
+  const companyId = document.getElementById("s_company").value;
+  const branchSel = document.getElementById("s_branch");
+  const deptSel   = document.getElementById("s_department");
+  branchSel.innerHTML = '<option value="">Select Branch</option>';
+  branchSel.disabled = true;
+  deptSel.innerHTML = '<option value="">Select Department</option>';
+  deptSel.disabled = true;
+  resetSundayDeptCheckboxes();
+  if (companyId) await loadBranchesInto(branchSel, companyId, false);
+};
+
+window.onSundayBranchChange = async function() {
+  const branchId = document.getElementById("s_branch").value;
+  const deptSel = document.getElementById("s_department");
+  deptSel.innerHTML = '<option value="">Select Department</option>';
+  deptSel.disabled = true;
+  resetSundayDeptCheckboxes();
+  if (!branchId) return;
+  if (document.getElementById("s_multi").checked) {
+    await loadSundayDeptCheckboxes(branchId);
+  } else {
+    await loadDepartmentsInto(deptSel, branchId, false);
+  }
+};
+
+/* ── Multi-department (Generate Sundays) ── */
+
+window.toggleSundayMulti = function() {
+  const on = document.getElementById("s_multi").checked;
+  document.getElementById("s_singleDeptWrap").style.display = on ? "none" : "";
+  document.getElementById("s_multiDeptWrap").style.display  = on ? "" : "none";
+  const branchId = document.getElementById("s_branch").value;
+  if (on && branchId) loadSundayDeptCheckboxes(branchId);
+};
+
+function resetSundayDeptCheckboxes() {
+  document.getElementById("s_deptList").innerHTML =
+    '<div style="font-size:12.5px;color:var(--text-muted)">Select a company and branch first</div>';
+  document.getElementById("s_deptAll").checked = false;
+}
+
+async function loadSundayDeptCheckboxes(branchId) {
+  const box = document.getElementById("s_deptList");
+  document.getElementById("s_deptAll").checked = false;
+  box.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted)">Loading…</div>';
+  try {
+    const data = await fetchJSON(`${API_URL}/departments`);
+    const all  = Array.isArray(data) ? data : (data?.data || []);
+    const list = all.filter(d => String(d.branch_id) === String(branchId));
+    box.innerHTML = list.length
+      ? list.map(d => `
+          <label class="multi-item">
+            <input type="checkbox" class="s-dept-chk" value="${d.id}"> ${escHtml(d.department_name)}
+          </label>`).join("")
+      : '<div style="font-size:12.5px;color:var(--text-muted)">No departments in this branch</div>';
+  } catch (e) {
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--red)">Failed to load departments</div>';
+  }
+}
+
+window.toggleAllSundayDepts = function(cb) {
+  document.querySelectorAll(".s-dept-chk").forEach(x => x.checked = cb.checked);
+};
+
+window.generateSundays = async function() {
+  const company = document.getElementById("s_company").value;
+  const branch  = document.getElementById("s_branch").value;
+  const dept    = document.getElementById("s_department").value;
+  const year    = document.getElementById("s_year").value;
+  const multi   = document.getElementById("s_multi").checked;
+
+  const deptIds = multi
+    ? [...document.querySelectorAll(".s-dept-chk:checked")].map(x => x.value)
+    : (dept ? [dept] : []);
+
+  if (!company || !branch || !deptIds.length || !year) {
+    Swal.fire("Missing fields",
+      multi ? "Please select Company, Branch, at least one Department and Year."
+            : "Please select Company, Branch, Department and Year.", "warning");
+    return;
+  }
+
+  const btn = document.getElementById("btnGenerateSubmit");
+  const originalHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Generating…`;
+
+  try {
+    const res = await fetch(`${API_URL}/holidays/generate-sundays`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ company_id: company, branch_id: branch, department_ids: deptIds, year })
+    });
+    const result = await res.json();
+
+    if (result.status) {
+      sundayModal.hide();
+      Swal.fire({ icon: "success", title: "Done!", text: result.message, confirmButtonColor: "#1a5dc8" });
+      currentPage = 1;
+      fetchHolidays();
+    } else {
+      Swal.fire({ icon: "error", title: "Failed", text: result.message || "Something went wrong.", confirmButtonColor: "#1a5dc8" });
+    }
+  } catch(e) {
+    Swal.fire({ icon: "error", title: "Connection Error", text: e.message, confirmButtonColor: "#1a5dc8" });
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalHtml;
+  }
+};
+
+/* ═══════════════ Init ═══════════════ */
+(async function init() {
+  holidayModal = new bootstrap.Modal(document.getElementById("holidayModal"));
+  sundayModal  = new bootstrap.Modal(document.getElementById("sundayModal"));
+  await loadCompaniesInto(document.getElementById("f_company"), true);
+  await fetchHolidays();
+})();
+</script>
+
+</body>
+</html>

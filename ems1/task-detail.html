@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Task Detail</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<script src="sidebar.js?v=2" data-page="tasks"></script>
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --amber:       #d97706;
+  --amber-light: #fffbeb;
+  --bg:          #f0f2f8;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); margin: 0; }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--text-muted);
+  text-decoration: none; margin-bottom: 16px;
+}
+.back-link:hover { color: var(--blue-main); }
+
+/* ── TOP ACTION BAR (Edit / Clone / more · ★ TASK-ID) ── */
+.top-actions {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.top-actions .tact {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; color: var(--blue-main);
+  text-decoration: none; background: none; border: none; cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.top-actions .tact:hover { text-decoration: underline; }
+.star-toggle { background: none; border: none; font-size: 16px; color: #d1d5db; cursor: pointer; padding: 0; line-height: 1; }
+.star-toggle.on { color: var(--red); }
+
+.task-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.task-id { font-size: 15px; font-weight: 800; color: var(--text-main); letter-spacing: .2px; }
+.task-title { font-size: 21px; font-weight: 800; color: var(--text-main); margin: 4px 0 0; }
+
+/* ── FLAT META LIST (no card-per-field, zebra rows like the screenshot) ── */
+.meta-list .meta-row { padding: 10px 14px; border-bottom: none; margin: 0 -14px; border-radius: 6px; }
+.meta-list .meta-row:nth-child(even) { background: #f8f9fb; }
+.meta-list .meta-val.empty { color: #c1c5cc; font-weight: 500; }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.section-head .side-title { margin-bottom: 0; }
+.edit-pencil { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; }
+.edit-pencil:hover { color: var(--blue-main); }
+.attach-caption { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+.task-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .task-grid { grid-template-columns: 1fr; } }
+
+.panel { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 16px; }
+.panel-pad { padding: 18px 20px; }
+
+/* ── LEFT META SIDEBAR (Assembla style label/value rows) ── */
+.meta-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f3f4f6; gap: 10px; }
+.meta-row:last-child { border-bottom: none; }
+.meta-label { font-size: 12px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+.meta-val   { font-size: 13px; color: var(--text-main); font-weight: 700; text-align: right; }
+.meta-val.muted { color: var(--text-muted); font-weight: 500; }
+
+.side-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 10px; }
+
+.attach-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 6px 0; }
+.attach-row a { color: var(--blue-main); font-weight: 600; text-decoration: none; }
+.attach-row a:hover { text-decoration: underline; }
+
+.follower-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 12.5px; color: var(--text-main); font-weight: 600; }
+.mini-avatar { width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0; }
+
+/* ── BADGES / DOTS ── */
+.bdg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 700; }
+.bdg-in      { background: #dbeafe; color: #1d4ed8; }
+.bdg-present { background: var(--green-light); color: var(--green); }
+.bdg-still   { background: var(--amber-light); color: var(--amber); }
+.bdg-absent  { background: var(--red-light);   color: var(--red); }
+
+.priority-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.priority-low    { background: var(--green); }
+.priority-medium { background: var(--amber); }
+.priority-high   { background: var(--red); }
+
+/* ── RIGHT MAIN CONTENT ── */
+.desc-box { background: #f9fafb; border-radius: 10px; padding: 14px 16px; font-size: 13.5px; color: var(--text-main); line-height: 1.6; white-space: pre-wrap; margin-bottom: 14px; }
+.attach-preview { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 16px; max-width: 100%; }
+.attach-preview img { display: block; width: 100%; max-height: 380px; object-fit: contain; background: #fafafa; }
+.attach-file-link { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--blue-main); text-decoration: none; background: var(--blue-light); padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; }
+.attach-file-link:hover { text-decoration: underline; }
+
+/* ── TABS ── */
+.tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding: 0 20px; }
+.tab-btn {
+  background: none; border: none; padding: 13px 6px; margin-right: 18px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700;
+  color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;
+  display: flex; align-items: center; gap: 6px;
+}
+.tab-btn.active { color: var(--blue-main); border-bottom-color: var(--blue-main); }
+.tab-count { background: #f0f1f3; color: var(--text-muted); border-radius: 20px; padding: 1px 7px; font-size: 11px; }
+.tab-btn.active .tab-count { background: var(--blue-light); color: var(--blue-main); }
+.tab-pane { display: none; padding: 18px 20px; }
+.tab-pane.active { display: block; }
+
+/* ── ACTIVITY FEED ── */
+.activity-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f3f4f6; }
+.activity-item:last-child { border-bottom: none; }
+.activity-avatar { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.activity-body { flex: 1; }
+.activity-line { font-size: 13px; color: var(--text-main); }
+.activity-line b { font-weight: 700; }
+.activity-time { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+.activity-note { margin-top: 6px; background: #f9fafb; border-radius: 8px; padding: 8px 11px; font-size: 12.5px; color: var(--text-main); }
+
+/* ── COMMENT BOX ── */
+.comment-toolbar { display: flex; gap: 4px; border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; padding: 7px 9px; background: #f9fafb; }
+.comment-toolbar button { width: 28px; height: 28px; border: none; background: transparent; border-radius: 6px; color: var(--text-muted); cursor: pointer; font-size: 13px; }
+.comment-toolbar button:hover { background: #e5e7eb; color: var(--text-main); }
+.comment-textarea { width: 100%; border: 1px solid var(--border); border-radius: 0 0 10px 10px; padding: 12px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; resize: vertical; min-height: 90px; outline: none; }
+.comment-textarea:focus { border-color: var(--blue-main); }
+.comment-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; flex-wrap: wrap; gap: 10px; }
+.comment-hint { font-size: 11.5px; color: var(--text-muted); }
+
+/* ── BUTTONS ── */
+.btn-action {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; border-radius: 10px; border: none;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+}
+.btn-action:disabled { opacity: .6; cursor: not-allowed; }
+.btn-primary-soft { background: var(--blue-light); color: var(--blue-main); }
+.btn-primary-soft:hover:not(:disabled) { background: var(--blue-main); color: #fff; }
+
+.ems-input { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; border-radius: 10px; border: 1.5px solid var(--border); padding: 10px 14px; color: var(--text-main); width: 100%; outline: none; background: var(--white); }
+.ems-input:focus { border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.1); }
+
+/* ── BOTTOM ACTION BAR (mirrors Assembla's Assigned to/Status footer row) ── */
+.action-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-top: 1px solid var(--border); background: #fafbff; }
+.action-bar-info { font-size: 12.5px; color: var(--text-muted); }
+
+.state-box { padding: 60px 20px; text-align: center; }
+.state-box i { font-size: 34px; color: #d1d5db; margin-bottom: 10px; display: block; }
+.state-box p { font-size: 13px; color: var(--text-muted); margin: 0; }
+.empty-mini { padding: 24px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+  <a href="employees.html" class="back-link"><i class="bi bi-arrow-left"></i> Back</a>
+  <div id="taskDetailRoot">
+    <div class="state-box"><span class="spinner-border spinner-border-sm"></span></div>
+  </div>
+</main>
+
+<div class="toast-wrap" id="toastWrap" style="position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const token = localStorage.getItem("token");
+if (!token) location.href = "index.html";
+
+const API_URL = "https://emsapi.disagglobal.com/api";
+const params  = new URLSearchParams(location.search);
+const taskId  = params.get("id");
+
+let currentUser = {};
+try { currentUser = JSON.parse(localStorage.getItem("user") || "{}"); } catch(e) {}
+
+let task = null;
+
+// ── Toast ──
+function toast(type, title, msg) {
+  const wrap = document.getElementById("toastWrap");
+  const el   = document.createElement("div");
+  el.style.cssText = "display:flex;align-items:flex-start;gap:12px;min-width:280px;max-width:360px;background:#fff;border-radius:12px;border:1px solid var(--border);padding:14px 16px;box-shadow:0 8px 32px rgba(0,0,0,.13)";
+  el.innerHTML = `<div style="width:34px;height:34px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:${type==='success'?'var(--green-light)':'var(--red-light)'};color:${type==='success'?'var(--green)':'var(--red)'}">
+      <i class="bi bi-${type==='success'?'check-circle-fill':'exclamation-circle-fill'}"></i>
+    </div>
+    <div><div style="font-size:13px;font-weight:700;color:var(--text-main)">${title}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">${msg}</div></div>`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ── Avatar helpers ──
+const COLORS = ["#1a5dc8","#16a34a","#d97706","#dc2626","#7c3aed","#0891b2","#be185d","#065f46"];
+function avatarColor(name) {
+  let h = 0;
+  for (let i = 0; i < (name||"?").length; i++) h = name.charCodeAt(i) + ((h<<5)-h);
+  return COLORS[Math.abs(h) % COLORS.length];
+}
+function initials(name) {
+  const p = (name||"?").trim().split(" ");
+  return (p[0][0]+(p[1]?.[0]||"")).toUpperCase();
+}
+
+function fmtDate(d) {
+  if (!d) return "—";
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return dt.toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+}
+function fmtDateTime(d) {
+  if (!d) return "—";
+  const dt = new Date(String(d).replace(" ", "T"));
+  if (isNaN(dt)) return d;
+  return dt.toLocaleString("en-IN", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
+}
+function timeAgo(d) {
+  if (!d) return "";
+  const diff = Math.floor((Date.now() - new Date(String(d).replace(" ","T"))) / 1000);
+  if (diff < 60)    return "just now";
+  if (diff < 3600)  return Math.floor(diff/60) + "m ago";
+  if (diff < 86400) return Math.floor(diff/3600) + "h ago";
+  return Math.floor(diff/86400) + "d ago";
+}
+
+function statusBadge(t) {
+  if (!t.completed_at) {
+    return t.status === "In Progress"
+      ? `<span class="bdg bdg-in"><i class="bi bi-arrow-repeat"></i> In Progress</span>`
+      : `<span class="bdg bdg-still"><i class="bi bi-clock-fill"></i> Pending</span>`;
+  }
+  if (t.is_approved === null || t.is_approved === undefined) {
+    return `<span class="bdg bdg-still"><i class="bi bi-hourglass-split"></i> Awaiting Review</span>`;
+  }
+  return t.is_approved
+    ? `<span class="bdg bdg-present"><i class="bi bi-check-circle-fill"></i> Approved</span>`
+    : `<span class="bdg bdg-absent"><i class="bi bi-x-circle-fill"></i> Rejected</span>`;
+}
+
+function isImageFile(name) {
+  return /\.(png|jpe?g|gif|webp|svg)$/i.test(name || "");
+}
+
+// ── Load ──
+async function loadTask() {
+  const root = document.getElementById("taskDetailRoot");
+  if (!taskId) {
+    root.innerHTML = `<div class="panel"><div class="state-box"><i class="bi bi-exclamation-circle"></i><p>No task id in URL.</p></div></div>`;
+    return;
+  }
+  try {
+    const res  = await fetch(`${API_URL}/admin/tasks`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to load");
+
+    task = (data.rows || []).find(t => String(t.id) === String(taskId));
+    if (!task) {
+      root.innerHTML = `<div class="panel"><div class="state-box"><i class="bi bi-exclamation-circle"></i><p>Task not found.</p></div></div>`;
+      return;
+    }
+    render();
+  } catch(err) {
+    root.innerHTML = `<div class="panel"><div class="state-box"><i class="bi bi-exclamation-circle"></i><p>${err.message}</p></div></div>`;
+  }
+}
+
+// ── Build activity feed from existing timestamps (no new tables needed) ──
+function buildActivityFeed(t) {
+  const events = [];
+  const assignedByName = t.assigned_by_user?.username || t.assignedBy?.username || "Admin";
+  const employeeName   = t.employee?.username || t.employee?.name || ("User #" + t.employee_id);
+
+  if (t.created_at) {
+    events.push({
+      name: assignedByName,
+      time: t.created_at,
+      text: `assigned this task to <b>${employeeName}</b>`,
+    });
+  }
+  if (t.completed_at) {
+    events.push({
+      name: employeeName,
+      time: t.completed_at,
+      text: `marked this task as <b>complete</b>`,
+    });
+  }
+  if (t.approved_at) {
+    const reviewerIsMe = currentUser.id && String(t.approved_by) === String(currentUser.id);
+    events.push({
+      name: reviewerIsMe ? (currentUser.username || currentUser.name || "You") : "Admin",
+      time: t.approved_at,
+      text: t.is_approved ? `approved this task` : `rejected this task — needs rework`,
+      note: t.approval_note || null,
+    });
+  }
+  return events.sort((a, b) => new Date(a.time) - new Date(b.time));
+}
+
+function render() {
+  const t = task;
+  const employeeName   = t.employee?.username || t.employee?.name || ("User #" + t.employee_id);
+  const assignedByName = t.assigned_by_user?.username || t.assignedBy?.username || "—";
+  const priorityClass  = "priority-" + (t.priority || "Low").toLowerCase();
+  const canReview      = !!t.completed_at && (t.is_approved === null || t.is_approved === undefined);
+  const hasFile        = !!t.file_url;
+
+  const activity = buildActivityFeed(t);
+
+  document.getElementById("taskDetailRoot").innerHTML = `
+    <div class="top-actions">
+      <button class="tact" onclick="toast('success','Coming soon','Edit task form isn\\'t wired up yet.')"><i class="bi bi-pencil"></i> Edit</button>
+      <button class="tact" onclick="toast('success','Coming soon','Clone isn\\'t wired up yet.')"><i class="bi bi-files"></i> Clone</button>
+      <button class="tact" onclick="toast('success','Coming soon','More actions aren\\'t wired up yet.')">more <i class="bi bi-chevron-down"></i></button>
+    </div>
+
+    <div class="task-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="star-toggle" id="starToggle" onclick="this.classList.toggle('on')"><i class="bi bi-star-fill"></i></button>
+        <div>
+          <div class="task-id">TASK-${t.id}</div>
+        </div>
+      </div>
+      ${statusBadge(t)}
+    </div>
+    <h1 class="task-title" style="margin-top:-14px;margin-bottom:20px">${t.task_name}</h1>
+
+    <div class="task-grid">
+
+      <!-- LEFT META SIDEBAR -->
+      <div>
+        <div class="panel">
+          <div class="panel-pad meta-list">
+            <div class="meta-row"><span class="meta-label">Created on</span><span class="meta-val">${fmtDateTime(t.created_at)}</span></div>
+            <div class="meta-row"><span class="meta-label">Reported by</span><span class="meta-val">${assignedByName}</span></div>
+            <div class="meta-row"><span class="meta-label">Status</span><span class="meta-val">${statusBadge(t)}</span></div>
+            <div class="meta-row"><span class="meta-label">Priority</span><span class="meta-val"><span class="priority-dot ${priorityClass}"></span>${t.priority || "Low"}</span></div>
+            <div class="meta-row"><span class="meta-label">Assigned to</span><span class="meta-val">${employeeName}</span></div>
+            <div class="meta-row"><span class="meta-label">Due Date</span><span class="meta-val">${fmtDate(t.due_date)}</span></div>
+            <div class="meta-row"><span class="meta-label">Completed</span><span class="meta-val ${!t.completed_at?'empty':''}">${t.completed_at ? fmtDateTime(t.completed_at) : "select"}</span></div>
+            <div class="meta-row"><span class="meta-label">Reviewed</span><span class="meta-val ${!t.approved_at?'empty':''}">${t.approved_at ? fmtDateTime(t.approved_at) : "select"}</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-pad">
+            <div class="section-head">
+              <div class="side-title" style="margin-bottom:0">Attachments</div>
+              <button class="edit-pencil" title="Manage attachments" onclick="toast('success','Coming soon','Attachment management isn\\'t wired up yet.')"><i class="bi bi-pencil"></i></button>
+            </div>
+            ${hasFile ? `
+              <div class="attach-row" style="align-items:flex-start;margin-top:8px">
+                <i class="bi bi-file-earmark-text" style="color:var(--text-muted);margin-top:2px"></i>
+                <div>
+                  <a href="${t.file_url}" target="_blank" rel="noopener">${t.attachment_name || "attachment"}</a>
+                  <div class="attach-caption">Added by ${assignedByName} on ${fmtDate(t.created_at)}</div>
+                </div>
+              </div>
+            ` : `<div style="font-size:12.5px;color:var(--text-muted);margin-top:8px">No attachments</div>`}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-pad">
+            <div class="section-head">
+              <div class="side-title" style="margin-bottom:0">Followers</div>
+              <button class="edit-pencil" title="Manage followers" onclick="toast('success','Coming soon','Follower management isn\\'t wired up yet.')"><i class="bi bi-pencil"></i></button>
+            </div>
+            <div class="follower-row" style="margin-top:8px">
+              <div class="mini-avatar" style="background:${avatarColor(assignedByName)}">${initials(assignedByName)}</div>
+              ${assignedByName}
+            </div>
+            <div class="follower-row">
+              <div class="mini-avatar" style="background:${avatarColor(employeeName)}">${initials(employeeName)}</div>
+              ${employeeName}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT MAIN CONTENT -->
+      <div>
+        <div class="panel">
+          <div class="panel-pad">
+            ${t.description ? `<div class="desc-box">${t.description}</div>` : `<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px">No description provided.</div>`}
+
+            ${hasFile ? (isImageFile(t.attachment_name)
+              ? `<div class="attach-preview"><img src="${t.file_url}" alt="${t.attachment_name}"></div>`
+              : `<a href="${t.file_url}" target="_blank" rel="noopener" class="attach-file-link"><i class="bi bi-paperclip"></i> ${t.attachment_name || "View attachment"}</a>`
+            ) : ""}
+          </div>
+
+          <!-- TABS -->
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="activity" onclick="switchTab('activity')">
+              <i class="bi bi-clock-history"></i> Activity <span class="tab-count">${activity.length}</span>
+            </button>
+            <button class="tab-btn" data-tab="attachments" onclick="switchTab('attachments')">
+              <i class="bi bi-paperclip"></i> Attachments <span class="tab-count">${hasFile ? 1 : 0}</span>
+            </button>
+            <button class="tab-btn" data-tab="followers" onclick="switchTab('followers')">
+              <i class="bi bi-people"></i> Followers <span class="tab-count">2</span>
+            </button>
+            <button class="tab-btn" data-tab="time" onclick="switchTab('time')">
+              <i class="bi bi-stopwatch"></i> Time
+            </button>
+          </div>
+
+          <!-- ACTIVITY TAB -->
+          <div class="tab-pane active" id="tab-activity">
+            ${activity.length ? activity.map(a => `
+              <div class="activity-item">
+                <div class="activity-avatar" style="background:${avatarColor(a.name)}">${initials(a.name)}</div>
+                <div class="activity-body">
+                  <div class="activity-line"><b>${a.name}</b> ${a.text}</div>
+                  <div class="activity-time">${fmtDateTime(a.time)} · ${timeAgo(a.time)}</div>
+                  ${a.note ? `<div class="activity-note">${a.note}</div>` : ""}
+                </div>
+              </div>
+            `).join("") : `<div class="empty-mini">No activity yet.</div>`}
+
+            <!-- Comment box (UI only — needs /admin/tasks/{id}/comments backend to persist) -->
+            <div style="margin-top:16px">
+              <div class="comment-toolbar">
+                <button title="Bold"><i class="bi bi-type-bold"></i></button>
+                <button title="Italic"><i class="bi bi-type-italic"></i></button>
+                <button title="Heading"><i class="bi bi-type-h1"></i></button>
+                <button title="Code"><i class="bi bi-code-slash"></i></button>
+                <button title="List"><i class="bi bi-list-ol"></i></button>
+                <button title="Bullets"><i class="bi bi-list-ul"></i></button>
+                <button title="Link"><i class="bi bi-link-45deg"></i></button>
+              </div>
+              <textarea class="comment-textarea" id="commentInput" placeholder="Type @username to mention someone…"></textarea>
+              <div class="comment-footer">
+                <span class="comment-hint">Attach files by dragging &amp; dropping, or pasting from the clipboard</span>
+                <button class="btn-action btn-primary-soft" onclick="submitComment()"><i class="bi bi-send"></i> Comment</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ATTACHMENTS TAB -->
+          <div class="tab-pane" id="tab-attachments">
+            ${hasFile ? `
+              <div class="attach-row" style="font-size:13px">
+                <i class="bi bi-file-earmark-text" style="color:var(--text-muted)"></i>
+                <a href="${t.file_url}" target="_blank" rel="noopener">${t.attachment_name}</a>
+              </div>
+            ` : `<div class="empty-mini">No attachments on this task.</div>`}
+          </div>
+
+          <!-- FOLLOWERS TAB -->
+          <div class="tab-pane" id="tab-followers">
+            <div class="follower-row">
+              <div class="mini-avatar" style="background:${avatarColor(assignedByName)}">${initials(assignedByName)}</div>
+              ${assignedByName} <span style="color:var(--text-muted);font-weight:500">(assigner)</span>
+            </div>
+            <div class="follower-row">
+              <div class="mini-avatar" style="background:${avatarColor(employeeName)}">${initials(employeeName)}</div>
+              ${employeeName} <span style="color:var(--text-muted);font-weight:500">(assignee)</span>
+            </div>
+          </div>
+
+          <!-- TIME TAB -->
+          <div class="tab-pane" id="tab-time">
+            <div class="empty-mini">Time tracking isn't enabled for tasks yet.</div>
+          </div>
+
+          <!-- BOTTOM ACTION BAR -->
+          ${canReview ? `
+            <div class="action-bar">
+              <div class="action-bar-info">Employee completed this task on ${fmtDateTime(t.completed_at)} — review it below.</div>
+              <div class="d-flex gap-2">
+                <button class="btn-action" style="background:var(--red-light);color:var(--red)" onclick="handleReview('Rejected')">
+                  <i class="bi bi-x-circle"></i> Reject
+                </button>
+                <button class="btn-action" style="background:var(--green-light);color:var(--green)" onclick="handleReview('Approved')">
+                  <i class="bi bi-check-circle"></i> Approve
+                </button>
+              </div>
+            </div>
+            <div class="panel-pad" id="rejectReasonWrap" style="display:none;border-top:1px solid var(--border)">
+              <label class="side-title">Reason for rejection (required)</label>
+              <textarea id="rejectReasonInput" class="ems-input" rows="3" placeholder="Explain what needs rework…"></textarea>
+              <div class="d-flex justify-content-end mt-2">
+                <button class="btn-action" style="background:var(--red-light);color:var(--red)" onclick="handleReview('Rejected')">
+                  <i class="bi bi-check2"></i> Confirm Reject
+                </button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.switchTab = function(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+};
+
+// Comment persistence needs a backend route (e.g. POST /admin/tasks/{id}/comments).
+// Until that exists this just shows a friendly message instead of failing silently.
+window.submitComment = function() {
+  const input = document.getElementById("commentInput");
+  if (!input.value.trim()) return;
+  toast("error", "Comments coming soon", "Backend endpoint for task comments isn't wired up yet.");
+};
+
+window.handleReview = async function(decision) {
+  const wrap  = document.getElementById("rejectReasonWrap");
+  const input = document.getElementById("rejectReasonInput");
+
+  if (decision === "Rejected" && wrap && wrap.style.display === "none") {
+    wrap.style.display = "block";
+    input.focus();
+    return;
+  }
+
+  let note = "";
+  if (decision === "Rejected") {
+    note = input ? input.value.trim() : "";
+    if (!note) {
+      toast("error", "Reason required", "Please explain what needs rework.");
+      input.focus();
+      return;
+    }
+  }
+
+  try {
+    const res  = await fetch(`${API_URL}/admin/tasks/${taskId}/review`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ decision, note: note || undefined })
+    });
+    const data = await res.json();
+    if (!data.status) throw new Error(data.message || "Failed to submit review");
+
+    toast("success", `Task ${decision}`, "The employee has been notified.");
+    setTimeout(loadTask, 600);
+  } catch(err) {
+    toast("error", "Failed", err.message);
+  }
+};
+
+loadTask();
+</script>
+</body>
+</html>

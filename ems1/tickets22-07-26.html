@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Ticket Management</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="sidebar.js?v=2" data-page="tickets"></script>
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --amber:       #d97706;
+  --amber-light: #fffbeb;
+  --purple:      #7c3aed;
+  --purple-light:#f3f0ff;
+  --bg:          #f0f2f8;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); margin: 0; }
+
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.page-header-left { display: flex; align-items: center; gap: 12px; }
+.back-btn {
+  width: 38px; height: 38px; border-radius: 10px; background: var(--white);
+  border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 15px; text-decoration: none; flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06); transition: all .15s;
+}
+.back-btn:hover { color: var(--blue-main); border-color: var(--blue-main); background: var(--blue-light); }
+.page-header-left h1 { font-size: 22px; font-weight: 800; color: var(--text-main); margin: 0; }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin: 4px 0 0; }
+
+.header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.btn-request {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 10px;
+  background: var(--white); border: 1.5px solid var(--blue-main);
+  color: var(--blue-main); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: 'Plus Jakarta Sans', sans-serif; text-decoration:none;
+}
+.btn-request:hover { background: var(--blue-light); }
+.btn-request.solid { background: var(--blue-main); color: #fff; }
+.btn-request.solid:hover { opacity: .92; background: var(--blue-main); }
+
+.pill-row { display: grid; grid-template-columns: repeat(6,1fr); gap: 12px; margin-bottom: 20px; }
+.pill-card {
+  background: var(--white); border-radius: 14px; border: 1px solid var(--border);
+  padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05); cursor: pointer; transition: all .15s;
+}
+.pill-card:hover { border-color: var(--blue-main); transform: translateY(-1px); }
+.pill-card.active { border-color: var(--blue-main); background: var(--blue-light); }
+.pill-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.pill-icon.all      { background: var(--blue-light);   color: var(--blue-main); }
+.pill-icon.new      { background: var(--purple-light); color: var(--purple); }
+.pill-icon.accepted { background: #dbeafe; color: #1d4ed8; }
+.pill-icon.progress { background: var(--amber-light);  color: var(--amber); }
+.pill-icon.resolved { background: var(--green-light);  color: var(--green); }
+.pill-icon.closed   { background: #f3f4f6; color: var(--text-muted); }
+.pill-val { font-size: 18px; font-weight: 800; color: var(--text-main); line-height: 1; }
+.pill-lbl { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+
+.panel { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
+.panel-header { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.panel-header-left { display: flex; align-items: center; gap: 10px; }
+.panel-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--blue-light); color: var(--blue-main); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.panel-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.panel-sub   { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-bar { display: flex; align-items: center; gap: 8px; background: #f9fafb; border: 1.5px solid var(--border); border-radius: 10px; padding: 7px 12px; transition: border-color .2s, box-shadow .2s; }
+.search-bar:focus-within { border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.1); background: var(--white); }
+.search-bar i { color: var(--text-muted); font-size: 14px; }
+.search-bar input { border: none; background: transparent; outline: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; color: var(--text-main); width: 170px; }
+.sel-mini { position: relative; }
+.sel-mini select {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600;
+  border: 1.5px solid var(--border); border-radius: 9px; padding: 7px 30px 7px 12px;
+  background: var(--white); color: var(--text-main); outline: none; cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+}
+.sel-mini select:focus { border-color: var(--blue-main); }
+.sel-mini::after {
+  content: "\F282"; font-family: "bootstrap-icons"; position: absolute; right: 10px; top: 50%;
+  transform: translateY(-50%); pointer-events: none; color: var(--text-muted); font-size: 12px;
+}
+
+.att-table { width: 100%; border-collapse: collapse; }
+.att-table thead th { padding: 10px 16px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); background: #f9fafb; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+.att-table tbody tr { border-bottom: 1px solid #f3f4f6; transition: background .15s; cursor: pointer; }
+.att-table tbody tr:last-child { border-bottom: none; }
+.att-table tbody tr:hover { background: #f8f9ff; }
+.att-table tbody td { padding: 11px 16px; font-size: 13px; color: var(--text-main); vertical-align: middle; }
+
+.ticket-id { font-weight: 700; color: var(--blue-main); font-size: 12.5px; white-space: nowrap; }
+.ticket-title-cell { font-weight: 600; }
+.ticket-title-cell .sub { font-size: 11.5px; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+
+.user-avatar-t { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; color: #fff; }
+.user-cell { display: flex; align-items: center; gap: 8px; }
+
+.bdg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.bdg-new                  { background: var(--purple-light); color: var(--purple); }
+.bdg-accepted             { background: #dbeafe; color: #1d4ed8; }
+.bdg-test                 { background: var(--amber-light); color: var(--amber); }
+.bdg-onhold               { background: #f3f4f6; color: var(--text-muted); }
+.bdg-readyforrollout      { background: var(--green-light); color: var(--green); }
+.bdg-waitinginformation   { background: var(--amber-light); color: var(--amber); }
+.bdg-invalid              { background: var(--red-light); color: var(--red); }
+.bdg-fixed                { background: var(--green-light); color: var(--green); }
+
+.priority-flag { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; }
+.priority-flag.highest { color: var(--red); }
+.priority-flag.high    { color: var(--amber); }
+.priority-flag.normal  { color: var(--text-muted); }
+.priority-flag.low, .priority-flag.lowest { color: var(--green); }
+
+.empty-state { padding: 48px 24px; text-align: center; }
+.empty-state i { font-size: 36px; color: #d1d5db; margin-bottom: 10px; display: block; }
+.empty-state p { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+@media (max-width: 900px) { .pill-row { grid-template-columns: repeat(3,1fr); } }
+@media (max-width: 767px) {
+  .pill-row { grid-template-columns: repeat(2,1fr); gap: 10px; }
+  .page-header-left h1 { font-size: 18px; }
+  .panel-header { flex-direction: column; align-items: flex-start; }
+  .toolbar { width: 100%; }
+  .search-bar input { width: 120px; }
+}
+@media (max-width: 480px) {
+  .att-table thead th:nth-child(4), .att-table tbody td:nth-child(4),
+  .att-table thead th:nth-child(6), .att-table tbody td:nth-child(6) { display: none; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   PROJECTS — selectable strip shown above the ticket list.
+   Tickets always belong to a project; picking one here scopes
+   everything below it (pills, table, New Ticket default).
+   Visible to EVERY logged-in role (Admin and Dept Admin alike) —
+   project scoping is orthogonal to who can be assigned a ticket.
+   ══════════════════════════════════════════════════════════ */
+.project-strip { display: flex; align-items: stretch; gap: 12px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 20px; }
+.project-card {
+  flex: 0 0 auto; min-width: 200px; max-width: 240px;
+  background: var(--white); border-radius: 14px; border: 1px solid var(--border);
+  padding: 14px 16px; cursor: pointer; transition: all .15s; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.project-card:hover { border-color: var(--blue-main); transform: translateY(-1px); }
+.project-card.active { border-color: var(--blue-main); background: var(--blue-light); }
+.project-card.all-projects { display: flex; align-items: center; justify-content: center; text-align: center; min-width: 130px; }
+.project-card-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--purple-light); color: var(--purple); display: flex; align-items: center; justify-content: center; font-size: 15px; margin-bottom: 10px; }
+.project-card-name { font-size: 13.5px; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.project-card-count { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-weight: 500; }
+.project-card.new-project-card { display:flex; flex-direction:column; align-items:center; justify-content:center; border-style: dashed; color: var(--blue-main); }
+.project-card.new-project-card i { font-size: 18px; margin-bottom: 6px; }
+.project-card.new-project-card span { font-size: 12.5px; font-weight: 700; }
+
+.scope-banner {
+  display: flex; align-items: center; gap: 10px; background: var(--blue-light);
+  border: 1px solid #cfe0fb; color: var(--blue-main); font-size: 12.5px; font-weight: 600;
+  padding: 9px 14px; border-radius: 10px; margin-bottom: 16px;
+}
+.scope-banner .clear-scope { margin-left: auto; background: none; border: none; color: var(--blue-main); font-weight: 700; font-size: 12px; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; }
+.scope-banner .clear-scope:hover { text-decoration: underline; }
+
+/* NEW — small persistent banner shown only for Department Admins,
+   explaining that "Assigned To" pickers are limited to their own
+   department. Doesn't affect project visibility (they still see
+   every project), only who they can hand a ticket to. */
+.dept-scope-banner {
+  display: flex; align-items: center; gap: 10px; background: var(--amber-light);
+  border: 1px solid #fde8c0; color: var(--amber); font-size: 12.5px; font-weight: 600;
+  padding: 9px 14px; border-radius: 10px; margin-bottom: 16px;
+}
+
+/* ══════════════════════════════════════════════════════════
+   TICKET DETAIL — MODAL / POPUP
+   ══════════════════════════════════════════════════════════ */
+#ticketModal .modal-dialog { max-width: 1080px; }
+#ticketModal .modal-content { border: none; border-radius: 16px; overflow: hidden; }
+#ticketModal .modal-body { padding: 0; max-height: 84vh; overflow-y: auto; background: var(--white); }
+
+.tk-topbar {
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: 10px 20px; border-bottom: 1px solid var(--border); background: #fafbfc;
+  font-size: 12.5px; position: sticky; top: 0; z-index: 5;
+}
+.tk-topbar .tk-close { color: var(--text-muted); font-size: 16px; cursor:pointer; background:none; border:none; }
+.tk-topbar .tk-close:hover { color: var(--text-main); }
+
+.tk-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 22px 4px; flex-wrap: wrap; }
+.tk-header-left { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 260px; }
+.tk-id-lbl { font-size: 12.5px; font-weight: 800; color: var(--blue-main); }
+.tk-project-lbl { font-size: 11px; font-weight: 700; color: var(--purple); background: var(--purple-light); display:inline-flex; align-items:center; gap:5px; padding: 4px 11px; border-radius: 20px; white-space: nowrap; }
+.tk-project-lbl-wrap { flex-shrink: 0; padding-top: 2px; }
+.tk-title { font-size: 18px; font-weight: 800; color: var(--text-main); margin: 2px 0 0; line-height: 1.35; }
+
+.tk-layout { display: grid; grid-template-columns: 240px 1fr; gap: 0; padding: 16px 22px 22px; align-items: start; }
+@media (max-width: 860px) { .tk-layout { grid-template-columns: 1fr; } }
+
+.tk-info { border-right: 1px solid var(--border); padding-right: 18px; }
+.tk-info-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 12.5px; border-bottom: 1px solid #f6f7f9; }
+.tk-info-row .lbl { color: var(--text-muted); font-weight: 500; flex-shrink: 0; }
+.tk-info-row .val { color: var(--text-main); font-weight: 700; text-align: right; }
+.tk-info-row .val.link { color: var(--blue-main); }
+.tk-info-row .val.empty { color: #c7cbd3; font-weight: 400; }
+
+.tk-main { padding-left: 20px; }
+
+/* Description now sits above the tabs, as its own standalone section —
+   always visible regardless of which tab (Activity / Attachments) is
+   selected below it. */
+.tk-desc { font-size: 13.5px; color: var(--text-main); line-height: 1.7; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.tk-desc p { margin: 0 0 12px; }
+.tk-desc p:last-child { margin-bottom: 0; }
+
+.tk-tabs { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
+.tk-tab {
+  display: flex; align-items: center; gap: 6px; padding: 9px 14px; font-size: 12.5px; font-weight: 700;
+  color: var(--text-muted); border-bottom: 2px solid transparent; cursor: pointer; background:none; border-top:none; border-left:none; border-right:none;
+  font-family:'Plus Jakarta Sans', sans-serif;
+}
+.tk-tab.active { color: var(--blue-main); border-bottom-color: var(--blue-main); }
+.tk-tab .cnt { background: #f3f4f6; color: var(--text-muted); font-size: 10.5px; padding: 1px 6px; border-radius: 10px; font-weight: 700; }
+.tk-tab.active .cnt { background: var(--blue-light); color: var(--blue-main); }
+
+.tk-comment-item { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f3f4f6; }
+.tk-comment-avatar { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.tk-comment-body { flex: 1; min-width:0; }
+.tk-comment-head { font-size: 12.5px; }
+.tk-comment-head b { color: var(--blue-main); font-weight:700; }
+.tk-comment-head span { color: var(--text-muted); margin-left: 6px; }
+.tk-comment-box {
+  background: #e9f4fd; border-radius: 10px; padding: 12px 14px; margin-top: 6px;
+  font-size: 13px; color: var(--text-main); line-height: 1.6; white-space: pre-wrap;
+}
+.tk-comment-file { font-size: 11.5px; margin-top: 8px; }
+.tk-comment-file a { color: var(--blue-main); text-decoration: none; font-weight: 600; }
+.tk-comment-file a:hover { text-decoration: underline; }
+
+/* NEW — grouped field-change history lines (status/reassign/hours), shown
+   above the comment box, matching the "Assigned to changed from X to Y"
+   style from the reference screenshot. */
+.tk-activity-block { margin: 4px 0 6px; }
+.tk-activity-line {
+  font-size: 12.5px; color: var(--text-main); padding: 4px 0 4px 10px;
+  border-left: 2px solid var(--blue-light); margin-bottom: 1px;
+}
+.tk-activity-line .fld { font-weight: 700; }
+.tk-activity-line .chg { color: var(--text-muted); }
+.tk-activity-line .oldv, .tk-activity-line .newv { font-weight: 700; }
+
+.tk-tab-pane { display:none; }
+.tk-tab-pane.active { display:block; }
+
+.tk-attach-item { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 0; border-bottom:1px solid #f6f7f9; }
+.tk-attach-item i { color: var(--blue-main); font-size: 15px; }
+.tk-attach-item a { color: var(--blue-main); text-decoration: none; font-weight: 600; }
+.tk-attach-item a:hover { text-decoration: underline; }
+
+/* ══════════════════════════════════════════════════════════
+   FULL-WIDTH ATTACHMENT PREVIEW — each attachment is its own
+   full-width row (image thumbnail or coloured file-type tile
+   on the left, name/meta on the right, open action on the far
+   right), instead of a small fixed-width chip in a wrapped grid.
+   Used both on the Attachments tab and inline under a comment,
+   so the two stay visually consistent.
+   ══════════════════════════════════════════════════════════ */
+.att-chip-row { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; width: 100%; }
+.att-chip {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: #fafbfc;
+  text-decoration: none; transition: all .15s;
+}
+.att-chip:hover { border-color: var(--blue-main); background: var(--blue-light); }
+.att-chip-thumb {
+  width: 56px; height: 56px; border-radius: 10px; flex-shrink: 0;
+  object-fit: cover; background: #eef1f5;
+}
+.att-chip-icon {
+  width: 56px; height: 56px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: #fff; font-weight: 700;
+}
+.att-chip-info { min-width: 0; flex: 1; }
+.att-chip-name {
+  font-size: 13px; font-weight: 600; color: var(--text-main);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.att-chip-ext { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+.att-chip-open { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--blue-main); display:flex; align-items:center; gap: 5px; }
+
+/* Comment attachments reuse the exact same full-width chip — no
+   separate compact variant anymore, so a file dropped on a comment
+   looks identical to one on the Attachments tab. */
+.tk-comment-file .att-chip-row { margin-top: 6px; }
+
+.tk-new-comment { margin-top: 18px; }
+.tk-new-comment textarea {
+  width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; outline: none; resize: vertical;
+}
+.tk-new-comment textarea:focus { border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.1); }
+
+/* Preview of a file staged for upload, before it's submitted —
+   shown full-width beneath the textarea, same chip language as
+   the posted attachments so the UI is consistent end to end. */
+.tk-pending-file { margin-top: 10px; }
+.tk-pending-file .att-chip { cursor: default; }
+.tk-pending-file .att-chip:hover { border-color: var(--border); background: #fafbfc; }
+.tk-pending-file .remove-file { flex-shrink:0; background:none; border:none; color: var(--text-muted); font-size: 16px; cursor:pointer; }
+.tk-pending-file .remove-file:hover { color: var(--red); }
+.tk-file-input-row { display:flex; align-items:center; gap: 10px; margin-top: 10px; }
+
+/* NEW — row of quick-update controls (status / reassign / hours) above the submit button */
+.tk-update-fields { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.tk-update-fields .sel-mini select { padding: 6px 26px 6px 10px; font-size: 12.5px; }
+.hrs-mini input {
+  width: 84px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600;
+  border: 1.5px solid var(--border); border-radius: 9px; padding: 6px 10px; outline: none;
+  background: var(--white); color: var(--text-main);
+}
+.hrs-mini input:focus { border-color: var(--blue-main); }
+
+.tk-new-comment-actions { display: flex; justify-content: flex-end; align-items:center; margin-top: 10px; gap: 12px; flex-wrap:wrap; }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 13px; border-radius: 9px; border: 1.5px solid var(--border);
+  background: var(--white); color: var(--text-main); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.btn-ghost.primary { background: var(--blue-main); border-color: var(--blue-main); color: #fff; }
+.btn-ghost.primary:hover { opacity:.9; color:#fff; }
+.btn-ghost:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ══════════════════════════════════════════════════════════
+   NEW TICKET — MODAL / FORM
+   ══════════════════════════════════════════════════════════ */
+#newTicketModal .modal-dialog { max-width: 640px; }
+#newTicketModal .modal-content { border: none; border-radius: 16px; overflow: hidden; }
+.nt-header { display:flex; align-items:center; justify-content:space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+.nt-header h5 { font-size: 16px; font-weight: 800; color: var(--text-main); margin: 0; }
+.nt-header .tk-close { color: var(--text-muted); font-size: 16px; cursor:pointer; background:none; border:none; }
+.nt-header .tk-close:hover { color: var(--text-main); }
+.nt-body { padding: 20px 22px; max-height: 74vh; overflow-y: auto; }
+.nt-field { margin-bottom: 14px; }
+.nt-field label { display:block; font-size: 12px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+.nt-field .req { color: var(--red); }
+.nt-field input[type="text"], .nt-field input[type="date"], .nt-field select, .nt-field textarea {
+  width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px;
+  border: 1.5px solid var(--border); border-radius: 9px; padding: 8px 12px; outline: none;
+  background: var(--white); color: var(--text-main);
+}
+.nt-field input:focus, .nt-field select:focus, .nt-field textarea:focus {
+  border-color: var(--blue-main); box-shadow: 0 0 0 3px rgba(26,93,200,.1);
+}
+.nt-field .field-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.nt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .nt-row { grid-template-columns: 1fr; } }
+.nt-error { font-size: 12px; color: var(--red); margin-top: 8px; display:none; }
+.nt-footer { display:flex; justify-content:flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); }
+
+/* NEW PROJECT — small modal, same visual language as New Ticket */
+#newProjectModal .modal-dialog { max-width: 480px; }
+#newProjectModal .modal-content { border: none; border-radius: 16px; overflow: hidden; }
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <a class="back-btn" href="Dashboard.html" title="Back to dashboard"><i class="bi bi-arrow-left"></i></a>
+      <div>
+        <h1>Ticket Management</h1>
+        <p id="ticketCountSub">Loading…</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-request" onclick="openNewProjectModal()">
+        <i class="bi bi-folder-plus"></i> New Project
+      </button>
+      <button class="btn-request solid" onclick="openNewTicketModal()">
+        <i class="bi bi-plus-circle"></i> New Ticket
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       PROJECTS — tickets always live under a project. Pick one
+       here to scope the pills/table below to just that project's
+       tickets, or leave "All Projects" selected to see everything.
+       Shown in full to EVERY admin role — Admin and Dept Admin both
+       see every project; only the "Assigned To" pickers differ.
+       ══════════════════════════════════════════════════════════ -->
+  <div class="project-strip" id="projectStrip">
+    <div class="project-card all-projects active" data-project="" onclick="setProjectFilter('', null, this)">
+      <div>
+        <div class="project-card-name"><i class="bi bi-grid-3x3-gap"></i> All Projects</div>
+        <div class="project-card-count" id="allProjectsCount">— tickets</div>
+      </div>
+    </div>
+    <!-- individual project cards + "New Project" card are injected here by loadProjects() -->
+  </div>
+
+  <div class="scope-banner" id="scopeBanner" style="display:none">
+    <i class="bi bi-folder2-open"></i>
+    <span id="scopeBannerText"></span>
+    <button class="clear-scope" onclick="clearProjectScope()">Show all projects</button>
+  </div>
+
+  <!-- NEW — only rendered when the logged-in user is a Department Admin,
+       so it's clear why the Assigned To / Assignee lists look narrower
+       than "everyone". -->
+  <div class="dept-scope-banner" id="deptScopeBanner" style="display:none">
+    <i class="bi bi-people-fill"></i>
+    <span id="deptScopeBannerText"></span>
+  </div>
+
+  <!-- Status pills / filters -->
+  <div class="pill-row" id="pillRow">
+    <div class="pill-card active" data-status="" onclick="setStatusFilter('', this)">
+      <div class="pill-icon all"><i class="bi bi-ticket-perforated"></i></div>
+      <div><div class="pill-val" id="pillAll">—</div><div class="pill-lbl">All</div></div>
+    </div>
+    <div class="pill-card" data-status="New" onclick="setStatusFilter('New', this)">
+      <div class="pill-icon new"><i class="bi bi-stars"></i></div>
+      <div><div class="pill-val" id="pillNew">—</div><div class="pill-lbl">New</div></div>
+    </div>
+    <div class="pill-card" data-status="Accepted" onclick="setStatusFilter('Accepted', this)">
+      <div class="pill-icon accepted"><i class="bi bi-check2"></i></div>
+      <div><div class="pill-val" id="pillAccepted">—</div><div class="pill-lbl">Accepted</div></div>
+    </div>
+    <div class="pill-card" data-status="Test" onclick="setStatusFilter('Test', this)">
+      <div class="pill-icon progress"><i class="bi bi-arrow-repeat"></i></div>
+      <div><div class="pill-val" id="pillTest">—</div><div class="pill-lbl">Test</div></div>
+    </div>
+    <div class="pill-card" data-status="Fixed" onclick="setStatusFilter('Fixed', this)">
+      <div class="pill-icon resolved"><i class="bi bi-check-circle-fill"></i></div>
+      <div><div class="pill-val" id="pillFixed">—</div><div class="pill-lbl">Fixed</div></div>
+    </div>
+    <div class="pill-card" data-status="OnHold" onclick="setStatusFilter('OnHold', this)">
+      <div class="pill-icon closed"><i class="bi bi-pause-circle"></i></div>
+      <div><div class="pill-val" id="pillOnHold">—</div><div class="pill-lbl">On Hold</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-header-left">
+        <div class="panel-icon"><i class="bi bi-ticket-perforated"></i></div>
+        <div>
+          <div class="panel-title">Tickets</div>
+          <div class="panel-sub" id="recordCountLabel">Loading…</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="sel-mini">
+          <select id="priorityFilter" onchange="applyFilters()">
+            <option value="">All priorities</option>
+            <option value="Highest">Highest</option>
+            <option value="High">High</option>
+            <option value="Normal">Normal</option>
+            <option value="Low">Low</option>
+            <option value="Lowest">Lowest</option>
+          </select>
+        </div>
+        <div class="sel-mini">
+          <select id="assigneeFilter" onchange="applyFilters()">
+            <option value="">All assignees</option>
+            <option value="unassigned">Unassigned</option>
+            <!-- populated with employees by loadUsersForDropdowns() -->
+          </select>
+        </div>
+        <div class="search-bar">
+          <i class="bi bi-search"></i>
+          <input type="text" id="searchInput" placeholder="Search ticket, reporter…">
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="att-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Ticket</th>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Assigned To</th>
+            <th>Due Date</th>
+          </tr>
+        </thead>
+        <tbody id="ticketsBody">
+          <tr><td colspan="7"><div class="empty-state"><i class="bi bi-hourglass-split"></i><p>Loading tickets…</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════════
+     TICKET DETAIL POPUP (Bootstrap modal)
+     ══════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="ticketModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-body" id="ticketModalBody">
+        <div class="empty-state"><i class="bi bi-hourglass-split"></i><p>Loading ticket…</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     NEW TICKET POPUP (Bootstrap modal)
+     ══════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="newTicketModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="nt-header">
+        <h5><i class="bi bi-plus-circle"></i> New Ticket</h5>
+        <button class="tk-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="nt-body">
+        <div class="nt-field">
+          <label>Project <span class="req">*</span></label>
+          <select id="ntProject">
+            <option value="">— Select a project —</option>
+          </select>
+          <div class="field-hint">Every ticket belongs to a project. Don't see it? <a href="#" onclick="event.preventDefault(); openNewProjectModal(true);">Create a new project</a>.</div>
+        </div>
+        <div class="nt-field">
+          <label>Heading <span class="req">*</span></label>
+          <input type="text" id="ntHeading" placeholder="Short summary of the issue">
+        </div>
+        <div class="nt-field">
+          <label>Description</label>
+          <textarea id="ntDescription" rows="4" placeholder="Details, steps to reproduce, etc."></textarea>
+        </div>
+        <div class="nt-row">
+          <div class="nt-field">
+            <label>Priority</label>
+            <select id="ntPriority">
+              <option value="Highest">Highest</option>
+              <option value="High">High</option>
+              <option value="Normal" selected>Normal</option>
+              <option value="Low">Low</option>
+              <option value="Lowest">Lowest</option>
+            </select>
+          </div>
+          <div class="nt-field">
+            <label>Permission</label>
+            <select id="ntPermissionType">
+              <option value="Private" selected>Private</option>
+              <option value="Public">Public</option>
+            </select>
+          </div>
+        </div>
+        <div class="nt-row">
+          <div class="nt-field">
+            <label>Milestone</label>
+            <input type="text" id="ntMilestone" placeholder="e.g. Reports">
+          </div>
+          <div class="nt-field">
+            <label>Estimated Time</label>
+            <input type="text" id="ntEstimatedTime" placeholder="e.g. 4h">
+          </div>
+        </div>
+        <div class="nt-row">
+          <div class="nt-field">
+            <label>Assigned To</label>
+            <select id="ntAssignedTo"><option value="">— Unassigned —</option></select>
+            <div class="field-hint" id="ntAssignedToHint" style="display:none"></div>
+          </div>
+          <div class="nt-field">
+            <label>Responsible 2</label>
+            <select id="ntResponsible2"><option value="">— None —</option></select>
+          </div>
+        </div>
+        <div class="nt-field">
+          <label>Due Date</label>
+          <input type="date" id="ntDueDate">
+        </div>
+        <div class="nt-error" id="ntError"></div>
+      </div>
+      <div class="nt-footer">
+        <button class="btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-ghost primary" id="ntSubmitBtn" onclick="submitNewTicket()">
+          <i class="bi bi-check2"></i> Create Ticket
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     NEW PROJECT POPUP (Bootstrap modal) — created before any
+     tickets can be filed against it.
+     ══════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="newProjectModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="nt-header">
+        <h5><i class="bi bi-folder-plus"></i> New Project</h5>
+        <button class="tk-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="nt-body">
+        <div class="nt-field">
+          <label>Project Name <span class="req">*</span></label>
+          <input type="text" id="npName" placeholder="e.g. Website Revamp">
+        </div>
+        <div class="nt-field">
+          <label>Description</label>
+          <textarea id="npDescription" rows="3" placeholder="What is this project about?"></textarea>
+        </div>
+        <div class="nt-error" id="npError"></div>
+      </div>
+      <div class="nt-footer">
+        <button class="btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn-ghost primary" id="npSubmitBtn" onclick="submitNewProject()">
+          <i class="bi bi-check2"></i> Create Project
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// API base — the Laravel API is hosted on a DIFFERENT domain
+// (emsapi.disagglobal.com) than this front-end page. It must be
+// an ABSOLUTE url, or a relative '/api/...' path will resolve
+// against whatever host served this HTML file and 404.
+// Requires routes from routes/tickets_api.php to be registered
+// under /api (Laravel's default api.php prefix) plus Sanctum auth.
+// ══════════════════════════════════════════════════════════
+const API_ORIGIN = 'https://emsapi.disagglobal.com';
+const API_BASE = `${API_ORIGIN}/api/admin/tickets`;
+const PROJECTS_API = `${API_ORIGIN}/api/admin/projects`; // NEW — GET list / POST create
+const USERS_API = `${API_ORIGIN}/api/users`; // existing UserController::listUsersByAccessAndDepartmentOrDevice
+
+// ══════════════════════════════════════════════════════════
+// ROLE / DEPARTMENT SCOPING
+// ──────────────────────────────────────────────────────────
+// currentUser is the same object dashboard.html stores in
+// localStorage at login (username, user_types_id, department_id,
+// department_name, …).
+//
+//   user_types_id 4 → Department Admin: sees every PROJECT, same
+//     as anyone else, but can only ASSIGN tickets to employees who
+//     belong to their own department.
+//   any other type (e.g. 1 = super Admin) → sees every project and
+//     can assign to every employee, no restriction.
+//
+// The backend (/api/users) already auto-scopes results to the
+// caller's department for a Dept Admin (see UserController::
+// listUsersByAccessAndDepartmentOrDevice -> resolveDeptIdForDeptAdmin()),
+// so this is mostly a display-layer confirmation of that — but we
+// also filter client-side as a safety net, and to show the
+// "Assigning within: <department>" banner.
+// ══════════════════════════════════════════════════════════
+const DEPT_ADMIN_TYPE_ID = 4;
+const EMPLOYEE_TYPE_ID = 5;
+
+let currentUser = {};
+try { currentUser = JSON.parse(localStorage.getItem('user') || '{}'); } catch(e) {}
+
+function isDeptAdmin() {
+  return Number(currentUser.user_types_id) === DEPT_ADMIN_TYPE_ID;
+}
+
+// Best-effort dept id/name lookup — tolerate either field name so this
+// keeps working regardless of exactly how login stored the department.
+function currentUserDeptId() {
+  return currentUser.department_id ?? currentUser.dept_id ?? null;
+}
+function currentUserDeptName() {
+  return currentUser.department_name ?? currentUser.department ?? null;
+}
+
+// Restricts an employee list to the logged-in Dept Admin's own
+// department. No-op (returns the list unchanged) for every other role.
+function scopeEmployeesToOwnDepartment(employees) {
+  if (!isDeptAdmin()) return employees;
+
+  const deptId = currentUserDeptId();
+  const deptName = currentUserDeptName();
+
+  // Prefer matching by id; fall back to name if id isn't present on
+  // either side (keeps this working even if the users payload only
+  // carries department_name).
+  if (deptId !== null && deptId !== undefined) {
+    return employees.filter(u => String(u.department_id ?? u.dept_id ?? '') === String(deptId));
+  }
+  if (deptName) {
+    return employees.filter(u => (u.department_name ?? u.department ?? '') === deptName);
+  }
+  // Neither id nor name available on the logged-in user — can't scope
+  // client-side; rely on the backend's own scoping instead.
+  return employees;
+}
+
+// This app uses Sanctum PERSONAL ACCESS TOKENS (bearer auth), stored
+// in localStorage under 'token' at login — not cookie-based SPA auth.
+// So every request needs an Authorization header, and credentials
+// should stay out of it (cross-origin cookies aren't in play here,
+// and sending them can break CORS if allowed_origins is '*').
+async function apiFetch(url, options = {}) {
+  const token = localStorage.getItem('token');
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      'Accept': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error(err.message || 'Request failed');
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+// ══════════════════════════════════════════════════════════
+// esc() — ALL dynamic values that came from the API (ticket
+// titles, descriptions, comments, usernames, filenames…) must
+// go through this before being dropped into innerHTML. These
+// values are user-entered, so skipping this is an XSS hole:
+// e.g. a ticket titled `<img src=x onerror=alert(1)>` would
+// otherwise execute for every admin who opens it.
+// ══════════════════════════════════════════════════════════
+function esc(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+const COLORS = ["#1a5dc8","#16a34a","#d97706","#dc2626","#7c3aed","#0891b2","#be185d","#065f46"];
+function avatarColor(name) {
+  name = name || "?";
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h<<5)-h);
+  return COLORS[Math.abs(h) % COLORS.length];
+}
+function initials(name) {
+  // Defensive: whitespace-only or empty names used to throw
+  // (p[0][0] on an empty string). Now falls back to "?".
+  const p = (name || "?").trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return "?";
+  return (p[0][0] + (p[1]?.[0] || "")).toUpperCase();
+}
+function fmtDate(d) {
+  if (!d) return "—";
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return dt.toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" });
+}
+function statusClass(status) {
+  return "bdg-" + (status || "").toLowerCase().replace(/[^a-z]/g, "");
+}
+function statusIcon(status) {
+  const map = {
+    New: "bi-stars", Accepted: "bi-check2", Test: "bi-arrow-repeat", OnHold: "bi-pause-circle",
+    "Ready for Rollout": "bi-rocket-takeoff", "Waiting Information": "bi-question-circle",
+    Invalid: "bi-x-circle", Fixed: "bi-check-circle-fill",
+  };
+  return map[status] || "bi-circle";
+}
+function statusBadge(status) {
+  return `<span class="bdg ${statusClass(status)}"><i class="bi ${statusIcon(status)}"></i> ${esc(status)}</span>`;
+}
+function priorityFlag(p) {
+  const cls = (p || "").toLowerCase();
+  const filled = ["Highest", "High"].includes(p);
+  return `<span class="priority-flag ${cls}"><i class="bi ${filled ? 'bi-flag-fill' : 'bi-flag'}"></i> ${esc(p)}</span>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// ATTACHMENT CHIPS — full-width row per file instead of a
+// wrapped grid of small tiles. Images get a real thumbnail;
+// other file types get a coloured icon tile showing the
+// extension. Used on the Attachments tab AND inline under a
+// comment, so both surfaces look identical.
+// ══════════════════════════════════════════════════════════
+const FILE_TYPE_STYLES = {
+  pdf:  { color: "#dc2626", label: "PDF" },
+  doc:  { color: "#1a5dc8", label: "DOC" },
+  docx: { color: "#1a5dc8", label: "DOC" },
+  xls:  { color: "#16a34a", label: "XLS" },
+  xlsx: { color: "#16a34a", label: "XLS" },
+  ppt:  { color: "#d97706", label: "PPT" },
+  pptx: { color: "#d97706", label: "PPT" },
+  zip:  { color: "#7c3aed", label: "ZIP" },
+  rar:  { color: "#7c3aed", label: "ZIP" },
+  txt:  { color: "#6b7280", label: "TXT" },
+  csv:  { color: "#16a34a", label: "CSV" },
+};
+const IMAGE_EXTS = ["jpg","jpeg","png","gif","webp","bmp","svg"];
+
+function fileExt(name) {
+  const parts = (name || "").split(".");
+  return parts.length > 1 ? parts.pop().toLowerCase() : "";
+}
+function fmtBytes(n) {
+  if (!n && n !== 0) return "";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024*1024) return `${(n/1024).toFixed(1)} KB`;
+  return `${(n/1024/1024).toFixed(1)} MB`;
+}
+
+// Renders one full-width attachment row — image thumbnail if it's
+// a picture, otherwise a coloured icon tile with the extension.
+function attachmentChip(a) {
+  const ext = fileExt(a.name);
+  const meta = a.size ? fmtBytes(a.size) : ext.toUpperCase();
+  if (IMAGE_EXTS.includes(ext)) {
+    return `
+      <a class="att-chip" href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.name)}">
+        <img class="att-chip-thumb" src="${esc(a.url)}" alt="${esc(a.name)}" loading="lazy">
+        <div class="att-chip-info">
+          <div class="att-chip-name">${esc(a.name)}</div>
+          <div class="att-chip-ext">${esc(meta)}</div>
+        </div>
+        <span class="att-chip-open"><i class="bi bi-box-arrow-up-right"></i> Open</span>
+      </a>`;
+  }
+  const style = FILE_TYPE_STYLES[ext] || { color: "#6b7280", label: ext ? ext.toUpperCase().slice(0,4) : "FILE" };
+  return `
+    <a class="att-chip" href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.name)}">
+      <div class="att-chip-icon" style="background:${style.color}"><i class="bi bi-file-earmark-fill"></i></div>
+      <div class="att-chip-info">
+        <div class="att-chip-name">${esc(a.name)}</div>
+        <div class="att-chip-ext">${esc(meta || style.label)}</div>
+      </div>
+      <span class="att-chip-open"><i class="bi bi-box-arrow-up-right"></i> Open</span>
+    </a>`;
+}
+
+let statusFilter = "";
+let projectFilter = "";     // "" means all projects — visible to every role
+let projectFilterName = ""; // display label for the scope banner
+let currentTickets = [];
+let projectsCache = [];
+
+function updatePills(counts) {
+  document.getElementById("pillAll").textContent      = counts.All ?? 0;
+  document.getElementById("pillNew").textContent      = counts.New ?? 0;
+  document.getElementById("pillAccepted").textContent = counts.Accepted ?? 0;
+  document.getElementById("pillTest").textContent     = counts.Test ?? 0;
+  document.getElementById("pillFixed").textContent    = counts.Fixed ?? 0;
+  document.getElementById("pillOnHold").textContent   = counts.OnHold ?? 0;
+  document.getElementById("ticketCountSub").textContent = `${counts.All ?? 0} tickets total`;
+}
+
+window.setStatusFilter = function(status, el) {
+  statusFilter = status;
+  document.querySelectorAll(".pill-card").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  applyFilters();
+};
+
+// Shows the amber "Assigning within: <department>" banner for Dept
+// Admins only; everyone else (Admin, etc.) never sees it, since they
+// aren't restricted to a department.
+function renderDeptScopeBanner() {
+  const banner = document.getElementById("deptScopeBanner");
+  if (!isDeptAdmin()) { banner.style.display = "none"; return; }
+
+  const deptLabel = currentUserDeptName() || "your department";
+  banner.style.display = "flex";
+  document.getElementById("deptScopeBannerText").textContent =
+    `You can assign tickets only to employees in ${deptLabel}. Projects and tickets from every department are still visible here.`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   PROJECTS — load strip, scope tickets to a project
+   Every role (Admin and Dept Admin) sees every project — this
+   list is intentionally NOT filtered by department.
+   ══════════════════════════════════════════════════════════ */
+async function loadProjects() {
+  const strip = document.getElementById("projectStrip");
+  try {
+    const data = await apiFetch(PROJECTS_API);
+    projectsCache = Array.isArray(data) ? data : (data.data || []);
+  } catch (e) {
+    projectsCache = [];
+  }
+
+  // Remove any previously injected cards (keep the "All Projects" card, which is static markup)
+  strip.querySelectorAll(".project-card:not(.all-projects)").forEach(el => el.remove());
+
+  projectsCache.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "project-card";
+    card.dataset.project = p.id;
+    card.innerHTML = `
+      <div class="project-card-icon"><i class="bi bi-folder-fill"></i></div>
+      <div class="project-card-name">${esc(p.name)}</div>
+      <div class="project-card-count">${p.tickets_count ?? 0} ticket${(p.tickets_count ?? 0) !== 1 ? 's' : ''}</div>`;
+    card.onclick = () => setProjectFilter(p.id, p.name, card);
+    strip.appendChild(card);
+  });
+
+  const newCard = document.createElement("div");
+  newCard.className = "project-card new-project-card";
+  newCard.innerHTML = `<i class="bi bi-plus-lg"></i><span>New Project</span>`;
+  newCard.onclick = () => openNewProjectModal();
+  strip.appendChild(newCard);
+
+  document.getElementById("allProjectsCount").textContent =
+    `${projectsCache.reduce((s, p) => s + (p.tickets_count ?? 0), 0)} tickets`;
+}
+
+window.setProjectFilter = function(projectId, projectName, el) {
+  projectFilter = projectId || "";
+  projectFilterName = projectName || "";
+  document.querySelectorAll(".project-card").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+
+  const banner = document.getElementById("scopeBanner");
+  if (projectFilter) {
+    banner.style.display = "flex";
+    document.getElementById("scopeBannerText").textContent = `Showing tickets in “${projectFilterName}”`;
+  } else {
+    banner.style.display = "none";
+  }
+  applyFilters();
+};
+
+window.clearProjectScope = function() {
+  const allCard = document.querySelector('.project-card.all-projects');
+  setProjectFilter('', null, allCard);
+};
+
+window.applyFilters = async function() {
+  const search   = document.getElementById("searchInput").value.trim();
+  const priority = document.getElementById("priorityFilter").value;
+  const assignee = document.getElementById("assigneeFilter").value;
+
+  const params = new URLSearchParams();
+  if (statusFilter) params.set('status', statusFilter);
+  if (priority) params.set('priority', priority);
+  if (assignee) params.set('assigned_to', assignee); // 'unassigned' or a user id
+  if (search) params.set('search', search);
+  if (projectFilter) params.set('project_id', projectFilter);
+
+  const body = document.getElementById("ticketsBody");
+  document.getElementById("recordCountLabel").textContent = "Loading…";
+
+  try {
+    const data = await apiFetch(`${API_BASE}?${params.toString()}`);
+    currentTickets = data.tickets;
+    updatePills(data.counts);
+    render();
+    document.getElementById("recordCountLabel").textContent =
+      `${currentTickets.length} ticket${currentTickets.length!==1?"s":""} matching filters`;
+  } catch (e) {
+    body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-exclamation-triangle"></i><p>Couldn't load tickets: ${esc(e.message)}</p></div></td></tr>`;
+  }
+};
+
+let searchTimer;
+document.getElementById("searchInput").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applyFilters, 250);
+});
+
+function buildRowHTML(t) {
+  const color = avatarColor(t.assigned_to);
+  return `
+    <tr onclick="openTicketModal('${esc(t.id)}')" title="Click to open ${esc(t.id)}">
+      <td><span class="ticket-id">${esc(t.id)}</span></td>
+      <td class="ticket-title-cell">
+        ${esc(t.title)}
+        <div class="sub">Reported by ${esc(t.reported_by) || '—'}</div>
+      </td>
+      <td style="font-size:12.5px;color:var(--text-muted)">${esc(t.project_name) || '—'}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td>${priorityFlag(t.priority)}</td>
+      <td>
+        ${t.assigned_to ? `
+        <div class="user-cell">
+          <div class="user-avatar-t" style="background:${color}">${esc(initials(t.assigned_to))}</div>
+          ${esc(t.assigned_to)}
+        </div>` : '<span style="color:var(--text-muted)">Unassigned</span>'}
+      </td>
+      <td style="font-size:12.5px;color:var(--text-muted)">${fmtDate(t.due_date)}</td>
+    </tr>`;
+}
+
+function render() {
+  const body = document.getElementById("ticketsBody");
+  if (!currentTickets.length) {
+    body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="bi bi-ticket-perforated"></i><p>No tickets match these filters</p></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = currentTickets.map(buildRowHTML).join("");
+}
+
+/* ══════════════════════════════════════════════════════════
+   TICKET DETAIL POPUP — build + open
+   ══════════════════════════════════════════════════════════ */
+function infoRow(lbl, v, cls) {
+  return `<div class="tk-info-row"><span class="lbl">${esc(lbl)}</span><span class="val ${v ? (cls||'') : 'empty'}">${v ? esc(v) : '—'}</span></div>`;
+}
+
+// NEW — renders one "Field changed from X to Y" line for a history entry.
+function activityLine(a) {
+  const oldTxt = a.old_value ? esc(a.old_value) : '—';
+  const newTxt = a.new_value ? esc(a.new_value) : '—';
+  return `<div class="tk-activity-line">
+    <span class="fld">${esc(a.label)}</span>
+    <span class="chg"> changed from </span><span class="oldv">${oldTxt}</span>
+    <span class="chg"> to </span><span class="newv">${newTxt}</span>
+  </div>`;
+}
+
+function buildTicketModalHTML(t) {
+  // "Activity" tab now counts every timeline entry (pure comments +
+  // field-change-only entries), matching how the count badge behaves
+  // in Redmine-style history views.
+  const commentCount = t.comments.length;
+  const attachCount = t.attachments.length;
+
+  const commentsHTML = commentCount ? t.comments.map(c => {
+    const activitiesHTML = (c.activities && c.activities.length)
+      ? `<div class="tk-activity-block">${c.activities.map(activityLine).join("")}</div>`
+      : '';
+    const messageHTML = c.message
+      ? `<div class="tk-comment-box">${esc(c.message)}</div>`
+      : '';
+    // Full-width chip preview, identical styling to the Attachments tab.
+    const attachHTMLc = c.attachment
+      ? `<div class="tk-comment-file"><div class="att-chip-row">${attachmentChip(c.attachment)}</div></div>`
+      : '';
+    return `
+    <div class="tk-comment-item">
+      <div class="tk-comment-avatar" style="background:${avatarColor(c.user)}">${esc(initials(c.user))}</div>
+      <div class="tk-comment-body">
+        <div class="tk-comment-head"><b>${esc(c.user) || 'Unknown'}</b><span>${esc(c.time)}</span></div>
+        ${activitiesHTML}
+        ${messageHTML}
+        ${attachHTMLc}
+      </div>
+    </div>`;
+  }).join("") : `<div style="font-size:12.5px;color:var(--text-muted);padding:8px 0">No comments yet.</div>`;
+
+  // Attachments tab — full-width rows instead of a wrapped grid of chips.
+  const attachHTML = attachCount
+    ? `<div class="att-chip-row">${t.attachments.map(attachmentChip).join("")}</div>`
+    : `<div style="font-size:12.5px;color:var(--text-muted);padding:10px 0">No attachments on this ticket.</div>`;
+
+  // ✅ Description now sits above the tabs (as its own always-visible
+  // section), and everything else — the Activity tab (comments + the
+  // new-comment / status / reassign / hours "Apply" section) and the
+  // Attachments tab — lives below it.
+  return `
+    <div class="tk-topbar">
+      <button class="tk-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="tk-header">
+      <div class="tk-header-left">
+        <div>
+          <div class="tk-id-lbl">${esc(t.id)}</div>
+          <h1 class="tk-title">${esc(t.title)}</h1>
+        </div>
+      </div>
+      ${t.project_name ? `<div class="tk-project-lbl-wrap"><span class="tk-project-lbl"><i class="bi bi-folder-fill"></i> ${esc(t.project_name)}</span></div>` : ''}
+    </div>
+
+    <div class="tk-layout">
+      <div class="tk-info">
+        <div class="tk-info-row"><span class="lbl">Created on</span><span class="val">${esc(t.created_on)}</span></div>
+        <div class="tk-info-row"><span class="lbl">Reported by</span><span class="val link">${esc(t.reported_by) || '—'}</span></div>
+        <div class="tk-info-row"><span class="lbl">Status</span><span class="val">${statusBadge(t.status)}</span></div>
+        <div class="tk-info-row"><span class="lbl">Priority</span><span class="val">${esc(t.priority)}</span></div>
+        <div class="tk-info-row"><span class="lbl">Assigned to</span><span class="val link">${esc(t.assigned_to) || '—'}</span></div>
+        ${infoRow("Milestone", t.milestone)}
+        ${infoRow("Permission", t.permission_type)}
+        <div class="tk-info-row"><span class="lbl">Due Date</span><span class="val">${fmtDate(t.due_date)}</span></div>
+        ${infoRow("Estimated Time", t.estimated_time)}
+        ${infoRow("Responsible 2", t.responsible_2, "link")}
+        <div class="tk-info-row"><span class="lbl">Total Worked Hrs</span><span class="val">${esc(t.total_worked_hrs)}</span></div>
+      </div>
+
+      <div class="tk-main">
+        <div class="tk-desc">${t.description.map(p => `<p>${esc(p)}</p>`).join("") || '<p style="color:var(--text-muted)">No description.</p>'}</div>
+
+        <div class="tk-tabs">
+          <button class="tk-tab active" data-tab="comments"><i class="bi bi-chat-left-text"></i> Activity <span class="cnt">${commentCount}</span></button>
+          <button class="tk-tab" data-tab="attachments"><i class="bi bi-paperclip"></i> Attachments <span class="cnt">${attachCount}</span></button>
+        </div>
+
+        <div class="tk-tab-pane active" data-pane="comments">
+          ${commentsHTML}
+
+          <div class="tk-new-comment">
+            <textarea id="newCommentText" rows="3" placeholder="Write a comment… (optional)"></textarea>
+
+            <div class="tk-file-input-row">
+              <input type="file" id="newCommentFile" style="font-size:12.5px;" onchange="previewPendingFile()">
+            </div>
+            <div class="tk-pending-file" id="pendingFilePreview" style="display:none"></div>
+
+            <div class="tk-update-fields">
+              <div class="sel-mini">
+                <select id="statusChangeSelect">
+                  <option value="">Change status…</option>
+                  <option${t.status==='New'?' selected':''}>New</option>
+                  <option${t.status==='Accepted'?' selected':''}>Accepted</option>
+                  <option${t.status==='Test'?' selected':''}>Test</option>
+                  <option${t.status==='OnHold'?' selected':''}>OnHold</option>
+                  <option${t.status==='Ready for Rollout'?' selected':''}>Ready for Rollout</option>
+                  <option${t.status==='Waiting Information'?' selected':''}>Waiting Information</option>
+                  <option${t.status==='Invalid'?' selected':''}>Invalid</option>
+                  <option${t.status==='Fixed'?' selected':''}>Fixed</option>
+                </select>
+              </div>
+              <div class="sel-mini">
+                <select id="assignChangeSelect">
+                  <option value="">Reassign…</option>
+                </select>
+              </div>
+              <div class="hrs-mini">
+                <input type="number" id="hoursInput" step="0.5" min="0" placeholder="Log hours">
+              </div>
+            </div>
+
+            <div class="tk-new-comment-actions">
+              <button class="btn-ghost primary" id="submitCommentBtn" onclick="submitComment('${esc(t.id)}')">
+                <i class="bi bi-send"></i> Submit
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tk-tab-pane" data-pane="attachments">${attachHTML}</div>
+      </div>
+    </div>
+  `;
+}
+
+// Shows a full-width preview chip for whatever file the user just
+// picked in the comment box, before they hit Submit — same visual
+// language as posted attachments, plus a remove (x) control.
+window.previewPendingFile = function() {
+  const fileEl = document.getElementById("newCommentFile");
+  const preview = document.getElementById("pendingFilePreview");
+  const file = fileEl.files[0];
+  if (!file) { preview.style.display = "none"; preview.innerHTML = ""; return; }
+
+  const fakeUrl = URL.createObjectURL(file);
+  preview.style.display = "block";
+  preview.innerHTML = `
+    <div class="att-chip-row">
+      <div class="att-chip" style="pointer-events:none">
+        ${IMAGE_EXTS.includes(fileExt(file.name))
+          ? `<img class="att-chip-thumb" src="${fakeUrl}" alt="${esc(file.name)}">`
+          : `<div class="att-chip-icon" style="background:${(FILE_TYPE_STYLES[fileExt(file.name)]||{color:'#6b7280'}).color}"><i class="bi bi-file-earmark-fill"></i></div>`}
+        <div class="att-chip-info">
+          <div class="att-chip-name">${esc(file.name)}</div>
+          <div class="att-chip-ext">${esc(fmtBytes(file.size))} · ready to attach</div>
+        </div>
+        <button type="button" class="remove-file" style="pointer-events:auto" onclick="clearPendingFile()"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>`;
+};
+window.clearPendingFile = function() {
+  document.getElementById("newCommentFile").value = "";
+  const preview = document.getElementById("pendingFilePreview");
+  preview.style.display = "none";
+  preview.innerHTML = "";
+};
+
+let ticketBSModal;
+let currentTicketDetail = null;
+
+window.openTicketModal = async function(id) {
+  const body = document.getElementById("ticketModalBody");
+  body.innerHTML = `<div class="empty-state"><i class="bi bi-hourglass-split"></i><p>Loading ticket…</p></div>`;
+  if (!ticketBSModal) ticketBSModal = new bootstrap.Modal(document.getElementById("ticketModal"));
+  ticketBSModal.show();
+
+  try {
+    const t = await apiFetch(`${API_BASE}/${id}`);
+    currentTicketDetail = t;
+    body.innerHTML = buildTicketModalHTML(t);
+
+    // Populate the reassign dropdown — employees only, and scoped to the
+    // logged-in Dept Admin's own department (no-op for other roles).
+    // Preselect whoever is currently assigned, using the same cached
+    // user list the New Ticket form uses.
+    const assignSel = document.getElementById("assignChangeSelect");
+    if (assignSel) {
+      const employees = await getAssignableEmployees();
+      assignSel.innerHTML = `<option value="">Reassign…</option>` +
+        employees.map(u => `<option value="${esc(u.id)}"${String(u.id) === String(t.assigned_to_id || '') ? ' selected' : ''}>${esc(userLabel(u))}</option>`).join("");
+    }
+
+    body.querySelectorAll(".tk-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        body.querySelectorAll(".tk-tab").forEach(x => x.classList.remove("active"));
+        body.querySelectorAll(".tk-tab-pane").forEach(x => x.classList.remove("active"));
+        tab.classList.add("active");
+        body.querySelector(`.tk-tab-pane[data-pane="${tab.dataset.tab}"]`).classList.add("active");
+      });
+    });
+  } catch (e) {
+    body.innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-triangle"></i><p>Couldn't load ticket: ${esc(e.message)}</p></div>`;
+  }
+};
+
+// Submits the comment box together with any of: status change, reassign,
+// hours logged — all bundled into ONE request, so the backend can group
+// them into a single timeline entry (see TicketController::addComment).
+window.submitComment = async function(id) {
+  const textEl = document.getElementById("newCommentText");
+  const fileEl = document.getElementById("newCommentFile");
+  const statusEl = document.getElementById("statusChangeSelect");
+  const assignEl = document.getElementById("assignChangeSelect");
+  const hoursEl = document.getElementById("hoursInput");
+  const btn = document.getElementById("submitCommentBtn");
+
+  const message = textEl.value.trim();
+  const statusChanged = statusEl.value && statusEl.value !== currentTicketDetail.status;
+  const assignChanged = assignEl.value && assignEl.value !== String(currentTicketDetail.assigned_to_id || '');
+  const hoursVal = hoursEl.value.trim();
+  const hasFile = !!fileEl.files[0];
+
+  if (!message && !hasFile && !statusChanged && !assignChanged && !hoursVal) {
+    alert("Add a comment, a file, or change a field first.");
+    return;
+  }
+
+  const form = new FormData();
+  if (message) form.append("message", message);
+  if (hasFile) form.append("file", fileEl.files[0]);
+  if (statusChanged) form.append("status", statusEl.value);
+  if (assignChanged) form.append("assigned_to", assignEl.value);
+  if (hoursVal) form.append("total_worked_hrs", hoursVal);
+
+  btn.disabled = true;
+  btn.innerHTML = `<i class="bi bi-hourglass-split"></i> Posting…`;
+
+  try {
+    await apiFetch(`${API_BASE}/${id}/comments`, { method: 'POST', body: form });
+    await openTicketModal(id);   // reload with the new comment/history entry
+    await applyFilters();        // refresh list + pill counts behind the modal
+    await loadProjects();        // ticket counts on project cards may have shifted
+  } catch (e) {
+    alert("Couldn't submit: " + e.message);
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-send"></i> Submit`;
+  }
+};
+
+renderDeptScopeBanner();
+loadProjects();
+applyFilters();
+
+/* ══════════════════════════════════════════════════════════
+   NEW TICKET — modal open + submit
+   ══════════════════════════════════════════════════════════ */
+let newTicketBSModal;
+let usersCache = null;
+
+async function loadUsersForDropdowns() {
+  if (usersCache) return usersCache;
+  try {
+    // GET /api/users with no query params — the backend (UserController::
+    // listUsersByAccessAndDepartmentOrDevice) already auto-scopes the result
+    // to the logged-in admin's own department when they're a Dept Admin
+    // (user_types_id 4), via resolveDeptIdForDeptAdmin(). So no department_id
+    // param is needed here for that common case. We additionally filter
+    // client-side in getAssignableEmployees() as a safety net and so the
+    // UI can show the "Assigning within: <department>" banner reliably.
+    const raw = await apiFetch(USERS_API);
+    // Response shape is always {data: [...]} from this endpoint.
+    usersCache = Array.isArray(raw) ? raw : (raw.data || []);
+  } catch (e) {
+    usersCache = [];
+  }
+  return usersCache;
+}
+
+// The users endpoint returns the display name under `username`, not `name`.
+function userLabel(u) {
+  return u.username || u.name || `User #${u.id}`;
+}
+
+// Employees (user_types_id 5) who the CURRENT logged-in user is allowed
+// to assign a ticket to. Admin roles get every employee; a Department
+// Admin only gets employees in their own department.
+async function getAssignableEmployees() {
+  const users = await loadUsersForDropdowns();
+  const employees = users.filter(u => Number(u.user_types_id) === EMPLOYEE_TYPE_ID);
+  return scopeEmployeesToOwnDepartment(employees);
+}
+
+// Populates the Assignee filter in the toolbar (same scoped pool as
+// "Assigned To" on the New Ticket form) — done once on load since the
+// employee list doesn't change while this page is open.
+async function populateAssigneeFilter() {
+  const sel = document.getElementById("assigneeFilter");
+  const employees = await getAssignableEmployees();
+  const existingExtra = sel.innerHTML; // keep "All assignees" + "Unassigned" options
+  sel.innerHTML = existingExtra +
+    employees.map(u => `<option value="${esc(u.id)}">${esc(userLabel(u))}</option>`).join("");
+}
+populateAssigneeFilter();
+
+window.openNewTicketModal = async function(preferredProjectId) {
+  // reset form
+  ["ntHeading","ntDescription","ntMilestone","ntEstimatedTime","ntDueDate"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("ntPriority").value = "Normal";
+  document.getElementById("ntPermissionType").value = "Private";
+  document.getElementById("ntError").style.display = "none";
+
+  // Project dropdown — EVERY project is offered here regardless of role
+  // (Admin or Dept Admin); only "Assigned To" below is department-scoped.
+  // Defaults to whichever project is currently scoped via the strip
+  // above the table, if any.
+  const projSel = document.getElementById("ntProject");
+  projSel.innerHTML = `<option value="">— Select a project —</option>` +
+    projectsCache.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  const defaultProject = (typeof preferredProjectId === 'string' || typeof preferredProjectId === 'number')
+    ? preferredProjectId : projectFilter;
+  if (defaultProject) projSel.value = defaultProject;
+
+  if (!newTicketBSModal) newTicketBSModal = new bootstrap.Modal(document.getElementById("newTicketModal"));
+  newTicketBSModal.show();
+
+  const assignedSel = document.getElementById("ntAssignedTo");
+  const resp2Sel = document.getElementById("ntResponsible2");
+  const users = await loadUsersForDropdowns();
+
+  // Assigned To → employees only, scoped to the caller's department if
+  // they're a Dept Admin (see getAssignableEmployees()).
+  const employees = await getAssignableEmployees();
+  // Responsible 2 → dept heads / admins only (anything that isn't a plain Employee) — not department-restricted.
+  const admins = users.filter(u => Number(u.user_types_id) !== EMPLOYEE_TYPE_ID);
+
+  assignedSel.innerHTML = `<option value="">— Unassigned —</option>` +
+    employees.map(u => `<option value="${esc(u.id)}">${esc(userLabel(u))}</option>`).join("");
+  resp2Sel.innerHTML = `<option value="">— None —</option>` +
+    admins.map(u => `<option value="${esc(u.id)}">${esc(userLabel(u))} (${esc(u.user_type_name) || 'Admin'})</option>`).join("");
+
+  // Let a Dept Admin know why the list is narrower than "everyone".
+  const hint = document.getElementById("ntAssignedToHint");
+  if (isDeptAdmin()) {
+    hint.style.display = "block";
+    hint.textContent = `Showing employees in ${currentUserDeptName() || 'your department'} only.`;
+  } else {
+    hint.style.display = "none";
+  }
+
+  if (!users.length) {
+    console.warn('User list came back empty — check /api/users response in the Network tab.');
+  }
+};
+
+window.submitNewTicket = async function() {
+  const projectId = document.getElementById("ntProject").value;
+  const heading = document.getElementById("ntHeading").value.trim();
+  const errEl = document.getElementById("ntError");
+  errEl.style.display = "none";
+
+  if (!projectId) {
+    errEl.textContent = "Pick a project for this ticket first.";
+    errEl.style.display = "block";
+    document.getElementById("ntProject").focus();
+    return;
+  }
+  if (!heading) {
+    errEl.textContent = "Heading is required.";
+    errEl.style.display = "block";
+    document.getElementById("ntHeading").focus();
+    return;
+  }
+
+  const payload = {
+    project_id: projectId,
+    heading,
+    description: document.getElementById("ntDescription").value.trim() || null,
+    priority: document.getElementById("ntPriority").value,
+    permission_type: document.getElementById("ntPermissionType").value,
+    milestone: document.getElementById("ntMilestone").value.trim() || null,
+    estimated_time: document.getElementById("ntEstimatedTime").value.trim() || null,
+    assigned_to: document.getElementById("ntAssignedTo").value || null,
+    responsible_2: document.getElementById("ntResponsible2").value || null,
+    due_date: document.getElementById("ntDueDate").value || null,
+  };
+
+  const btn = document.getElementById("ntSubmitBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<i class="bi bi-hourglass-split"></i> Creating…`;
+
+  try {
+    const created = await apiFetch(API_BASE, { method: 'POST', body: JSON.stringify(payload) });
+    newTicketBSModal.hide();
+    await loadProjects();
+    await applyFilters();
+    openTicketModal(created.id); // jump straight into the newly created ticket
+  } catch (e) {
+    errEl.textContent = "Couldn't create ticket: " + e.message;
+    errEl.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-check2"></i> Create Ticket`;
+  }
+};
+
+/* ══════════════════════════════════════════════════════════
+   NEW PROJECT — modal open + submit
+   ══════════════════════════════════════════════════════════ */
+let newProjectBSModal;
+let reopenNewTicketAfterProject = false;
+
+window.openNewProjectModal = function(fromTicketForm) {
+  reopenNewTicketAfterProject = !!fromTicketForm;
+  document.getElementById("npName").value = "";
+  document.getElementById("npDescription").value = "";
+  document.getElementById("npError").style.display = "none";
+  if (!newProjectBSModal) newProjectBSModal = new bootstrap.Modal(document.getElementById("newProjectModal"));
+
+  // If this was launched from inside the New Ticket modal, drop that
+  // one down first so they don't stack.
+  if (fromTicketForm && newTicketBSModal) newTicketBSModal.hide();
+
+  newProjectBSModal.show();
+};
+
+window.submitNewProject = async function() {
+  const name = document.getElementById("npName").value.trim();
+  const errEl = document.getElementById("npError");
+  errEl.style.display = "none";
+
+  if (!name) {
+    errEl.textContent = "Project name is required.";
+    errEl.style.display = "block";
+    document.getElementById("npName").focus();
+    return;
+  }
+
+  const payload = {
+    name,
+    description: document.getElementById("npDescription").value.trim() || null,
+  };
+
+  const btn = document.getElementById("npSubmitBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<i class="bi bi-hourglass-split"></i> Creating…`;
+
+  try {
+    const created = await apiFetch(PROJECTS_API, { method: 'POST', body: JSON.stringify(payload) });
+    await loadProjects();
+    newProjectBSModal.hide();
+    // If we got here via "Create a new project" inside the ticket form,
+    // reopen it with the freshly-created project preselected.
+    if (reopenNewTicketAfterProject) {
+      openNewTicketModal(created.id);
+    }
+  } catch (e) {
+    errEl.textContent = "Couldn't create project: " + e.message;
+    errEl.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="bi bi-check2"></i> Create Project`;
+  }
+};
+</script>
+</body>
+</html>

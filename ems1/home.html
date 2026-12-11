@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DISAG EMS | Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <header>
+      <div class="logo">DISAG EMS</div>
+      <div class="header-right">
+        <div class="clock-disp" id="clock">--:--:--</div>
+        <button class="btn btn-primary" onclick="showAddModal()">+ Add Device</button>
+      </div>
+    </header>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-pill">
+        <div class="stat-icon">📡</div>
+        <div class="stat-info">
+          <div class="stat-label">Total Devices</div>
+          <div class="stat-value" id="total-devices">0</div>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-icon">🟢</div>
+        <div class="stat-info">
+          <div class="stat-label">Online Now</div>
+          <div class="stat-value" style="color:var(--success)" id="online-devices">0</div>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-icon">👆</div>
+        <div class="stat-info">
+          <div class="stat-label">Punches Today</div>
+          <div class="stat-value" style="color:var(--primary)" id="total-today">0</div>
+        </div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-icon">👤</div>
+        <div class="stat-info">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="total-users">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION HEADER -->
+    <div class="section-header">
+      <div class="section-title">Connected Devices</div>
+      <div style="font-size:.8rem;opacity:.4">Updates in real-time</div>
+    </div>
+
+    <!-- DEVICE GRID -->
+    <div class="device-grid" id="device-grid">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">📡</div>
+        <p>No devices added yet.<br>Click "+ Add Device" to get started.</p>
+      </div>
+    </div>
+
+  </div><!-- /.container -->
+
+  <!-- ADD DEVICE MODAL -->
+  <div class="modal-overlay" id="add-modal">
+    <div class="modal">
+      <h3>🔌 Add New Device</h3>
+      <div class="form-group">
+        <label class="form-label">Device Name</label>
+        <input id="new-device-name" type="text" placeholder="e.g. Office Main Gate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Device Token (hex)</label>
+        <input id="new-device-token" type="text" placeholder="e.g. 0e3c4f943db50534" maxlength="32">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-accent" onclick="hideAddModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="addDevice()">Add Device</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/home.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – All Attendance Logs</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+<script src="sidebar.js" data-page="attendance-logs"></script>
+
+<style>
+:root {
+  --blue-main:   #1a5dc8;
+  --blue-light:  #e8f0fd;
+  --text-main:   #111827;
+  --text-muted:  #6b7280;
+  --border:      #e5e7eb;
+  --white:       #ffffff;
+  --green:       #16a34a;
+  --green-light: #f0fdf4;
+  --red:         #dc2626;
+  --red-light:   #fef2f2;
+  --amber:       #b45309;
+  --amber-light: #fff8e1;
+  --purple:      #7c3aed;
+  --purple-light:#f3effe;
+  --bg-page:     #f0f2f8;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); margin: 0; }
+.swal2-container { z-index: 2000 !important; }
+
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); margin: 0; }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.breadcrumb-bar { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.panel { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 20px; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
+.panel-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+/* Single-line filter row: fields + icon actions all in one row */
+.filter-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.filter-field label {
+  display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .4px; color: var(--text-muted); margin-bottom: 6px; white-space: nowrap;
+}
+.filter-field { position: relative; flex: 1 1 150px; min-width: 130px; }
+.filter-field select, .filter-field input {
+  width: 100%; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 500;
+  color: var(--text-main); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 8px 10px; outline: none; background: var(--white);
+  transition: border-color .2s;
+}
+.filter-field select:focus, .filter-field input:focus { border-color: var(--blue-main); }
+.filter-field select:disabled { background: var(--bg-page); color: var(--text-muted); cursor: not-allowed; }
+.filter-field .fspin { position: absolute; right: 10px; top: 32px; display: none; }
+
+.filter-actions-inline { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.btn-icon-action {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px; font-size: 15px;
+  border: none; cursor: pointer; transition: background .2s, color .2s;
+  flex-shrink: 0;
+}
+.btn-icon-action.apply { background: var(--blue-main); color: #fff; }
+.btn-icon-action.apply:hover { background: #1649a8; }
+.btn-icon-action.clear { background: var(--white); color: var(--text-muted); border: 1.5px solid var(--border); }
+.btn-icon-action.clear:hover { background: var(--border); color: var(--text-main); }
+
+.filter-summary-row {
+  padding: 10px 22px; background: var(--bg-page); border-bottom: 1px solid var(--border);
+  font-size: 12.5px; color: var(--text-muted); font-weight: 600;
+}
+
+.stats-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 22px; border-bottom: 1px solid var(--border); background: var(--blue-light); }
+.stat-chip { display: flex; flex-direction: column; gap: 1px; padding: 8px 16px; background: var(--white); border: 1px solid #c8daf8; border-radius: 10px; min-width: 110px; }
+.stat-chip-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); }
+.stat-chip-value { font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 12px 18px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .6px; color: var(--text-muted); background: var(--bg-page);
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+tbody td { padding: 13px 18px; font-size: 13.5px; border-bottom: 1px solid var(--border); color: var(--text-main); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--blue-light); }
+.empty-row td { text-align: center; padding: 48px; color: var(--text-muted); font-size: 14px; }
+
+.badge-dept { display: inline-block; padding: 3px 10px; background: var(--blue-light); color: var(--blue-main); border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-in  { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;background:var(--green-light);color:var(--green); }
+.badge-out { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;background:var(--amber-light);color:#d97706; }
+.badge-na  { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;background:#f3f4f6;color:#9ca3af; }
+.badge-edited { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;background:#fff3cd;color:#92400e; }
+
+.btn-edit-row {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--green-light); color: var(--green); border: none; font-size: 14px;
+  cursor: pointer; transition: all .2s;
+}
+.btn-edit-row:hover { background: var(--green); color: #fff; }
+
+.pagination-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 22px; flex-wrap: wrap; gap: 10px;
+}
+.page-info { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+.page-btns { display: flex; align-items: center; gap: 8px; }
+.page-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  border: 1.5px solid var(--border); background: var(--white); color: var(--text-main);
+  cursor: pointer; transition: all .15s; font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.page-btn:hover:not(:disabled) { background: var(--blue-light); color: var(--blue-main); border-color: var(--blue-main); }
+.page-btn:disabled { opacity: .4; cursor: not-allowed; }
+.per-page-wrap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.per-page-wrap select {
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600;
+  border: 1.5px solid var(--border); border-radius: 7px; padding: 5px 8px;
+  background: var(--white); color: var(--text-main); outline: none; cursor: pointer;
+}
+
+.skel { background: #f0f1f3; border-radius: 6px; animation: shimmer 1.4s infinite; display: inline-block; }
+@keyframes shimmer { 0%,100%{opacity:1} 50%{opacity:.4} }
+</style>
+</head>
+<body>
+
+<main class="ems-main" id="pageContent">
+
+  <div class="breadcrumb-bar">
+    <a href="Dashboard.html">Dashboard</a>
+    <i class="bi bi-chevron-right"></i>
+    <span>All Attendance Logs</span>
+  </div>
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>All Attendance Logs</h1>
+      <p>Filter attendance across companies, branches, departments and employees</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title"><i class="bi bi-funnel-fill me-2" style="color:var(--blue-main)"></i>Filters</span>
+    </div>
+
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label>Company</label>
+        <select id="f_company" onchange="onCompanyChange()">
+          <option value="">Loading…</option>
+        </select>
+        <span class="fspin" id="spin_company"><span class="spinner-border spinner-border-sm" style="width:12px;height:12px"></span></span>
+      </div>
+      <div class="filter-field">
+        <label>Branch</label>
+        <select id="f_branch" disabled onchange="onBranchChange()">
+          <option value="">All Branches</option>
+        </select>
+        <span class="fspin" id="spin_branch"><span class="spinner-border spinner-border-sm" style="width:12px;height:12px"></span></span>
+      </div>
+      <div class="filter-field">
+        <label>Department</label>
+        <select id="f_department" disabled onchange="onDepartmentChange()">
+          <option value="">All Departments</option>
+        </select>
+        <span class="fspin" id="spin_department"><span class="spinner-border spinner-border-sm" style="width:12px;height:12px"></span></span>
+      </div>
+      <div class="filter-field">
+        <label>Employee</label>
+        <select id="f_employee" disabled>
+          <option value="">All Employees</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>From Date</label>
+        <input type="date" id="f_from">
+      </div>
+      <div class="filter-field">
+        <label>To Date</label>
+        <input type="date" id="f_to">
+      </div>
+
+      <div class="filter-actions-inline">
+        <button class="btn-icon-action apply" onclick="applyFilters()" title="Apply Filters">
+          <i class="bi bi-search"></i>
+        </button>
+        <button class="btn-icon-action clear" onclick="clearFilters()" title="Clear Filters">
+          <i class="bi bi-x-circle"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-summary-row" id="filterSummary"></div>
+
+    <div class="stats-row" id="statsRow" style="display:none">
+      <div class="stat-chip"><span class="stat-chip-label">Total Punches</span><span class="stat-chip-value" id="statPunches">—</span></div>
+      <div class="stat-chip"><span class="stat-chip-label">Employees</span><span class="stat-chip-value" id="statEmployees">—</span></div>
+      <div class="stat-chip"><span class="stat-chip-label">Completed</span><span class="stat-chip-value" id="statComplete">—</span></div>
+      <div class="stat-chip"><span class="stat-chip-label">Still Inside</span><span class="stat-chip-value" id="statStillIn">—</span></div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Employee</th><th>Date</th><th>Check In</th><th>Check Out</th>
+            <th>Duration</th><th>Department</th><th id="actionHead" style="display:none">Action</th>
+          </tr>
+        </thead>
+        <tbody id="logsTable">
+          <tr><td colspan="8" style="padding:48px;text-align:center;color:var(--text-muted)">
+            <span class="spinner-border spinner-border-sm me-2"></span> Loading…
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar">
+      <span class="page-info" id="pageInfo">—</span>
+      <div class="page-btns">
+        <div class="per-page-wrap">
+          Rows
+          <select id="perPageSelect" onchange="onPerPageChange(this.value)">
+            <option value="15">15</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+        <button class="page-btn" id="prevBtn" onclick="goPrevPage()"><i class="bi bi-chevron-left"></i> Prev</button>
+        <button class="page-btn" id="nextBtn" onclick="goNextPage()">Next <i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script type="module">
+import { db } from "./js/firebase-config.js";
+
+const API_URL = "https://emsapi.disagglobal.com/api";
+const token   = localStorage.getItem("token");
+if (!token) window.location.href = "index.html";
+
+let currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem("user") || "null"); } catch(e) { currentUser = null; }
+
+const canEdit = !!(currentUser && [1, 2].includes(Number(currentUser.user_types_id)));
+
+let allEmployees   = [];
+let currentPage    = 1;
+let perPage        = 25;
+let hasMore        = false;
+let lastRows       = [];
+
+function escHtml(s) {
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function formatTime(t) {
+  if (!t || t === "00:00:00") return null;
+  const parts = t.split(":");
+  if (parts.length < 2) return t;
+  let h = parseInt(parts[0], 10);
+  const m = parts[1];
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${h}:${m} ${ampm}`;
+}
+function formatDate(d) {
+  if (!d) return "—";
+  const dt = new Date(d + "T00:00:00");
+  return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+function calcDuration(timein, timeout) {
+  if (!timein || !timeout || timeout === "00:00:00") return null;
+  const today = new Date().toISOString().slice(0, 10);
+  let s = new Date(today + "T" + timein).getTime();
+  let e = new Date(today + "T" + timeout).getTime();
+  if (e <= s) e += 24 * 3600 * 1000;
+  const ms = e - s;
+  if (ms <= 0) return null;
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+if (canEdit) {
+  const h = document.getElementById("actionHead");
+  if (h) h.style.display = "";
+}
+
+async function loadCompanies() {
+  const sel = document.getElementById("f_company");
+  const spin = document.getElementById("spin_company");
+  spin.style.display = "inline-block";
+  sel.innerHTML = '<option value="">Loading…</option>';
+  try {
+    const res  = await fetch(`${API_URL}/company`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data.data || []);
+    sel.innerHTML = '<option value="">All Companies</option>';
+    list.forEach(c => {
+      sel.innerHTML += `<option value="${c.id}">${escHtml(c.company_name || c.name)}</option>`;
+    });
+  } catch(e) {
+    sel.innerHTML = '<option value="">Failed to load companies</option>';
+  }
+  spin.style.display = "none";
+}
+
+window.onCompanyChange = function() {
+  const companyId  = document.getElementById("f_company").value;
+  const branchSel  = document.getElementById("f_branch");
+  const deptSel    = document.getElementById("f_department");
+  const empSel     = document.getElementById("f_employee");
+  branchSel.innerHTML = '<option value="">All Branches</option>';
+  branchSel.disabled  = true;
+  deptSel.innerHTML   = '<option value="">All Departments</option>';
+  deptSel.disabled    = true;
+  empSel.innerHTML    = '<option value="">All Employees</option>';
+  empSel.disabled     = true;
+  if (companyId) loadBranches(companyId);
+};
+
+async function loadBranches(companyId) {
+  const sel  = document.getElementById("f_branch");
+  const spin = document.getElementById("spin_branch");
+  spin.style.display = "inline-block";
+  sel.innerHTML = '<option value="">Loading…</option>';
+  sel.disabled  = true;
+  try {
+    const res  = await fetch(`${API_URL}/branch?company_id=${companyId}`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data.data || []);
+    sel.innerHTML = '<option value="">All Branches</option>';
+    list.forEach(b => {
+      sel.innerHTML += `<option value="${b.id}">${escHtml(b.branch_name)}</option>`;
+    });
+    sel.disabled = false;
+  } catch(e) {
+    sel.innerHTML = '<option value="">Failed to load branches</option>';
+  }
+  spin.style.display = "none";
+}
+
+window.onBranchChange = function() {
+  const branchId = document.getElementById("f_branch").value;
+  const deptSel  = document.getElementById("f_department");
+  const empSel   = document.getElementById("f_employee");
+  deptSel.innerHTML = '<option value="">All Departments</option>';
+  deptSel.disabled  = !branchId;
+  empSel.innerHTML  = '<option value="">All Employees</option>';
+  empSel.disabled   = true;
+  if (branchId) loadDepartments(branchId);
+};
+
+async function loadDepartments(branchId) {
+  const deptSel = document.getElementById("f_department");
+  const spin    = document.getElementById("spin_department");
+  spin.style.display = "inline-block";
+  deptSel.innerHTML = '<option value="">Loading…</option>';
+  deptSel.disabled  = true;
+  try {
+    const res  = await fetch(`${API_URL}/departments`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    const all  = Array.isArray(data) ? data : (data?.data || []);
+    const list = all.filter(d =>
+      String(d.branch_id) === String(branchId) || String(d.branchId) === String(branchId)
+    );
+    deptSel.innerHTML = '<option value="">All Departments</option>';
+    list.forEach(d => {
+      deptSel.innerHTML += `<option value="${d.id}" data-name="${escHtml(d.department_name)}">${escHtml(d.department_name)}</option>`;
+    });
+    deptSel.disabled = false;
+  } catch(e) {
+    deptSel.innerHTML = '<option value="">Failed to load</option>';
+  }
+  spin.style.display = "none";
+}
+
+window.onDepartmentChange = function() {
+  const deptSel  = document.getElementById("f_department");
+  const deptId   = deptSel.value;
+  const deptName = deptSel.options[deptSel.selectedIndex]?.dataset?.name || "";
+  const empSel   = document.getElementById("f_employee");
+  empSel.innerHTML = '<option value="">All Employees</option>';
+
+  if (!allEmployees.length) {
+    empSel.disabled = false;
+    return;
+  }
+
+  let matches = allEmployees;
+  if (deptId) {
+    matches = allEmployees.filter(u =>
+      String(u.department_id) === String(deptId) ||
+      (deptName && u.department_name === deptName)
+    );
+  }
+  matches.forEach(u => {
+    const name = u.username || u.name || ("Employee #" + u.id);
+    empSel.innerHTML += `<option value="${u.fingerprint_id}">${escHtml(name)}</option>`;
+  });
+  empSel.disabled = false;
+};
+
+async function loadAllEmployeesForFilter() {
+  try {
+    const res = await fetch(`${API_URL}/users`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const result = await res.json();
+    allEmployees = result.data || [];
+  } catch(e) { allEmployees = []; }
+}
+
+function buildParams() {
+  const p = new URLSearchParams({ page: currentPage, limit: perPage });
+  const company  = document.getElementById("f_company").value;
+  const branch   = document.getElementById("f_branch").value;
+  const dept     = document.getElementById("f_department").value;
+  const emp      = document.getElementById("f_employee").value;
+  const from     = document.getElementById("f_from").value;
+  const to       = document.getElementById("f_to").value;
+
+  if (company) p.set("company_id", company);
+  if (branch)  p.set("branch_id", branch);
+  if (dept)    p.set("department_id", dept);
+  if (emp)     p.set("fingerprint_id", emp);
+  if (from)    p.set("from_date", from);
+  if (to)      p.set("to_date", to);
+  return p;
+}
+
+function updateFilterSummary() {
+  const compTxt = document.getElementById("f_company").selectedOptions[0]?.text || "All Companies";
+  const branchTxt = document.getElementById("f_branch").selectedOptions[0]?.text || "All Branches";
+  const deptTxt = document.getElementById("f_department").selectedOptions[0]?.text || "All Departments";
+  const empTxt = document.getElementById("f_employee").selectedOptions[0]?.text || "All Employees";
+  document.getElementById("filterSummary").textContent =
+    `${compTxt} • ${branchTxt} • ${deptTxt} • ${empTxt}`;
+}
+
+window.applyFilters = () => {
+  currentPage = 1;
+  fetchLogs();
+};
+
+window.clearFilters = () => {
+  document.getElementById("f_company").value = "";
+  onCompanyChange();
+  document.getElementById("f_from").value = "";
+  document.getElementById("f_to").value   = "";
+  currentPage = 1;
+  fetchLogs();
+};
+
+window.onPerPageChange = (val) => {
+  perPage = parseInt(val);
+  currentPage = 1;
+  fetchLogs();
+};
+
+window.goNextPage = () => {
+  if (!hasMore) return;
+  currentPage++;
+  fetchLogs();
+};
+
+window.goPrevPage = () => {
+  if (currentPage <= 1) return;
+  currentPage--;
+  fetchLogs();
+};
+
+async function fetchLogs() {
+  updateFilterSummary();
+  const tbody = document.getElementById("logsTable");
+  const colspan = canEdit ? 8 : 7;
+  tbody.innerHTML = `<tr><td colspan="${colspan}" style="padding:48px;text-align:center;color:var(--text-muted)">
+    <span class="spinner-border spinner-border-sm me-2"></span> Loading…</td></tr>`;
+
+  try {
+    const params = buildParams();
+    const res = await fetch(`${API_URL}/attendance-logs?${params}`, {
+      headers: { "Accept": "application/json", "Authorization": "Bearer " + token }
+    });
+    const result = await res.json();
+    if (!result.status) throw new Error(result.error || result.message || "API error");
+
+    lastRows = result.rows || [];
+    hasMore  = !!result.has_more;
+
+    document.getElementById("statsRow").style.display = "flex";
+    document.getElementById("statPunches").textContent   = result.stats?.total_punches ?? "—";
+    document.getElementById("statEmployees").textContent = result.stats?.total_employees ?? "—";
+    document.getElementById("statComplete").textContent  = result.stats?.complete ?? "—";
+    document.getElementById("statStillIn").textContent   = result.stats?.still_inside ?? "—";
+
+    renderTable(lastRows);
+
+    const start = (currentPage - 1) * perPage + 1;
+    const end   = start + lastRows.length - 1;
+    document.getElementById("pageInfo").textContent = lastRows.length
+      ? `Showing ${start}–${end} (page ${currentPage})`
+      : `No records`;
+    document.getElementById("prevBtn").disabled = currentPage <= 1;
+    document.getElementById("nextBtn").disabled = !hasMore;
+
+  } catch(e) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${colspan}">
+      <i class="bi bi-exclamation-triangle me-2"></i>Failed to load logs: ${escHtml(e.message)}</td></tr>`;
+    document.getElementById("statsRow").style.display = "none";
+    document.getElementById("prevBtn").disabled = true;
+    document.getElementById("nextBtn").disabled = true;
+  }
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById("logsTable");
+  const colspan = canEdit ? 8 : 7;
+  if (!rows.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${colspan}"><i class="bi bi-calendar-x me-2"></i>No records found</td></tr>`;
+    return;
+  }
+
+  const start = (currentPage - 1) * perPage;
+
+  tbody.innerHTML = rows.map((log, i) => {
+    const timeIn  = log.first_in && log.first_in !== "00:00:00" ? formatTime(log.first_in) : null;
+    const timeOut = log.last_out && log.last_out !== "00:00:00" ? formatTime(log.last_out) : null;
+    const duration = calcDuration(log.first_in, log.last_out);
+
+    let actionCell = "";
+    if (canEdit) {
+      const editedBadge = log.is_edited
+        ? `<span class="badge-edited" title="Edited by ${escHtml(log.edited_by||'')} on ${escHtml(log.edited_at||'')}">
+             <i class="bi bi-pencil-fill"></i> Edited</span>`
+        : "";
+      actionCell = `<td>
+        <div style="display:flex;align-items:center;gap:6px">
+          ${editedBadge}
+          <button class="btn-edit-row"
+            onclick='editRow(${log.fingerprint_id}, "${log.date}", ${log.first_in_id || "null"}, ${log.last_out_id || "null"}, "${log.first_in||""}", "${log.last_out||""}")'>
+            <i class="bi bi-pencil"></i>
+          </button>
+        </div>
+      </td>`;
+    }
+
+    return `<tr>
+      <td style="color:var(--text-muted);font-size:12px;font-weight:600">${start + i + 1}</td>
+      <td><strong>${escHtml(log.name || "—")}</strong></td>
+      <td style="font-weight:600">${formatDate(log.date)}</td>
+      <td>${timeIn ? `<span class="badge-in"><i class="bi bi-box-arrow-in-right"></i>${timeIn}</span>` : `<span class="badge-na">—</span>`}</td>
+      <td>${timeOut ? `<span class="badge-out"><i class="bi bi-box-arrow-right"></i>${timeOut}</span>` : `<span class="badge-na">—</span>`}</td>
+      <td style="font-weight:600;color:var(--blue-main)">${duration || `<span style="color:var(--text-muted);font-weight:400">—</span>`}</td>
+      <td><span class="badge-dept">${escHtml(log.department || "—")}</span></td>
+      ${actionCell}
+    </tr>`;
+  }).join("");
+}
+
+window.editRow = async (fpId, date, firstInId, lastOutId, currentIn, currentOut) => {
+  const { value: formValues } = await Swal.fire({
+    title: 'Edit Attendance',
+    html:
+      `<label style="font-size:12px;font-weight:600;display:block;text-align:left;margin-bottom:4px">Check In</label>
+       <input id="swal-timein" type="time" class="swal2-input" value="${(currentIn||'').slice(0,5)}">
+       <label style="font-size:12px;font-weight:600;display:block;text-align:left;margin-bottom:4px">Check Out</label>
+       <input id="swal-timeout" type="time" class="swal2-input" value="${(currentOut||'').slice(0,5)}">`,
+    confirmButtonText: 'Save',
+    confirmButtonColor: '#1a5dc8',
+    showCancelButton: true,
+    preConfirm: () => ({
+      timein:  document.getElementById('swal-timein').value,
+      timeout: document.getElementById('swal-timeout').value
+    })
+  });
+  if (!formValues) return;
+
+  if (!formValues.timein && !formValues.timeout) {
+    Swal.fire('Nothing changed', 'Please set at least one time.', 'info');
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/attendance-logs/edit`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({
+        fingerprint_id: fpId,
+        date: date,
+        first_in_id: firstInId || null,
+        last_out_id: lastOutId || null,
+        timein:  formValues.timein  ? formValues.timein  + ':00' : null,
+        timeout: formValues.timeout ? formValues.timeout + ':00' : null,
+      })
+    });
+    const result = await res.json();
+
+    if (result.status) {
+      Swal.fire({ icon: 'success', title: 'Updated!', text: 'Attendance record updated.', confirmButtonColor: '#1a5dc8' });
+      fetchLogs();
+    } else {
+      Swal.fire({ icon: 'error', title: 'Update Failed', text: result.message || 'Could not update record.', confirmButtonColor: '#1a5dc8' });
+    }
+  } catch(e) {
+    Swal.fire({ icon: 'error', title: 'Connection Error', text: e.message, confirmButtonColor: '#1a5dc8' });
+  }
+};
+
+(async function init() {
+  await Promise.all([loadCompanies(), loadAllEmployeesForFilter()]);
+  await fetchLogs();
+})();
+</script>
+
+</body>
+</html>

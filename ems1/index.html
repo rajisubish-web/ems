@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS — Employee Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #10203A;
+    --navy-deep: #0A1626;
+    --paper: #F5F2EA;
+    --paper-dim: #EAE5D8;
+    --amber: #E2A33D;
+    --teal: #3E8F86;
+    --ink: #12140F;
+    --line: rgba(16,32,58,0.14);
+    --radius: 4px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Space Grotesk', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--navy-deep);
+  }
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    font-size:0.72rem;
+  }
+  a{color:inherit;}
+  img,svg{display:block;}
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(245,242,234,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:72px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces', serif; font-weight:700; font-size:1.25rem;
+    color:var(--navy-deep);
+  }
+  .brand .mark{
+    width:32px; height:32px; border-radius:8px;
+    background:var(--navy-deep);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--amber); font-family:'Space Grotesk'; font-weight:700; font-size:0.95rem;
+  }
+  .nav-links{display:flex; gap:36px; align-items:center;}
+  .nav-links a{
+    font-size:0.92rem; font-weight:500; color:var(--navy-deep);
+    text-decoration:none; opacity:0.75; transition:opacity .15s;
+  }
+  .nav-links a:hover{opacity:1;}
+  .nav-cta{display:flex; gap:12px; align-items:center;}
+  .btn{
+    border:none; border-radius:var(--radius);
+    padding:11px 22px; font-weight:600; font-size:0.88rem;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{background:var(--navy-deep); color:var(--paper);}
+  .btn-primary:hover{transform:translateY(-1px); box-shadow:0 6px 18px rgba(16,32,58,0.28);}
+  .btn-ghost{background:transparent; color:var(--navy-deep); padding:11px 14px;}
+  .btn-amber{background:var(--amber); color:var(--navy-deep);}
+  .btn-amber:hover{transform:translateY(-1px); box-shadow:0 6px 18px rgba(226,163,61,0.4);}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    position:relative;
+    background:radial-gradient(circle at 82% 8%, #17304F 0%, var(--navy) 45%, var(--navy-deep) 100%);
+    color:var(--paper);
+    overflow:hidden;
+  }
+  .hero .wrap{
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:64px;
+    padding-top:96px; padding-bottom:100px; align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--amber); margin-bottom:22px;
+  }
+  .eyebrow::before{content:''; width:22px; height:1px; background:var(--amber);}
+  .hero h1{
+    color:var(--paper); font-size:3.2rem; line-height:1.05; margin-bottom:22px;
+  }
+  .hero h1 em{font-style:italic; color:var(--amber);}
+  .hero p.lead{
+    font-size:1.08rem; color:rgba(245,242,234,0.75); max-width:480px; margin-bottom:34px;
+  }
+  .hero-ctas{display:flex; gap:14px; margin-bottom:40px;}
+  .hero-note{
+    font-size:0.82rem; color:rgba(245,242,234,0.55); display:flex; gap:22px; flex-wrap:wrap;
+  }
+  .hero-note span{display:flex; align-items:center; gap:7px;}
+  .hero-note svg{width:14px; height:14px; stroke:var(--teal);}
+
+  /* dashboard mock */
+  .mock{
+    background:linear-gradient(160deg, #17223A, #0E1830);
+    border:1px solid rgba(245,242,234,0.1);
+    border-radius:14px;
+    padding:22px;
+    box-shadow:0 40px 80px -20px rgba(0,0,0,0.55);
+  }
+  .mock-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+  .mock-title{font-family:'IBM Plex Mono'; font-size:0.72rem; color:rgba(245,242,234,0.5); text-transform:uppercase; letter-spacing:0.06em;}
+  .mock-dots{display:flex; gap:6px;}
+  .mock-dots span{width:8px; height:8px; border-radius:50%; background:rgba(245,242,234,0.18);}
+  .mock-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;}
+  .stat-card{
+    background:rgba(245,242,234,0.05);
+    border:1px solid rgba(245,242,234,0.08);
+    border-radius:10px; padding:14px 16px;
+  }
+  .stat-card .n{font-family:'Fraunces'; font-size:1.6rem; color:var(--paper); font-weight:600;}
+  .stat-card .l{font-size:0.72rem; color:rgba(245,242,234,0.5); margin-top:2px;}
+  .stat-card.amber .n{color:var(--amber);}
+  .stat-card.teal .n{color:var(--teal);}
+  .bars{
+    background:rgba(245,242,234,0.05); border:1px solid rgba(245,242,234,0.08);
+    border-radius:10px; padding:16px; display:flex; align-items:flex-end; gap:8px; height:120px;
+  }
+  .bars .bar{flex:1; background:linear-gradient(180deg, var(--teal), rgba(62,143,134,0.25)); border-radius:4px 4px 0 0;}
+  .row-list{margin-top:12px; display:flex; flex-direction:column; gap:8px;}
+  .row-item{
+    display:flex; justify-content:space-between; align-items:center;
+    background:rgba(245,242,234,0.04); border-radius:8px; padding:9px 12px;
+    font-size:0.78rem; color:rgba(245,242,234,0.72);
+  }
+  .pill{
+    font-family:'IBM Plex Mono'; font-size:0.62rem; padding:3px 8px; border-radius:20px;
+  }
+  .pill.ok{background:rgba(62,143,134,0.18); color:#8FD3CA;}
+  .pill.wait{background:rgba(226,163,61,0.18); color:var(--amber);}
+
+  /* ---------- LOGO STRIP ---------- */
+  .strip{
+    border-bottom:1px solid var(--line);
+    padding:26px 0;
+  }
+  .strip .wrap{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+  }
+  .strip .mono{color:var(--navy-deep); opacity:0.45;}
+
+  /* ---------- FEATURES ---------- */
+  section{padding:110px 0;}
+  .section-head{max-width:600px; margin-bottom:56px;}
+  .section-head .mono{color:var(--teal); margin-bottom:14px; display:block;}
+  .section-head h2{font-size:2.35rem; line-height:1.12;}
+  .section-head p{color:rgba(18,20,15,0.62); margin-top:16px; font-size:1.02rem;}
+
+  .feat-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .feat-card{
+    background:var(--paper);
+    padding:36px 30px;
+    transition:background .2s ease;
+  }
+  .feat-card:hover{background:var(--paper-dim);}
+  .feat-num{font-family:'IBM Plex Mono'; font-size:0.72rem; color:var(--amber); margin-bottom:22px; display:block;}
+  .feat-icon{
+    width:42px; height:42px; border-radius:10px; background:var(--navy-deep);
+    display:flex; align-items:center; justify-content:center; margin-bottom:20px;
+  }
+  .feat-icon svg{width:20px; height:20px; stroke:var(--paper); fill:none; stroke-width:1.6;}
+  .feat-card h3{font-size:1.12rem; margin-bottom:10px; font-weight:600;}
+  .feat-card p{font-size:0.9rem; color:rgba(18,20,15,0.6);}
+
+  /* ---------- WORKFLOW STEPS ---------- */
+  .flow-section{background:var(--navy-deep); color:var(--paper);}
+  .flow-section .section-head h2{color:var(--paper);}
+  .flow-section .section-head p{color:rgba(245,242,234,0.6);}
+  .flow-section .mono{color:var(--amber);}
+  .flow-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:28px;}
+  .flow-card{
+    border:1px solid rgba(245,242,234,0.12);
+    border-radius:12px; padding:28px;
+    background:rgba(245,242,234,0.03);
+  }
+  .flow-card .step{
+    font-family:'Fraunces'; font-size:2rem; color:var(--amber); margin-bottom:14px;
+  }
+  .flow-card h3{color:var(--paper); font-size:1.05rem; margin-bottom:8px;}
+  .flow-card p{font-size:0.88rem; color:rgba(245,242,234,0.55);}
+
+  /* ---------- SIGNUP ---------- */
+  .signup-section{
+    background:var(--paper-dim);
+  }
+  .signup-shell{
+    display:grid; grid-template-columns:0.85fr 1.15fr;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 30px 70px -30px rgba(16,32,58,0.25);
+  }
+  .signup-side{
+    background:var(--navy-deep); color:var(--paper);
+    padding:48px 40px; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .signup-side h2{color:var(--paper); font-size:1.7rem; margin-bottom:14px;}
+  .signup-side p{color:rgba(245,242,234,0.62); font-size:0.94rem; margin-bottom:30px;}
+  .side-list{display:flex; flex-direction:column; gap:16px;}
+  .side-list li{
+    list-style:none; display:flex; gap:10px; align-items:flex-start;
+    font-size:0.85rem; color:rgba(245,242,234,0.78);
+  }
+  .side-list svg{width:16px; height:16px; stroke:var(--teal); flex-shrink:0; margin-top:2px;}
+  .side-foot{font-size:0.78rem; color:rgba(245,242,234,0.4); margin-top:30px;}
+
+  .signup-form{padding:44px 46px;}
+  .progress{display:flex; gap:8px; margin-bottom:30px;}
+  .progress .seg{height:3px; flex:1; background:var(--line); border-radius:2px; overflow:hidden;}
+  .progress .seg .fill{height:100%; width:0%; background:var(--amber); transition:width .35s ease;}
+  .progress .seg.done .fill{width:100%;}
+  .progress .seg.active .fill{width:100%;}
+
+  .step-label{font-family:'IBM Plex Mono'; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--teal); margin-bottom:6px;}
+  .signup-form h3{font-size:1.4rem; margin-bottom:6px;}
+  .signup-form .sub{font-size:0.88rem; color:rgba(18,20,15,0.55); margin-bottom:26px;}
+
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .field{margin-bottom:16px;}
+  .field.full{grid-column:1 / -1;}
+  .field label{display:block; font-size:0.8rem; font-weight:600; margin-bottom:6px; color:var(--navy-deep);}
+  .field input, .field select{
+    width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:8px;
+    font-family:inherit; font-size:0.92rem; background:#fff; color:var(--ink);
+    outline:none; transition:border-color .15s ease;
+  }
+  .field input:focus, .field select:focus{border-color:var(--teal);}
+  .field .hint{font-size:0.72rem; color:rgba(18,20,15,0.42); margin-top:4px;}
+  .field-error{font-size:0.74rem; color:#C0392B; margin-top:6px; display:none;}
+  .field.has-error input{border-color:#C0392B;}
+  .field.has-error .field-error{display:block;}
+
+  .field-wrap{position:relative;}
+  .field-check-spinner{
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    width:15px; height:15px; display:none;
+    border:2px solid rgba(16,32,58,0.15); border-top-color:var(--teal);
+    border-radius:50%; animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:translateY(-50%) rotate(360deg);}}
+  .email-exists-box{
+    display:none; margin-top:10px; padding:12px 14px; border-radius:9px;
+    background:rgba(226,163,61,0.1); border:1px solid rgba(226,163,61,0.4);
+  }
+  .email-exists-box.show{display:block;}
+  .email-exists-box .box-title{font-size:0.82rem; font-weight:700; color:#9C6B1C;}
+  .email-exists-box .box-sub{font-size:0.78rem; color:rgba(18,20,15,0.6); margin-top:4px; line-height:1.5;}
+  .email-exists-box a{color:var(--teal); font-weight:600; text-decoration:underline;}
+
+  .form-actions{display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:12px;}
+  .link-btn{background:none; border:none; color:var(--navy-deep); font-weight:600; font-size:0.88rem; opacity:0.6;}
+  .link-btn:hover{opacity:1;}
+
+  .step-pane{display:none;}
+  .step-pane.active{display:block; animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .success-pane{text-align:center; padding:20px 0;}
+  .success-icon{
+    width:56px; height:56px; border-radius:50%; background:rgba(62,143,134,0.14);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 20px;
+  }
+  .success-icon svg{width:26px; height:26px; stroke:var(--teal); stroke-width:2.2;}
+  .success-pane h3{margin-bottom:8px;}
+  .success-pane p{color:rgba(18,20,15,0.6); font-size:0.92rem; margin-bottom:24px;}
+  .success-summary{
+    text-align:left; background:var(--paper-dim); border-radius:10px; padding:18px 20px;
+    font-size:0.85rem; display:flex; flex-direction:column; gap:6px; margin-bottom:24px;
+  }
+  .success-summary .r{display:flex; justify-content:space-between; color:rgba(18,20,15,0.7);}
+  .success-summary .r b{color:var(--navy-deep);}
+
+  /* ---------- PAYMENT (mock) ---------- */
+  .pay-amount-box{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--paper-dim); border-radius:10px; padding:16px 18px; margin-bottom:20px;
+  }
+  .pay-amount-box .lbl{font-size:0.8rem; color:rgba(18,20,15,0.55);}
+  .pay-amount-box .amt{font-family:'Fraunces'; font-size:1.6rem; color:var(--navy-deep); font-weight:600;}
+  .pay-amount-box .amt.free{color:var(--teal);}
+  .coupon-row{display:flex; gap:10px; margin-bottom:20px;}
+  .coupon-row input{flex:1;}
+  .coupon-row button{white-space:nowrap; padding:11px 18px;}
+  .coupon-msg{font-size:0.78rem; margin-top:-12px; margin-bottom:18px; display:none;}
+  .coupon-msg.show{display:block;}
+  .coupon-msg.ok{color:var(--teal);}
+  .coupon-msg.bad{color:#C0392B;}
+  .mock-badge{
+    display:inline-block; font-family:'IBM Plex Mono'; font-size:0.66rem; text-transform:uppercase;
+    letter-spacing:0.05em; color:rgba(18,20,15,0.4); background:var(--paper-dim);
+    border:1px solid var(--line); padding:3px 9px; border-radius:20px; margin-bottom:18px;
+  }
+
+  /* ---------- TOASTS ---------- */
+  .ems-toast-container{position:fixed; top:20px; right:20px; z-index:999; display:flex; flex-direction:column; gap:10px;}
+  .ems-toast{
+    display:flex; gap:10px; align-items:flex-start; background:#fff; border:1px solid var(--line);
+    border-radius:10px; padding:12px 16px; min-width:260px; max-width:340px;
+    box-shadow:0 12px 30px rgba(16,32,58,0.18); animation:toastIn .25s ease;
+  }
+  .ems-toast.hide{animation:toastOut .25s ease forwards;}
+  .ems-toast.error{border-left:4px solid #C0392B;}
+  .ems-toast.success{border-left:4px solid var(--teal);}
+  .ems-toast .t-title{font-weight:700; font-size:0.85rem; color:var(--navy-deep);}
+  .ems-toast .t-msg{font-size:0.78rem; color:rgba(18,20,15,0.6); margin-top:2px;}
+  @keyframes toastIn{from{opacity:0; transform:translateX(30px);} to{opacity:1; transform:translateX(0);}}
+  @keyframes toastOut{from{opacity:1; transform:translateX(0);} to{opacity:0; transform:translateX(30px);}}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--navy-deep); color:rgba(245,242,234,0.55); padding:48px 0 30px;}
+  footer .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+  footer .brand{color:var(--paper);}
+  footer .mono{color:rgba(245,242,234,0.35);}
+
+  /* ---------- PRICING ---------- */
+  .pricing-section{background:var(--paper);}
+  .pricing-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:24px;
+  }
+  .price-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:36px 30px;
+    display:flex; flex-direction:column;
+    position:relative;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .price-card:hover{transform:translateY(-4px); box-shadow:0 24px 50px -24px rgba(16,32,58,0.25);}
+  .price-card.featured{
+    background:var(--navy-deep);
+    border-color:var(--navy-deep);
+    color:var(--paper);
+    transform:scale(1.03);
+  }
+  .price-card.featured:hover{transform:scale(1.03) translateY(-4px);}
+  .price-badge{
+    position:absolute; top:-13px; left:30px;
+    background:var(--amber); color:var(--navy-deep);
+    font-family:'IBM Plex Mono'; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.06em;
+    padding:4px 12px; border-radius:20px; font-weight:600;
+  }
+  .price-tier{font-family:'IBM Plex Mono'; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--teal); margin-bottom:16px;}
+  .price-card.featured .price-tier{color:var(--amber);}
+  .price-card h3{font-size:1.5rem; margin-bottom:6px;}
+  .price-card.featured h3{color:var(--paper);}
+  .price-cap{font-size:0.86rem; color:rgba(18,20,15,0.55); margin-bottom:22px;}
+  .price-card.featured .price-cap{color:rgba(245,242,234,0.6);}
+  .price-amount{display:flex; align-items:baseline; gap:6px; margin-bottom:10px;}
+  .price-amount .num{font-family:'Fraunces'; font-size:2.5rem; font-weight:600; color:var(--navy-deep);}
+  .price-card.featured .price-amount .num{color:var(--paper);}
+  .price-amount .per{font-size:0.85rem; color:rgba(18,20,15,0.5);}
+  .price-card.featured .price-amount .per{color:rgba(245,242,234,0.5);}
+  .price-coupon-note{font-size:0.78rem; color:var(--teal); margin-bottom:20px; display:flex; align-items:center; gap:6px;}
+  .price-coupon-note svg{width:13px; height:13px; stroke:var(--teal); flex-shrink:0;}
+  .price-list{display:flex; flex-direction:column; gap:12px; margin-bottom:30px; flex:1;}
+  .price-list li{
+    list-style:none; display:flex; gap:10px; align-items:flex-start;
+    font-size:0.88rem; color:rgba(18,20,15,0.72);
+  }
+  .price-card.featured .price-list li{color:rgba(245,242,234,0.82);}
+  .price-list svg{width:15px; height:15px; stroke:var(--teal); flex-shrink:0; margin-top:3px;}
+  .price-card.featured .price-list svg{stroke:var(--amber);}
+  .price-cta{
+    display:block; text-align:center; width:100%; text-decoration:none;
+    border-radius:var(--radius); padding:13px 20px; font-weight:600; font-size:0.9rem;
+    background:var(--navy-deep); color:var(--paper); transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .price-cta:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(16,32,58,0.25);}
+  .price-card.featured .price-cta{background:var(--amber); color:var(--navy-deep);}
+  .price-card.featured .price-cta:hover{box-shadow:0 10px 24px rgba(226,163,61,0.35);}
+  .pricing-foot{margin-top:34px; text-align:center; font-size:0.85rem; color:rgba(18,20,15,0.5);}
+
+  @media (max-width: 920px){
+    .hero .wrap{grid-template-columns:1fr; padding-top:56px; padding-bottom:56px;}
+    .hero h1{font-size:2.3rem;}
+    .nav-links{display:none;}
+    .feat-grid{grid-template-columns:1fr;}
+    .flow-grid{grid-template-columns:1fr;}
+    .signup-shell{grid-template-columns:1fr;}
+    .signup-side{padding:36px 28px;}
+    .signup-form{padding:32px 26px;}
+    .field-grid{grid-template-columns:1fr;}
+    section{padding:64px 0;}
+    .pricing-grid{grid-template-columns:1fr;}
+    .price-card.featured{transform:none;}
+    .price-card.featured:hover{transform:translateY(-4px);}
+  }
+  /* ---------- SCROLL REVEAL ---------- */
+  .reveal{
+    opacity:0; transform:translateY(28px);
+    transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in-view{opacity:1; transform:translateY(0);}
+  .feat-grid .reveal:nth-child(1),.flow-grid .reveal:nth-child(1),.pricing-grid .reveal:nth-child(1){transition-delay:0s;}
+  .feat-grid .reveal:nth-child(2),.flow-grid .reveal:nth-child(2),.pricing-grid .reveal:nth-child(2){transition-delay:.08s;}
+  .feat-grid .reveal:nth-child(3),.flow-grid .reveal:nth-child(3),.pricing-grid .reveal:nth-child(3){transition-delay:.16s;}
+  .feat-grid .reveal:nth-child(4){transition-delay:.24s;}
+  .feat-grid .reveal:nth-child(5){transition-delay:.32s;}
+  .feat-grid .reveal:nth-child(6){transition-delay:.4s;}
+  .price-card.featured.reveal{transform:translateY(28px) scale(1.03);}
+  .price-card.featured.reveal.in-view{transform:translateY(0) scale(1.03);}
+  .reveal-fade{opacity:0; transition:opacity .8s ease;}
+  .reveal-fade.in-view{opacity:1;}
+  @media (prefers-reduced-motion: reduce){
+    .reveal, .reveal-fade{opacity:1 !important; transform:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="mark">E</span>EMS</div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <div class="nav-cta">
+      <a href="https://ems1.disagglobal.com/login.html" class="btn btn-ghost">Sign in</a>
+      <a href="#pricing" class="btn btn-primary">Register your company</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow mono">Employee Management System</div>
+      <h1>Run your whole workforce from <em>one screen.</em></h1>
+      <p class="lead">Attendance, leave, payroll and employee records — one clean system your HR team, managers and staff actually enjoy using. Set up your company in minutes.</p>
+      <div class="hero-ctas">
+        <a href="#pricing" class="btn btn-amber">Register your company →</a>
+        <a href="#features" class="btn btn-ghost" style="color:var(--paper); border:1px solid rgba(245,242,234,0.25);">See what's inside</a>
+      </div>
+      <div class="hero-note">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Setup in under 5 minutes</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Starter plan from ₹<span id="heroStarterPrice">299</span>/month · use a coupon at checkout for free</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg><a href="#pricing" style="color:var(--amber); text-decoration:underline;">See pricing</a></span>
+      </div>
+    </div>
+
+    <div class="mock">
+      <div class="mock-top">
+        <div class="mock-title">Company overview · Today</div>
+        <div class="mock-dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="mock-grid">
+        <div class="stat-card"><div class="n">128</div><div class="l">Active employees</div></div>
+        <div class="stat-card teal"><div class="n">96%</div><div class="l">Attendance today</div></div>
+        <div class="stat-card amber"><div class="n">7</div><div class="l">Leave requests</div></div>
+        <div class="stat-card"><div class="n">4</div><div class="l">Departments</div></div>
+      </div>
+      <div class="bars">
+        <div class="bar" style="height:40%"></div>
+        <div class="bar" style="height:65%"></div>
+        <div class="bar" style="height:52%"></div>
+        <div class="bar" style="height:80%"></div>
+        <div class="bar" style="height:70%"></div>
+        <div class="bar" style="height:90%"></div>
+        <div class="bar" style="height:60%"></div>
+      </div>
+      <div class="row-list">
+        <div class="row-item"><span>Payroll — August cycle</span><span class="pill wait">Processing</span></div>
+        <div class="row-item"><span>Leave — A. Menon, 3 days</span><span class="pill ok">Approved</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap">
+    <span class="mono">Built for teams that run on</span>
+    <span class="mono">Dashboard</span>
+    <span class="mono">Companies</span>
+    <span class="mono">Branches</span>
+    <span class="mono">Devices</span>
+    <span class="mono">Departments</span>
+    <span class="mono">Employees</span>
+    <span class="mono">Reports</span>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="mono">What's inside</span>
+      <h2>Every HR task, in one connected system.</h2>
+      <p>No spreadsheets, no scattered tools — just the day-to-day HR work your company already does, organised properly.</p>
+    </div>
+
+    <div class="feat-grid">
+      <div class="feat-card reveal">
+        <span class="feat-num">01</span>
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></div>
+        <h3>Dashboard overview</h3>
+        <p>A single screen showing headcount, attendance and pending approvals across your company, updated live.</p>
+      </div>
+      <div class="feat-card reveal">
+        <span class="feat-num">02</span>
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M13 10h4v11M13 14h2M13 18h2"/></svg></div>
+        <h3>Companies, branches &amp; departments</h3>
+        <p>Manage multiple companies, their branch locations and internal departments from one account — each with its own structure, head and reporting lines.</p>
+      </div>
+      <div class="feat-card reveal">
+        <span class="feat-num">03</span>
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 18h.01"/></svg></div>
+        <h3>Device management</h3>
+        <p>Register and track the attendance devices at each location, and see which ones are online.</p>
+      </div>
+      <div class="feat-card reveal">
+        <span class="feat-num">04</span>
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <h3>Employee directory</h3>
+        <p>One profile per employee — role, department, contact details and documents, always up to date.</p>
+      </div>
+      <div class="feat-card reveal">
+        <span class="feat-num">05</span>
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M9 17V9m4 8V5m4 12v-4M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div>
+        <h3>Holidays &amp; reports</h3>
+        <p>Set the company holiday calendar and pull attendance, department and headcount reports on demand.</p>
+      </div>
+      <div class="feat-card reveal">
+        <span class="feat-num">06</span>
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 14l2 2 4-4"/></svg></div>
+        <h3>Task management</h3>
+        <p>Assign tasks to employees or teams, set due dates and track progress right alongside attendance and leave.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="flow-section" id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="mono">Getting started</span>
+      <h2>From sign-up to a running HR system, in three steps.</h2>
+      <p>Registering creates your company's own private workspace inside EMS.</p>
+    </div>
+    <div class="flow-grid">
+      <div class="flow-card reveal">
+        <div class="step">01</div>
+        <h3>Register your company</h3>
+        <p>Add your company name, industry and size. This creates your dedicated EMS workspace.</p>
+      </div>
+      <div class="flow-card reveal">
+        <div class="step">02</div>
+        <h3>Create your admin account</h3>
+        <p>Set up the first login — this becomes the account that manages the whole company.</p>
+      </div>
+      <div class="flow-card reveal">
+        <div class="step">03</div>
+        <h3>Add your team</h3>
+        <p>Invite employees, set departments and roles, and start tracking from day one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing-section" id="pricing">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="mono">Pricing</span>
+      <h2>Simple pricing, based on your team size.</h2>
+      <p>Move up as you add people. No hidden fees. Registration is completed after payment (a valid coupon code can cover the amount in full).</p>
+    </div>
+
+    <div class="pricing-grid" id="pricingGrid">
+      <div class="price-card reveal" data-plan="Free">
+        <div class="price-badge" style="display:none;">Most popular</div>
+        <div class="price-tier">Starter</div>
+        <h3>Starter</h3>
+        <div class="price-cap">For up to 2–3 employees</div>
+        <div class="price-amount"><span class="num">₹299</span><span class="per">/ month</span></div>
+        <div class="price-coupon-note"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 12V8a2 2 0 00-2-2H6a2 2 0 00-2 2v4M2 12h20M2 12v4a2 2 0 002 2h16a2 2 0 002-2v-4"/></svg>Apply a coupon at checkout to get this free</div>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Up to 3 employees</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Dashboard &amp; attendance</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Single company, single branch</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Basic reports</li>
+        </ul>
+        <a href="#signup" class="price-cta" onclick="presetPlan('Free')">Get started →</a>
+      </div>
+
+      <div class="price-card reveal" data-plan="Basic">
+        <div class="price-badge" style="display:none;">Most popular</div>
+        <div class="price-tier">Basic</div>
+        <h3>Growing teams</h3>
+        <div class="price-cap">For up to 10 employees</div>
+        <div class="price-amount"><span class="num">₹999</span><span class="per">/ month</span></div>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Up to 10 employees</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Multiple branches &amp; departments</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Device management</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Holiday calendar &amp; full reports</li>
+        </ul>
+        <a href="#signup" class="price-cta" onclick="presetPlan('Basic')">Get started →</a>
+      </div>
+
+      <div class="price-card reveal" data-plan="Premium">
+        <div class="price-badge" style="display:none;">Most popular</div>
+        <div class="price-tier">Premium</div>
+        <h3>Full company</h3>
+        <div class="price-cap">For more than 10 employees</div>
+        <div class="price-amount"><span class="num">₹2,499</span><span class="per">/ month</span></div>
+        <ul class="price-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Unlimited employees</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Unlimited companies &amp; branches</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Priority support</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Advanced reports &amp; exports</li>
+        </ul>
+        <a href="#signup" class="price-cta" onclick="presetPlan('Premium')">Get started →</a>
+      </div>
+    </div>
+    <div class="pricing-foot">Employee count is checked automatically as you add people — you're notified before you outgrow a plan.</div>
+  </div>
+</section>
+
+<section class="signup-section" id="signup">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="mono">Get started</span>
+      <h2>Register your company</h2>
+      <p>Signing up to EMS starts with setting up your company workspace. Registration is confirmed once payment (or a valid coupon) is applied.</p>
+    </div>
+
+    <div class="signup-shell reveal-fade">
+      <div class="signup-side">
+        <div>
+          <h2>New here?</h2>
+          <div id="planBadge" style="display:none; margin-bottom:16px;">
+            <span class="mono" style="color:var(--amber);">Selected plan</span>
+            <div style="font-family:'Fraunces'; font-size:1.2rem; color:var(--paper); margin-top:4px;" id="planBadgeName"></div>
+          </div>
+          <p>Every sign-up begins by creating a company account — this is the workspace your whole team will work inside.</p>
+          <ul class="side-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Your own private company workspace</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>You're set up as the company admin</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Invite employees right after setup</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>Pay (or apply a coupon) first — then fill in your details</li>
+          </ul>
+        </div>
+        <div class="side-foot">Already registered? <a href="https://ems1.disagglobal.com/" style="color:var(--amber); text-decoration:underline;">Sign in here</a></div>
+      </div>
+
+      <div class="signup-form">
+        <div class="progress" id="signupProgress" style="display:none;">
+          <div class="seg" data-seg="1"><div class="fill"></div></div>
+          <div class="seg" data-seg="2"><div class="fill"></div></div>
+          <div class="seg" data-seg="3"><div class="fill"></div></div>
+          <div class="seg" data-seg="4"><div class="fill"></div></div>
+        </div>
+
+        <form id="regForm">
+          <!-- GATE: shown until a plan is picked -->
+          <div class="step-pane active" data-step="gate">
+            <div class="step-label">Get started</div>
+            <h3>Choose a plan to continue</h3>
+            <p class="sub">Pick the plan that fits your team size — you'll pay (or apply a coupon) first, then fill in your details.</p>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:8px;" id="gatePlanButtons">
+              <button type="button" class="btn btn-ghost" style="justify-content:flex-start; border:1px solid var(--line); text-align:left; padding:14px 16px;" onclick="presetPlan('Free')" data-plan-btn="Free">
+                <strong>Starter</strong> <span class="gate-btn-text"> — up to 3 employees, ₹299/month (free with a coupon)</span>
+              </button>
+              <button type="button" class="btn btn-ghost" style="justify-content:flex-start; border:1px solid var(--line); text-align:left; padding:14px 16px;" onclick="presetPlan('Basic')" data-plan-btn="Basic">
+                <strong>Basic</strong> <span class="gate-btn-text"> — up to 10 employees, ₹999/month</span>
+              </button>
+              <button type="button" class="btn btn-ghost" style="justify-content:flex-start; border:1px solid var(--line); text-align:left; padding:14px 16px;" onclick="presetPlan('Premium')" data-plan-btn="Premium">
+                <strong>Premium</strong> <span class="gate-btn-text"> — more than 10 employees, ₹2,499/month</span>
+              </button>
+            </div>
+            <div class="hint" style="margin-top:6px;">Or compare all plans in detail in the <a href="#pricing" style="color:var(--teal); text-decoration:underline;">pricing section</a>.</div>
+          </div>
+
+          <!-- STEP PAYMENT: Razorpay checkout / coupon — shown right after a plan is picked -->
+          <div class="step-pane" data-step="payment">
+            <div class="step-label">Step 1 of 4</div>
+            <h3>Payment</h3>
+            <p class="sub">Settle this first — then fill in your company &amp; admin details.</p>
+
+            <div class="pay-amount-box">
+              <div>
+                <div class="lbl">Amount due for <span id="payPlanName">—</span></div>
+              </div>
+              <div class="amt" id="payAmount">₹0</div>
+            </div>
+
+            <div class="field full">
+              <label for="couponCode">Have a coupon code?</label>
+              <div class="coupon-row">
+                <input type="text" id="couponCode" placeholder="Enter coupon code">
+                <button type="button" class="btn btn-ghost" style="border:1px solid var(--line);" onclick="applyCoupon()">Apply</button>
+              </div>
+              <div class="coupon-msg" id="couponMsg"></div>
+            </div>
+
+            <div class="hint" id="payHint" style="margin-bottom:10px;">You'll be taken to Razorpay's secure checkout to pay by card, UPI, netbanking or wallet.</div>
+
+            <div class="field full" id="fld-agreeTerms" style="display:flex; align-items:flex-start; gap:9px; margin-bottom:14px;">
+              <input type="checkbox" id="agreeTerms" style="width:16px; height:16px; margin-top:2px; flex-shrink:0;">
+              <label for="agreeTerms" style="font-size:0.82rem; font-weight:400; color:rgba(18,20,15,0.68); line-height:1.5;">
+                I agree to the <a href="terms.html" target="_blank" style="color:var(--teal); text-decoration:underline;">Terms &amp; Conditions</a>,
+                <a href="privacy.html" target="_blank" style="color:var(--teal); text-decoration:underline;">Privacy Policy</a> and
+                <a href="refund.html" target="_blank" style="color:var(--teal); text-decoration:underline;">Refund &amp; Cancellation Policy</a>.
+              </label>
+            </div>
+
+            <div class="field-error" id="err-payment" style="margin-bottom:10px;"></div>
+
+            <div class="form-actions">
+              <button type="button" class="link-btn" onclick="goGate()">← Change plan</button>
+              <button type="button" class="btn btn-amber" id="payBtn" onclick="confirmPayment()">Pay &amp; continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 1: Company registration -->
+          <div class="step-pane" data-step="1">
+            <div class="step-label">Step 2 of 4</div>
+            <h3>Company details</h3>
+            <p class="sub">Tell us about the company you're registering.</p>
+
+            <div class="field-grid">
+              <div class="field" id="fld-companyName">
+                <label for="companyName">Company name *</label>
+                <input type="text" id="companyName" placeholder="e.g. Acme Corporation" required>
+                <div class="field-error" id="err-companyName"></div>
+              </div>
+              <div class="field" id="fld-companyEmail">
+                <label for="companyEmail">Company email *</label>
+                <input type="email" id="companyEmail" placeholder="info@company.com" required>
+                <div class="field-error" id="err-companyEmail"></div>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field" id="fld-companyPhone">
+                <label for="companyPhone">Phone</label>
+                <input type="tel" id="companyPhone" placeholder="+91 98765 43210">
+                <div class="field-error" id="err-companyPhone"></div>
+              </div>
+              <div class="field" id="fld-companyWebsite">
+                <label for="companyWebsite">Website</label>
+                <input type="text" id="companyWebsite" placeholder="https://www.company.com">
+                <div class="field-error" id="err-companyWebsite"></div>
+              </div>
+            </div>
+            <div class="field full" id="fld-companyAddress">
+              <label for="companyAddress">Address</label>
+              <input type="text" id="companyAddress" placeholder="Full address of the company...">
+              <div class="field-error" id="err-companyAddress"></div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="link-btn" onclick="goStep('payment')">← Back</button>
+              <button type="button" class="btn btn-primary" onclick="tryGoStep2()">Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Admin account -->
+          <div class="step-pane" data-step="2">
+            <div class="step-label">Step 3 of 4</div>
+            <h3>Create your admin account</h3>
+            <p class="sub">This is the account that will manage the company workspace.</p>
+
+            <div class="field-grid">
+              <div class="field" id="fld-fullName">
+                <label for="fullName">Full name</label>
+                <input type="text" id="fullName" placeholder="Your full name" required>
+                <div class="field-error" id="err-fullName"></div>
+              </div>
+              <div class="field" id="fld-phone">
+                <label for="phone">Phone number</label>
+                <input type="tel" id="phone" placeholder="+91 00000 00000">
+                <div class="field-error" id="err-phone"></div>
+              </div>
+            </div>
+            <div class="field full" id="fld-workEmail">
+              <label for="workEmail">Work email</label>
+              <div class="field-wrap">
+                <input type="email" id="workEmail" placeholder="you@company.com" required autocomplete="off">
+                <span class="field-check-spinner" id="spin_workEmail"></span>
+              </div>
+              <div class="field-error" id="err-workEmail"></div>
+
+              <div class="email-exists-box" id="emailExistsBox">
+                <div class="box-title">This email is already registered</div>
+                <div class="box-sub">
+                  There's already an account with this email. Sign in instead, or use a different email to create a new company workspace.
+                </div>
+                <div class="box-sub" style="margin-top:8px;">
+                  <a href="https://ems1.disagglobal.com/">Sign in here →</a>
+                </div>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field" id="fld-password">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Create a password" required>
+                <div class="field-error" id="err-password"></div>
+              </div>
+              <div class="field" id="fld-confirmPassword">
+                <label for="confirmPassword">Confirm password</label>
+                <input type="password" id="confirmPassword" placeholder="Re-enter password" required>
+                <div class="field-error" id="err-confirmPassword"></div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="link-btn" onclick="goStep(1)">← Back</button>
+              <button type="button" class="btn btn-primary" onclick="tryGoStep3()">Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Review + confirm -->
+          <div class="step-pane" data-step="3">
+            <div class="step-label">Step 4 of 4</div>
+            <h3>Review &amp; confirm</h3>
+            <p class="sub">Payment is already done — just confirm your details to create the workspace.</p>
+
+            <div class="success-summary" id="reviewSummary"></div>
+
+            <div class="form-actions">
+              <button type="button" class="link-btn" onclick="goStep(2)">← Back</button>
+              <button type="button" class="btn btn-amber" id="submitBtn" onclick="submitReg()">Create company workspace →</button>
+            </div>
+          </div>
+
+          <!-- SUCCESS -->
+          <div class="step-pane" data-step="4">
+            <div class="success-pane">
+              <div class="success-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5"/></svg></div>
+              <h3>Company registered</h3>
+              <p>Your workspace has been created. You can now sign in and start adding employees.</p>
+              <div class="success-summary" id="finalSummary"></div>
+              <a href="https://ems1.disagglobal.com/login.html" class="btn btn-primary" id="goToDashboardBtn">Go to sign in →</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand" style="display:flex;align-items:center;gap:10px;">
+      <span class="mark">E</span>EMS
+    </div>
+    <div style="display:flex; gap:24px; align-items:center; flex-wrap:wrap;">
+      <a href="terms.html" style="font-size:0.82rem; color:rgba(245,242,234,0.6); text-decoration:none;">Terms &amp; Conditions</a>
+      <a href="privacy.html" style="font-size:0.82rem; color:rgba(245,242,234,0.6); text-decoration:none;">Privacy Policy</a>
+      <a href="refund.html" style="font-size:0.82rem; color:rgba(245,242,234,0.6); text-decoration:none;">Refund &amp; Cancellation</a>
+    </div>
+    <span class="mono">Employee Management System · Disa Global</span>
+  </div>
+</footer>
+
+<div class="ems-toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+(function(){
+  const revealEls = document.querySelectorAll('.reveal, .reveal-fade');
+  if(!('IntersectionObserver' in window)){
+    revealEls.forEach(el => el.classList.add('in-view'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => io.observe(el));
+})();
+</script>
+
+<script>
+// ---------------------------------------------------------------
+// Public company + admin sign-up, wired to POST {API_URL}/register
+//
+// PAYMENT: real Razorpay Checkout, driven by your backend.
+// Flow (standard Razorpay orders flow):
+//   1. Browser asks backend to create an order  -> POST /payments/create-order
+//   2. Backend creates the order with Razorpay (using your KEY_SECRET,
+//      never exposed to the browser) and returns { order_id, amount, key_id }
+//   3. Browser opens Razorpay Checkout with that order_id
+//   4. On success, Razorpay gives the browser a payment_id + signature
+//   5. Browser sends those to backend -> POST /payments/verify
+//   6. Backend verifies the signature server-side (HMAC with KEY_SECRET)
+//      and only THEN marks amountDue as paid. Never trust the browser's
+//      word alone that payment succeeded.
+// You must implement steps 2 and 6 on your server — see the two
+// fetch() calls below for the exact request/response shape expected.
+// ---------------------------------------------------------------
+const API_URL = "https://emsapis.disagglobal.com/api";
+
+// TODO: put your Razorpay PUBLIC key here (the "Key ID", starts with
+// rzp_test_ or rzp_live_). This is safe to expose in the browser.
+// NEVER put your Key Secret in this file — that stays server-side only.
+const RAZORPAY_KEY_ID = "rzp_live_TcCdoQkYUKi96S";
+
+let currentPlan = null;
+let registeredToken = null; // set on successful /register response (kept for reference, not used for redirect anymore)
+let registeredEmail = null; // used to pre-fill the login page's email field
+
+// Fallback values only — used if GET /api/plans fails or hasn't
+// returned yet. Once loadPlans() succeeds, these get overwritten with
+// live prices from the backend, so pricing can change without editing
+// this file.
+let planInfo = {
+  'Free':    { price: 299,  cap: 'Up to 3 employees' },
+  'Basic':   { price: 999,  cap: 'Up to 10 employees · billed monthly' },
+  'Premium': { price: 2499, cap: 'More than 10 employees · billed monthly' }
+};
+
+/* ---------- load live plan pricing from the backend ----------
+   Endpoint: GET {API_URL}/plans
+   200 response: [{ key, name, tier, cap, price, employee_limit,
+                     features: [...], is_featured }, ...]
+   On failure we silently keep the hardcoded fallback above, so the
+   page still works even if this call fails. */
+async function loadPlans(){
+  try{
+    const res = await fetch(API_URL + '/plans');
+    if(!res.ok) return;
+    const plans = await res.json();
+    if(!Array.isArray(plans) || !plans.length) return;
+
+    const updated = {};
+    plans.forEach(p => {
+      if(!p.key) return;
+      updated[p.key] = { price: Number(p.price) || 0, cap: p.cap || '' };
+    });
+    planInfo = { ...planInfo, ...updated };
+
+    renderPricingCards(plans);
+  } catch(e){
+    console.warn('Could not load live plan pricing, using defaults.', e);
+  }
+}
+
+/* ---------- re-render the pricing section + gate buttons fully from live data ----------
+   Every visible field (name, tier label, cap, price, featured badge,
+   feature bullets, hero-note price, gate button copy) is rebuilt here —
+   nothing about a plan stays hardcoded once /api/plans responds. */
+function renderPricingCards(plans){
+  const featureIcon = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>';
+
+  plans.forEach(p => {
+    if(!p.key) return;
+    const price = Number(p.price) || 0;
+    const priceLabel = price > 0 ? '₹' + price.toLocaleString('en-IN') : '₹0';
+
+    const card = document.querySelector(`.price-card[data-plan="${p.key}"]`);
+    if(card){
+      card.classList.toggle('featured', !!p.is_featured);
+
+      const badge = card.querySelector('.price-badge');
+      if(badge) badge.style.display = p.is_featured ? 'block' : 'none';
+
+      const tierEl = card.querySelector('.price-tier');
+      if(tierEl) tierEl.textContent = p.tier || p.key;
+
+      const nameEl = card.querySelector('h3');
+      if(nameEl) nameEl.textContent = p.name || p.key;
+
+      const capEl = card.querySelector('.price-cap');
+      if(capEl) capEl.textContent = p.cap || '';
+
+      const amountEl = card.querySelector('.price-amount .num');
+      if(amountEl) amountEl.textContent = priceLabel;
+
+      const couponNote = card.querySelector('.price-coupon-note');
+      if(couponNote) couponNote.style.display = price > 0 ? 'flex' : 'none';
+
+      const list = card.querySelector('.price-list');
+      if(list && Array.isArray(p.features)){
+        list.innerHTML = p.features.map(f => `<li>${featureIcon}${f}</li>`).join('');
+      }
+    }
+
+    const gateBtn = document.querySelector(`#gatePlanButtons [data-plan-btn="${p.key}"]`);
+    if(gateBtn){
+      const strong = gateBtn.querySelector('strong');
+      const textSpan = gateBtn.querySelector('.gate-btn-text');
+      if(strong) strong.textContent = p.name || p.key;
+      if(textSpan){
+        const capText = p.cap || '';
+        textSpan.textContent = price > 0
+          ? ` — ${capText}, ${priceLabel}/month`
+          : ` — ${capText}, free`;
+      }
+    }
+  });
+
+  // hero-note always quotes the cheapest paid-or-free plan
+  const cheapest = plans.reduce((min, p) => (Number(p.price) < Number(min.price) ? p : min), plans[0]);
+  const heroPriceEl = document.getElementById('heroStarterPrice');
+  if(heroPriceEl && cheapest) heroPriceEl.textContent = Number(cheapest.price).toLocaleString('en-IN');
+}
+
+document.addEventListener('DOMContentLoaded', loadPlans);
+
+/* ---------- coupon check ----------
+   This still calls your backend so coupon validity (and the resulting
+   ₹0 amount) is decided server-side, not hardcoded in the browser.
+   Expected endpoint: POST {API_URL}/payments/validate-coupon
+     body: { code, plan }
+     200 response: { valid: true, amount_due: 0 }
+     200 response (invalid): { valid: false, message: "..." } */
+let couponApplied = false;
+let couponCode = null;
+let amountDue = 0;
+
+/* ---------- payment result, set once Razorpay verification succeeds ---------- */
+let paymentVerified = false;
+let paymentReference = null; // razorpay_payment_id (or 'coupon' when free)
+
+/* ---------- toast helper ---------- */
+function showToast(type, title, msg){
+  const container = document.getElementById("toastContainer");
+  const div = document.createElement("div");
+  div.className = "ems-toast " + type;
+  div.innerHTML = `<div><div class="t-title">${title}</div><div class="t-msg">${msg}</div></div>`;
+  container.appendChild(div);
+  setTimeout(() => { div.classList.add("hide"); setTimeout(() => div.remove(), 250); }, 4500);
+}
+
+/* ---------- small SweetAlert popup for registration errors ----------
+   Used alongside the toast (not instead of it) specifically for
+   errors that happen during the final "Create company workspace"
+   submission, so the error is hard to miss. */
+function showErrorPopup(title, msg){
+  if(typeof Swal === 'undefined'){ return; } // fail silently if CDN didn't load
+  Swal.fire({
+    icon: 'error',
+    title: title,
+    text: msg,
+    confirmButtonText: 'OK',
+    confirmButtonColor: '#10203A',
+    width: 360,
+    padding: '1.4em',
+    customClass: { popup: 'ems-swal-popup' }
+  });
+}
+
+/* ---------- field error helpers ---------- */
+function setFieldError(id, msg){
+  const fld = document.getElementById("fld-" + id);
+  const err = document.getElementById("err-" + id);
+  if(fld) fld.classList.add("has-error");
+  if(err) err.textContent = msg;
+}
+function clearFieldErrors(ids){
+  ids.forEach(id => {
+    const fld = document.getElementById("fld-" + id);
+    const err = document.getElementById("err-" + id);
+    if(fld) fld.classList.remove("has-error");
+    if(err) err.textContent = "";
+  });
+}
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/* ---------- email-exists check (same idea as the Add Employee page's
+   check-email lookup, but here it's a public, unauthenticated call —
+   if the email is already taken we block sign-up and point to sign-in,
+   since this flow always creates a brand-new company + admin account) --- */
+let emailExistsConfirmed = false; // true once we know the typed email is free
+let emailCheckTimer = null;
+
+function setEmailCheckSpinner(on){
+  document.getElementById('spin_workEmail').style.display = on ? 'block' : 'none';
+}
+function showEmailExistsBox(show){
+  document.getElementById('emailExistsBox').classList.toggle('show', show);
+}
+
+async function checkWorkEmailExists(){
+  const emailEl = document.getElementById('workEmail');
+  const email = emailEl.value.trim();
+  showEmailExistsBox(false);
+  emailExistsConfirmed = false;
+
+  if(!email || !EMAIL_RE.test(email)) return;
+
+  setEmailCheckSpinner(true);
+  try{
+    const res = await fetch(API_URL + '/check-email?email=' + encodeURIComponent(email));
+    const data = await res.json().catch(() => ({}));
+    if(data.exists){
+      showEmailExistsBox(true);
+      emailExistsConfirmed = false;
+    } else {
+      emailExistsConfirmed = true;
+    }
+  } catch(e){
+    // Silent fail — if the check itself can't reach the server, don't
+    // block the user; the real /register call will still catch a
+    // duplicate email server-side.
+    emailExistsConfirmed = true;
+  }
+  setEmailCheckSpinner(false);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const emailEl = document.getElementById('workEmail');
+  if(!emailEl) return;
+  emailEl.addEventListener('input', () => {
+    clearTimeout(emailCheckTimer);
+    showEmailExistsBox(false);
+    emailCheckTimer = setTimeout(checkWorkEmailExists, 500);
+  });
+  emailEl.addEventListener('blur', () => {
+    clearTimeout(emailCheckTimer);
+    checkWorkEmailExists();
+  });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  const goBtn = document.getElementById('goToDashboardBtn');
+  if(!goBtn) return;
+  goBtn.addEventListener('click', (e) => {
+    // Send the admin straight to the login page with their email
+    // pre-filled, so they only have to type their password.
+    // NOTE: login.html needs to read the ?email= param and fill it
+    // into the email field on load — that part lives in the login
+    // page's own code, not here.
+    if(registeredEmail){
+      e.preventDefault();
+      window.location.href = 'https://ems1.disagglobal.com/login.html?email=' + encodeURIComponent(registeredEmail);
+    }
+    // else: no email available for some reason — falls back to the
+    // plain href on the <a> tag, which sends them to the normal sign-in page.
+  });
+});
+
+/* ---------- plan selection ---------- */
+function presetPlan(plan){
+  currentPlan = plan;
+
+  const badge = document.getElementById('planBadge');
+  const name = document.getElementById('planBadgeName');
+  badge.style.display = 'block';
+  name.textContent = plan + ' plan';
+
+  document.getElementById('signupProgress').style.display = 'flex';
+  goPayment();
+}
+
+function goGate(){
+  currentPlan = null;
+  document.getElementById('planBadge').style.display = 'none';
+  document.getElementById('signupProgress').style.display = 'none';
+  document.querySelectorAll('.step-pane').forEach(p => p.classList.remove('active'));
+  document.querySelector('.step-pane[data-step="gate"]').classList.add('active');
+  document.querySelector('.signup-form').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function goStep(n){
+  document.querySelectorAll('.step-pane').forEach(p => p.classList.remove('active'));
+  document.querySelector('.step-pane[data-step="'+n+'"]').classList.add('active');
+
+  const segIndex = { payment:1, 1:2, 2:3, 3:4, 4:4 }[n] || 0;
+  document.querySelectorAll('.progress .seg').forEach(seg=>{
+    const s = parseInt(seg.dataset.seg);
+    seg.classList.remove('active','done');
+    if(s < segIndex) seg.classList.add('done');
+    else if(s === segIndex) seg.classList.add('active');
+  });
+
+  if(n === 3){
+    const companyName = document.getElementById('companyName').value || '—';
+    const companyEmail = document.getElementById('companyEmail').value || '—';
+    const companyPhone = document.getElementById('companyPhone').value || '—';
+    const fullName = document.getElementById('fullName').value || '—';
+    const workEmail = document.getElementById('workEmail').value || '—';
+
+    document.getElementById('reviewSummary').innerHTML = `
+      <div class="r"><span>Plan</span><b>${currentPlan || '—'}</b></div>
+      <div class="r"><span>Amount paid</span><b>${couponApplied ? '₹0 (coupon applied)' : '₹' + amountDue.toLocaleString('en-IN')}</b></div>
+      <div class="r"><span>Payment reference</span><b>${paymentReference || '—'}</b></div>
+      <div class="r"><span>Company</span><b>${companyName}</b></div>
+      <div class="r"><span>Company email</span><b>${companyEmail}</b></div>
+      <div class="r"><span>Company phone</span><b>${companyPhone}</b></div>
+      <div class="r"><span>Admin name</span><b>${fullName}</b></div>
+      <div class="r"><span>Admin email</span><b>${workEmail}</b></div>
+    `;
+  }
+
+  document.querySelector('.signup-form').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* ---------- step 1 -> 2 validation ---------- */
+function tryGoStep2(){
+  clearFieldErrors(['companyName','companyEmail']);
+  const companyName = document.getElementById('companyName').value.trim();
+  const companyEmail = document.getElementById('companyEmail').value.trim();
+
+  let ok = true;
+  if(!companyName){ setFieldError('companyName', 'Company name is required.'); ok = false; }
+  if(!companyEmail){ setFieldError('companyEmail', 'Company email is required.'); ok = false; }
+  else if(!EMAIL_RE.test(companyEmail)){ setFieldError('companyEmail', 'Enter a valid email address.'); ok = false; }
+
+  if(ok) goStep(2);
+}
+
+/* ---------- step 2 -> 3 validation ---------- */
+async function tryGoStep3(){
+  clearFieldErrors(['fullName','workEmail','password','confirmPassword']);
+  const fullName = document.getElementById('fullName').value.trim();
+  const workEmail = document.getElementById('workEmail').value.trim();
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+
+  let ok = true;
+  if(!fullName){ setFieldError('fullName', 'Your name is required.'); ok = false; }
+  if(!workEmail){ setFieldError('workEmail', 'Work email is required.'); ok = false; }
+  else if(!EMAIL_RE.test(workEmail)){ setFieldError('workEmail', 'Enter a valid email address.'); ok = false; }
+  if(!password){ setFieldError('password', 'Password is required.'); ok = false; }
+  else if(password.length < 6){ setFieldError('password', 'Use at least 6 characters.'); ok = false; }
+  if(confirmPassword !== password){ setFieldError('confirmPassword', 'Passwords do not match.'); ok = false; }
+
+  if(!ok) return;
+
+  // Make sure the email-exists check has actually run (and passed) for
+  // the email currently in the field before letting them continue.
+  if(!emailExistsConfirmed){
+    showEmailExistsBox(false);
+    setEmailCheckSpinner(true);
+    await checkWorkEmailExists();
+    if(!emailExistsConfirmed){
+      return; // box is now shown, or spinner will resolve — user can retry
+    }
+  }
+
+  goStep(3);
+}
+
+/* ---------- PAYMENT step ---------- */
+function goPayment(){
+  couponApplied = false;
+  couponCode = null;
+  paymentVerified = false;
+  paymentReference = null;
+  amountDue = (planInfo[currentPlan] || { price: 0 }).price;
+  document.getElementById('couponCode').value = '';
+  const msg = document.getElementById('couponMsg');
+  msg.className = 'coupon-msg';
+  msg.textContent = '';
+  document.getElementById('payPlanName').textContent = (currentPlan || '—') + ' plan';
+  document.getElementById('err-payment').textContent = '';
+  const agreeEl = document.getElementById('agreeTerms');
+  if(agreeEl) agreeEl.checked = false;
+  updatePaymentUI();
+  goStep('payment');
+}
+
+function updatePaymentUI(){
+  const amtEl = document.getElementById('payAmount');
+  const payBtn = document.getElementById('payBtn');
+  const hint = document.getElementById('payHint');
+
+  if(amountDue <= 0){
+    amtEl.textContent = '₹0';
+    amtEl.classList.add('free');
+    payBtn.textContent = 'Continue for free →';
+    hint.textContent = 'Coupon applied — no payment needed.';
+  } else {
+    amtEl.textContent = '₹' + amountDue.toLocaleString('en-IN');
+    amtEl.classList.remove('free');
+    payBtn.textContent = 'Pay ₹' + amountDue.toLocaleString('en-IN') + ' & continue →';
+    hint.textContent = "You'll be taken to Razorpay's secure checkout to pay by card, UPI, netbanking or wallet.";
+  }
+}
+
+/* ---------- TEMPORARY TEST COUPON ----------
+   ⚠️ Client-side only, visible to anyone via "view source" — anyone
+   could read this and get a free plan. This exists ONLY so you can
+   test the signup flow before /payments/validate-coupon exists on
+   your backend. Delete TEMP_TEST_COUPONS and this whole block once
+   that endpoint is live — real coupons belong in your database,
+   checked server-side, never hardcoded here. */
+const TEMP_TEST_COUPONS = ['EATHA100'];
+
+/* ---------- coupon: validated server-side, never trust a hardcoded
+   client-side list for something that unlocks a paid plan for free ---------- */
+async function applyCoupon(){
+  const codeEl = document.getElementById('couponCode');
+  const code = codeEl.value.trim().toUpperCase();
+  const msg = document.getElementById('couponMsg');
+
+  if(!code){
+    msg.className = 'coupon-msg show bad';
+    msg.textContent = 'Enter a coupon code first.';
+    return;
+  }
+
+  // TEMP: bypass the backend call for the test coupon only. Remove
+  // this block once real coupon validation is live server-side.
+  if(TEMP_TEST_COUPONS.includes(code)){
+    couponApplied = true;
+    couponCode = code;
+    amountDue = 0;
+    paymentVerified = true;
+    paymentReference = 'coupon:' + code;
+    msg.className = 'coupon-msg show ok';
+    msg.textContent = 'Coupon applied — this plan is now free. (Test coupon — remove before launch.)';
+    updatePaymentUI();
+    return;
+  }
+
+  msg.className = 'coupon-msg show';
+  msg.textContent = 'Checking coupon…';
+
+  try{
+    const res = await fetch(API_URL + '/payments/validate-coupon', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, plan: currentPlan })
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if(res.ok && data.valid){
+      couponApplied = true;
+      couponCode = code;
+      amountDue = Number(data.amount_due ?? 0);
+      paymentVerified = true;
+      paymentReference = 'coupon:' + code;
+      msg.className = 'coupon-msg show ok';
+      msg.textContent = 'Coupon applied — this plan is now free.';
+    } else {
+      couponApplied = false;
+      couponCode = null;
+      paymentVerified = false;
+      paymentReference = null;
+      amountDue = (planInfo[currentPlan] || { price: 0 }).price;
+      msg.className = 'coupon-msg show bad';
+      msg.textContent = data.message || 'That coupon code is not valid.';
+    }
+  } catch(e){
+    msg.className = 'coupon-msg show bad';
+    msg.textContent = 'Could not check the coupon right now. Please try again.';
+  }
+  updatePaymentUI();
+}
+
+/* ---------- runs when "Pay & continue" is clicked ----------
+   If the coupon already brought amountDue to 0, skip straight through.
+   Otherwise: create a Razorpay order on the backend, open Razorpay
+   Checkout, then verify the payment signature on the backend before
+   unlocking the company/admin steps. */
+async function confirmPayment(){
+  const errEl = document.getElementById('err-payment');
+  errEl.textContent = '';
+
+  const agreeEl = document.getElementById('agreeTerms');
+  if(!agreeEl.checked){
+    errEl.textContent = 'Please agree to the Terms & Conditions, Privacy Policy and Refund & Cancellation Policy to continue.';
+    document.getElementById('fld-agreeTerms').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  // Free via coupon — already verified server-side in applyCoupon().
+  if(amountDue <= 0 && paymentVerified){
+    goStep(1);
+    return;
+  }
+
+  if(typeof Razorpay === 'undefined'){
+    errEl.textContent = 'Payment system failed to load. Check your connection and refresh the page.';
+    return;
+  }
+
+  const btn = document.getElementById('payBtn');
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Preparing payment…';
+
+  let order;
+  try{
+    // Backend must create the order with Razorpay (server-side, using
+    // the Key Secret) so the amount can't be tampered with from the
+    // browser. Expected response: { order_id, amount, currency, key_id }
+    const res = await fetch(API_URL + '/payments/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: currentPlan, amount: amountDue })
+    });
+    if(!res.ok) throw new Error('order_create_failed');
+    order = await res.json();
+  } catch(e){
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+    errEl.textContent = 'Could not start the payment. Please try again.';
+    return;
+  }
+
+  btn.disabled = false;
+  btn.textContent = originalLabel;
+
+  const rzp = new Razorpay({
+    key: order.key_id || RAZORPAY_KEY_ID,
+    amount: order.amount,           // in paise, as returned by the backend
+    currency: order.currency || 'INR',
+    name: 'EMS — Employee Management System',
+    description: (currentPlan || '') + ' plan subscription',
+    // TODO: replace with a real hosted URL to your logo (shown on the Checkout form).
+    image: 'https://ems1.disagglobal.com/logo.png',
+    order_id: order.order_id,
+    prefill: {
+      name: document.getElementById('fullName') ? document.getElementById('fullName').value.trim() || undefined : undefined,
+      email: document.getElementById('companyEmail').value.trim() || undefined,
+      contact: document.getElementById('companyPhone').value.trim() || undefined
+    },
+    notes: {
+      plan: currentPlan || ''
+    },
+    theme: { color: '#10203A' },
+    handler: async function(response){
+      // response has: razorpay_payment_id, razorpay_order_id, razorpay_signature
+      btn.disabled = true;
+      btn.textContent = 'Verifying payment…';
+      try{
+        const verifyRes = await fetch(API_URL + '/payments/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_signature: response.razorpay_signature,
+            plan: currentPlan
+          })
+        });
+        const verifyData = await verifyRes.json().catch(() => ({}));
+
+        if(verifyRes.ok && verifyData.verified){
+          paymentVerified = true;
+          paymentReference = response.razorpay_payment_id;
+          showToast('success', 'Payment received', 'Your payment was verified successfully.');
+          goStep(1);
+        } else {
+          paymentVerified = false;
+          errEl.textContent = verifyData.message || 'Payment could not be verified. Please contact support before retrying.';
+          showToast('error', 'Payment verification failed', errEl.textContent);
+        }
+      } catch(e){
+        paymentVerified = false;
+        errEl.textContent = 'Payment succeeded but verification failed to reach the server. Please contact support with your payment ID: ' + response.razorpay_payment_id;
+        showToast('error', 'Verification error', 'Could not verify the payment. Please contact support.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalLabel;
+      }
+    },
+    modal: {
+      ondismiss: function(){
+        showToast('error', 'Payment cancelled', 'You closed the payment window before completing payment.');
+      }
+    }
+  });
+
+  rzp.on('payment.failed', function(response){
+    // Full error object per Razorpay docs: code, description, source,
+    // step, reason, metadata.order_id, metadata.payment_id. Logged for
+    // debugging; the user just sees a friendly toast.
+    console.error('Razorpay payment.failed:', response.error);
+    const desc = response.error && response.error.description
+      ? response.error.description
+      : 'Your payment did not go through.';
+    errEl.textContent = desc + ' You can try again.';
+    showToast('error', 'Payment failed', desc);
+  });
+
+  rzp.open();
+}
+
+/* ---------- maps API error keys back to on-screen fields ----------
+   Adjust these keys once you see the real error payload shape. */
+const errorFieldMap = {
+  company_name: 'companyName',
+  company_email: 'companyEmail',
+  company_phone: 'companyPhone',
+  company_website: 'companyWebsite',
+  company_address: 'companyAddress',
+  admin_name: 'fullName',
+  admin_phone: 'phone',
+  admin_email: 'workEmail',
+  password: 'password'
+};
+const stepOfField = {
+  companyName: 1, companyEmail: 1, companyPhone: 1, companyWebsite: 1, companyAddress: 1,
+  fullName: 2, phone: 2, workEmail: 2, password: 2, confirmPassword: 2
+};
+
+async function submitReg(){
+  // Guard: never let the workspace be created without a verified
+  // payment (or verified free coupon). This mirrors the server-side
+  // check your /register endpoint should also enforce — never trust
+  // the client alone for this.
+  if(!paymentVerified){
+    showToast('error', 'Payment required', 'Please complete payment before creating your workspace.');
+    goStep('payment');
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Creating…';
+
+  const payload = {
+    plan: currentPlan,
+    amount_paid: amountDue,
+    coupon_applied: couponApplied,
+    coupon_code: couponCode || undefined,
+    payment_reference: paymentReference,
+    company_name:    document.getElementById('companyName').value.trim(),
+    company_email:   document.getElementById('companyEmail').value.trim(),
+    company_phone:   document.getElementById('companyPhone').value.trim()   || undefined,
+    company_website: document.getElementById('companyWebsite').value.trim() || undefined,
+    company_address: document.getElementById('companyAddress').value.trim()|| undefined,
+    admin_name:  document.getElementById('fullName').value.trim(),
+    admin_phone: document.getElementById('phone').value.trim() || undefined,
+    admin_email: document.getElementById('workEmail').value.trim(),
+    password: document.getElementById('password').value,
+    password_confirmation: document.getElementById('confirmPassword').value
+  };
+
+  try{
+    const res = await fetch(API_URL + '/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if(res.ok){
+      showToast('success', 'Company registered!', data.message || 'Your workspace is ready.');
+      registeredEmail = payload.admin_email;
+
+      // NOTE: we deliberately do NOT touch localStorage here anymore.
+      // This page shares an origin with the dashboard app, and writing
+      // a token here was causing the dashboard's own "already logged
+      // in" check to silently sign the user into whatever stale/old
+      // token happened to be sitting in localStorage (wrong account)
+      // instead of the account that was just registered. The dashboard
+      // now only gets a token the normal way — the admin types their
+      // password on login.html (email pre-filled from the redirect).
+      registeredToken = data.token ?? null;
+
+      document.getElementById('finalSummary').innerHTML = `
+        <div class="r"><span>Plan</span><b>${currentPlan || '—'}</b></div>
+        <div class="r"><span>Amount paid</span><b>${amountDue > 0 ? '₹' + amountDue.toLocaleString('en-IN') : '₹0 (coupon applied)'}</b></div>
+        <div class="r"><span>Payment reference</span><b>${paymentReference || '—'}</b></div>
+        <div class="r"><span>Company</span><b>${payload.company_name}</b></div>
+        <div class="r"><span>Sign in with</span><b>${payload.admin_email}</b></div>
+      `;
+      goStep(4);
+    } else if(data.errors){
+      // Laravel-style validation errors: { field: [msg, ...] }
+      let firstBadStep = null;
+      let firstMsg = null;
+      for(const [apiKey, msgs] of Object.entries(data.errors)){
+        const fieldId = errorFieldMap[apiKey];
+        const msgText = Array.isArray(msgs) ? msgs[0] : msgs;
+        if(fieldId){
+          setFieldError(fieldId, msgText);
+          if(firstBadStep === null){ firstBadStep = stepOfField[fieldId]; firstMsg = msgText; }
+        } else if(firstMsg === null){
+          firstMsg = msgText;
+        }
+      }
+      if(firstBadStep) goStep(firstBadStep);
+      const summaryMsg = data.message || 'Some details need correcting.';
+      showToast('error', 'Please fix the highlighted fields', summaryMsg);
+      showErrorPopup('Please fix the highlighted fields', firstMsg || summaryMsg);
+    } else {
+      const failMsg = data.message || 'Something went wrong. Please try again.';
+      showToast('error', 'Registration failed', failMsg);
+      showErrorPopup('Registration failed', failMsg);
+    }
+  } catch(err){
+    showToast('error', 'Network error', 'Could not connect to the server. Check your connection and try again.');
+    showErrorPopup('Network error', 'Could not connect to the server. Check your connection and try again.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
+}
+</script>
+
+</body>
+</html>

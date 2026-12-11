@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS – Departments</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<script src="menubar.js?v=5" data-page="departments"></script>
+<style>
+.page-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 24px;
+}
+.page-header-left h1 { font-size: 22px; font-weight: 700; color: var(--text-main); }
+.page-header-left p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.breadcrumb-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+}
+.breadcrumb-bar a { color: var(--blue-main); text-decoration: none; }
+.breadcrumb-bar i { font-size: 10px; }
+
+.add-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: 10px;
+  background: var(--blue-main); color: #fff;
+  font-size: 13px; font-weight: 600; border: none; cursor: pointer;
+  text-decoration: none; transition: all .2s;
+  box-shadow: 0 4px 12px rgba(26,93,200,.25);
+  min-height: 42px; white-space: nowrap;
+}
+.add-btn:hover { background: #1550b0; transform: translateY(-1px); color: #fff; }
+.add-btn.secondary { background: var(--green-light); color: var(--green); box-shadow: none; }
+.add-btn.secondary:hover { background: var(--green); color: #fff; }
+
+.header-actions { display: flex; gap: 10px; flex-wrap: wrap; flex-shrink: 0; }
+
+.panel {
+  background: var(--white); border-radius: 14px;
+  border: 1px solid var(--border); overflow: hidden;
+  animation: fadeUp .4s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.panel-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+.panel-sub   { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .5px; color: var(--text-muted);
+  padding: 10px 20px; background: #fafbfc; text-align: left;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.data-table td {
+  padding: 14px 20px; font-size: 13.5px;
+  border-bottom: 1px solid #f3f4f6; vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #fafbff; }
+
+.row-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; flex-shrink: 0;
+}
+.cell-main { font-weight: 600; font-size: 13.5px; color: var(--text-main); }
+.cell-sub  { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.badge-status {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  background: var(--green-light); color: #166534;
+}
+
+.action-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; border: none; cursor: pointer;
+  transition: all .2s; white-space: nowrap;
+}
+.action-btn.primary { background: var(--blue-light); color: var(--blue-main); }
+.action-btn.primary:hover { background: var(--blue-main); color: #fff; transform: translateY(-1px); }
+.action-btn.success { background: var(--green-light); color: var(--green); }
+.action-btn.success:hover { background: var(--green); color: #fff; transform: translateY(-1px); }
+.action-btn.edit { background: var(--blue-light); color: var(--blue-main); }
+.action-btn.edit:hover { background: var(--blue-main); color: #fff; transform: translateY(-1px); }
+
+.actions-cell { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+.empty-state i { font-size: 40px; opacity: .3; margin-bottom: 12px; display: block; }
+.empty-state p { font-size: 13px; margin-bottom: 16px; }
+
+/* ── Mobile ── */
+@media (max-width: 576px) {
+  .page-header { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .header-actions { width: 100%; flex-direction: column; gap: 8px; }
+  .header-actions .add-btn { width: 100%; }
+
+  .page-header-left h1 { font-size: 18px; }
+
+  .data-table th:first-child,
+  .data-table td:first-child,
+  .col-status { display: none; }
+
+  .data-table th,
+  .data-table td { padding: 12px 14px; }
+
+  .actions-cell { flex-direction: column; gap: 6px; }
+  .action-btn { width: 100%; justify-content: center; }
+
+  .panel-header { padding: 12px 14px; }
+}
+</style>
+</head>
+<body>
+
+<main class="ems-main">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="breadcrumb-bar">
+        <a href="Dashboard.html">Dashboard</a>
+        <i class="bi bi-chevron-right"></i>
+        <a href="branches.html">Branches</a>
+        <i class="bi bi-chevron-right"></i>
+        <span id="crumbLabel">Departments</span>
+      </div>
+      <h1>Departments</h1>
+      <p id="branchLabel">Loading...</p>
+    </div>
+    <div class="header-actions">
+      <button class="add-btn secondary" id="btnAddDepartment" style="display:none" onclick="goToAddDepartment()">
+        <i class="bi bi-plus-circle-fill"></i> Add Department
+      </button>
+      <button class="add-btn" onclick="addEmployee(null)">
+        <i class="bi bi-person-plus-fill"></i> Add Employee
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Department List</div>
+        <div class="panel-sub" id="deptCount">Loading...</div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:48px">#</th>
+            <th>Department</th>
+            <th class="col-status">Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="departmentTable">
+          <tr>
+            <td colspan="4" style="padding:32px;text-align:center;color:var(--text-muted);font-size:13px">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading departments...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API_URL    = "https://emsapis.disagglobal.com/api";
+const token      = localStorage.getItem("token");
+
+// Branch comes from the URL (set by branches.html). Opening this page from
+// the sidebar (no params) shows ALL departments the user can access.
+const _qs        = new URLSearchParams(window.location.search);
+const branchId   = _qs.get("branch_id");
+const branchName = _qs.get("branch_name") || (branchId ? (localStorage.getItem("branch_name") || "Branch") : "");
+
+if (!token) window.location.href = "index.html";
+
+const COLORS = ["#1a5dc8","#16a34a","#d97706","#dc2626","#7c3aed","#0891b2","#be123c","#15803d"];
+let allDepts = [];
+let canManageDepartments = false;
+let currentUser = {};
+
+try {
+  currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+  canManageDepartments = [1, 2].includes(Number(currentUser.user_types_id));
+} catch (e) {}
+
+if (branchId) {
+  document.getElementById("branchLabel").textContent = "Departments in " + branchName;
+  document.getElementById("crumbLabel").textContent  = "Departments · " + branchName;
+} else {
+  document.getElementById("branchLabel").textContent = "All departments";
+}
+
+if (canManageDepartments) {
+  document.getElementById("btnAddDepartment").style.display = "inline-flex";
+}
+
+async function loadDepartments() {
+  try {
+    // Backend filters by branch_id; the client-side filter below is a safety net.
+    const url = API_URL + "/departments" + (branchId ? "?branch_id=" + encodeURIComponent(branchId) : "");
+    const res = await fetch(url, {
+      headers: { Accept: "application/json", Authorization: "Bearer " + token }
+    });
+
+    if (res.status === 401) {
+      localStorage.clear();
+      window.location.href = "index.html";
+      return;
+    }
+
+    const result = await res.json();
+    const all    = Array.isArray(result) ? result : (result.data || []);
+
+    allDepts = branchId
+      ? all.filter(d => String(d.branch_id ?? d.branchId ?? d.branch?.id) === String(branchId))
+      : all;
+
+    renderDepts(allDepts);
+  } catch(e) {
+    document.getElementById("departmentTable").innerHTML = `
+      <tr><td colspan="4" style="padding:32px;text-align:center;color:var(--red);font-size:13px">
+        <i class="bi bi-exclamation-circle me-2"></i>Failed to load departments
+      </td></tr>`;
+  }
+}
+
+function renderDepts(depts) {
+  document.getElementById("deptCount").textContent =
+    depts.length + " department" + (depts.length !== 1 ? "s" : "") + " found";
+
+  if (!depts.length) {
+    const addButton = canManageDepartments
+      ? `<button class="action-btn success" onclick="goToAddDepartment()">
+           <i class="bi bi-plus-circle-fill"></i> Add Department
+         </button>`
+      : "";
+    document.getElementById("departmentTable").innerHTML = `
+      <tr><td colspan="4"><div class="empty-state">
+        <i class="bi bi-building"></i>
+        <p>No departments found${branchId ? " for this branch" : ""}</p>
+        ${addButton}
+      </div></td></tr>`;
+    return;
+  }
+
+  let html = "";
+  depts.forEach((d, i) => {
+    const color   = COLORS[i % COLORS.length];
+    const initial = (d.department_name || "D")[0].toUpperCase();
+    const safeDept = (d.department_name||"").replace(/'/g,"\\'");
+    const editBtn = canManageDepartments
+      ? `<button class="action-btn edit" onclick="editDepartment(${d.id})">
+           <i class="bi bi-pencil-square"></i> Edit
+         </button>`
+      : "";
+    html += `
+      <tr>
+        <td><div class="row-icon" style="background:${color}18;color:${color}">${initial}</div></td>
+        <td>
+          <div class="cell-main">${d.department_name || "—"}</div>
+          <div class="cell-sub">ID: ${d.id}</div>
+        </td>
+        <td class="col-status"><span class="badge-status">Active</span></td>
+        <td>
+          <div class="actions-cell">
+            <button class="action-btn primary"
+              onclick="viewEmployees(${d.id}, '${safeDept}')">
+              <i class="bi bi-people-fill"></i> Employees
+            </button>
+            <button class="action-btn success"
+              onclick="addEmployee('${safeDept}')">
+              <i class="bi bi-person-plus-fill"></i> Add Employee
+            </button>
+            ${editBtn}
+          </div>
+        </td>
+      </tr>`;
+  });
+  document.getElementById("departmentTable").innerHTML = html;
+}
+
+window.emsOnSearch = function(q) {
+  q = q.toLowerCase();
+  renderDepts(allDepts.filter(d => (d.department_name || "").toLowerCase().includes(q)));
+};
+
+// Department + branch name travel in the URL, so the Employees page shows
+// exactly the clicked department and a correct Branch > Department breadcrumb.
+function viewEmployees(id, name) {
+  window.location.href = "employees.html?department_id=" + id +
+    "&department_name=" + encodeURIComponent(name) +
+    "&branch_name=" + encodeURIComponent(branchName || "");
+}
+
+function addEmployee(departmentName) {
+  if (departmentName) localStorage.setItem("selected_department", departmentName);
+  else localStorage.removeItem("selected_department");
+  if (branchId) localStorage.setItem("branch_id", branchId);
+  window.location.href = "add-employee.html";
+}
+
+// Branch is passed along so Add Department opens with this branch pre-selected.
+function goToAddDepartment() {
+  if (!canManageDepartments) return;
+  if (branchId) {
+    localStorage.setItem("branch_id", branchId);
+    localStorage.setItem("branch_name", branchName || "");
+  }
+  window.location.href = "add-department.html" + (branchId ? "?branch_id=" + encodeURIComponent(branchId) : "");
+}
+
+function editDepartment(id) {
+  if (!canManageDepartments) return;
+  window.location.href = "add-department.html?edit=" + id;
+}
+
+loadDepartments();
+</script>
+</body>
+</html>
