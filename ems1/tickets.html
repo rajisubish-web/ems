@@ -763,10 +763,6 @@ table.ac-list td a { color: var(--blue-main); font-weight: 700; text-decoration:
           <button type="button" id="acTabPerson" class="active" onclick="acSetView('person')">By person and day</button>
           <button type="button" id="acTabTicket" onclick="acSetView('ticket')">By ticket</button>
         </div>
-        <select class="ac-select" id="acSource" onchange="acSetSource(this.value)" title="Data source">
-          <option value="ems">EMS activity</option>
-          <option value="azure">Azure timesheet</option>
-        </select>
         <select class="ac-select" id="acMetric" onchange="acSetMetric(this.value)" title="What to count">
           <option value="hours">Hours logged</option>
           <option value="activity">Activity count</option>
@@ -2959,7 +2955,7 @@ window.loadActivityReport = async function() {
    Built from /api/admin/activity-report: hours are the amounts logged in
    "hours" updates (new - old), activity count is every comment/update.
 ════════════════════════════════ */
-const AC = { month: null, view: 'person', metric: 'hours', source: 'ems', rows: [], loadedKey: null, azure: {}, azureKey: null };
+const AC = { month: null, view: 'person', metric: 'hours', rows: [], loadedKey: null };
 const AC_MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const AC_DOW = ['S','M','T','W','T','F','S'];
 
@@ -3010,61 +3006,12 @@ window.acSetView = function (v) {
   acRender();
 };
 window.acSetMetric = function (m) { AC.metric = m; acRender(); };
-window.acSetSource = function (s) {
-  AC.source = s;
-  const metric = document.getElementById('acMetric');
-  if (s === 'azure') { AC.metric = 'hours'; metric.value = 'hours'; }
-  metric.disabled = (s === 'azure');
-  document.getElementById('acSub').textContent = s === 'azure'
-    ? 'Hours from the Azure DevOps timesheet, by person and day'
-    : 'Hours logged on tickets, by person and day';
-  acLoad(false);
-};
-
-function acParseHM(v) {
-  const m = /^(\d+):(\d{2})$/.exec(String(v || '').trim());
-  return m ? Number(m[1]) + Number(m[2]) / 60 : 0;
-}
-async function acLoadAzure(key) {
-  const body = document.getElementById('acBody');
-  body.innerHTML = `<div class="ac-empty"><i class="bi bi-hourglass-split"></i> Loading…</div>`;
-  try {
-    const res = await fetch(`azure-timesheet-${key}.json`, { cache: 'no-store' });
-    if (res.status === 404) { AC.azure = null; AC.azureKey = key; acRender(); return; }
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    AC.azure = await res.json();
-    AC.azureKey = key;
-    acRender();
-  } catch (e) {
-    body.innerHTML = `<div class="ac-empty">Couldn't load the Azure timesheet: ${esc(e.message)}</div>`;
-  }
-}
-function acAggregateAzure() {
-  const people = {}, tickets = {};
-  const az = AC.azure;
-  if (!az || AC.azureKey !== acKey(AC.month)) return { people, tickets };
-  Object.keys(az.days || {}).forEach(n => {
-    people[n] = { days: {}, total: 0 };
-    Object.keys(az.days[n]).forEach(d => {
-      const v = acParseHM(az.days[n][d]);
-      people[n].days[Number(d)] = v;
-      people[n].total += v;
-    });
-  });
-  (az.tickets || []).forEach(t => {
-    const by = {};
-    Object.keys(t.by || {}).forEach(n => { by[n] = acParseHM(t.by[n]); });
-    tickets[t.id] = { id: String(t.id), title: t.title, type: t.type || '', parent: t.parent || '', total: acParseHM(t.total), by, azure: true };
-  });
-  return { people, tickets };
-}
 
 window.acLoad = async function (force) {
   const body = document.getElementById('acBody');
   const key = acKey(AC.month);
   document.getElementById('acMonthLabel').textContent =
     AC.month.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
-  if (AC.source === 'azure') { await acLoadAzure(key); return; }
   if (!force && AC.loadedKey === key) { acRender(); return; }
   body.innerHTML = `<div class="ac-empty"><i class="bi bi-hourglass-split"></i> Loading…</div>`;
   const last = new Date(AC.month.getFullYear(), AC.month.getMonth() + 1, 0);
@@ -3084,7 +3031,6 @@ window.acLoad = async function (force) {
 };
 
 function acAggregate() {
-  if (AC.source === 'azure') return acAggregateAzure();
   const y = AC.month.getFullYear(), mo = AC.month.getMonth();
   const people = {};
   const tickets = {};
@@ -3108,13 +3054,13 @@ function acAggregate() {
 function acRender() {
   const body = document.getElementById('acBody');
   const note = document.getElementById('acNote');
-  const unit = AC.source === 'azure' ? 'Hours:minutes from the Azure DevOps timesheet (data file).' : AC.metric === 'hours' ? 'Hours:minutes logged through ticket "hours" updates.' : 'Number of comments and ticket updates.';
+  const unit = AC.metric === 'hours' ? 'Hours:minutes logged through ticket "hours" updates.' : 'Number of comments and ticket updates.';
   const { people, tickets } = acAggregate();
   const names = Object.keys(people).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 
   if (AC.view === 'person') {
     note.textContent = `${unit} Shaded columns are weekends; red cells are past weekdays with nothing logged.`;
-    if (!names.length) { body.innerHTML = `<div class="ac-empty">${AC.source === 'azure' ? 'No Azure timesheet data for this month.' : 'No activity in this month.'}</div>`; return; }
+    if (!names.length) { body.innerHTML = `<div class="ac-empty">No activity in this month.</div>`; return; }
     const y = AC.month.getFullYear(), mo = AC.month.getMonth();
     const days = new Date(y, mo + 1, 0).getDate();
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -3136,7 +3082,7 @@ function acRender() {
         const wk = dt.getDay() === 0 || dt.getDay() === 6;
         const v = people[n].days[d] || 0;
         colTotals[d] += v;
-        const miss = !wk && !v && dt < today;
+        const miss = !wk && !v && dt <= today;
         tr += `<td class="${wk ? 'ac-wkend' : ''} ${miss ? 'ac-miss' : ''}">${miss ? (AC.metric === 'hours' ? '0:00' : '0') : acFmt(v)}</td>`;
       }
       grand += people[n].total;
@@ -3154,12 +3100,11 @@ function acRender() {
     note.textContent = `${unit} Only tickets with something in this month are listed.`;
     const list = Object.values(tickets).sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
     if (!list.length) { body.innerHTML = `<div class="ac-empty">No ${AC.metric === 'hours' ? 'hours logged' : 'activity'} in this month.</div>`; return; }
-    const az = AC.source === 'azure';
     body.innerHTML = `<table class="ac-grid ac-list"><tr>
-        <th class="ac-left">ID</th><th class="ac-left">Title</th>${az ? '<th>Type</th><th>Parent</th>' : ''}<th>Total</th><th class="ac-left">By person</th></tr>` +
+        <th class="ac-left">ID</th><th class="ac-left">Title</th><th>Total</th><th class="ac-left">By person</th></tr>` +
       list.map(t => `<tr>
-        <td class="ac-left">${az ? esc(t.id) : `<a onclick="openTicketModal('${esc(t.id)}')">${esc(t.id)}</a>`}</td>
-        <td class="ac-left">${esc(t.title)}</td>${az ? `<td>${esc(t.type)}</td><td>${esc(t.parent)}</td>` : ''}
+        <td class="ac-left"><a onclick="openTicketModal('${esc(t.id)}')">${esc(t.id)}</a></td>
+        <td class="ac-left">${esc(t.title)}</td>
         <td class="ac-total">${acFmt(t.total)}</td>
         <td class="ac-left">${Object.keys(t.by).sort().map(n => `${esc(n)}: ${acFmt(t.by[n])}`).join('; ')}</td></tr>`).join('') +
       `</table>`;
