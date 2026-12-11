@@ -2892,7 +2892,10 @@ function activityIcon(type) {
 function activityRowHTML(a) {
   const isComment = a.type === 'comment';
   const changeSummary = !isComment
-    ? (a.summary ? esc(a.summary) : `${esc(a.old_value || '—')} → <b>${esc(a.new_value || '—')}</b>`)
+    ? (a.summary ? esc(a.summary) : (() => {
+        const unit = a.type === 'hours' ? ' hr' : '';
+        return `${esc(a.old_value || '—')}${a.old_value ? unit : ''} → <b>${esc(a.new_value || '—')}${a.new_value ? unit : ''}</b>`;
+      })())
     : '';
   const commentText = isComment && a.summary
     ? `<div style="margin-top:5px;padding:8px 11px;background:#f8f9ff;border-left:3px solid var(--blue-light);border-radius:6px;font-size:12.5px;color:var(--text-main);font-style:italic">"${esc(a.summary)}"</div>`
