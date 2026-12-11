@@ -532,6 +532,38 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); marg
 }
 
 .view-toggle button.active.today-active { background: var(--purple); }
+
+/* ── Activity Calendar tab ── */
+.ems-main.ac-mode > :not(.page-header):not(#activityCalendarPanel) { display: none !important; }
+#activityCalendarPanel { background: var(--white); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 24px; overflow: hidden; }
+.ac-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.ac-head h2 { font-size: 18px; font-weight: 800; margin: 0; }
+.ac-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.ac-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ac-btn { border: 1px solid var(--border); background: var(--white); border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.ac-btn:hover { background: #f5f7fb; }
+.ac-month { font-weight: 700; min-width: 140px; text-align: center; font-size: 14px; }
+.ac-tabs { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.ac-tabs button { border: 0; background: var(--white); padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; border-right: 1px solid var(--border); }
+.ac-tabs button:last-child { border-right: 0; }
+.ac-tabs button.active { background: var(--blue-main); color: #fff; }
+.ac-select { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: inherit; background: var(--white); }
+.ac-note { padding: 8px 20px; font-size: 12px; color: var(--text-muted); }
+.ac-scroll { overflow-x: auto; padding: 0 20px 20px; }
+table.ac-grid { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.ac-grid th, table.ac-grid td { border: 1px solid var(--border); padding: 7px 9px; text-align: center; white-space: nowrap; }
+table.ac-grid th { background: #f8f9fc; font-weight: 700; }
+table.ac-grid th.ac-person, table.ac-grid td.ac-person { text-align: left; position: sticky; left: 0; background: var(--white); font-weight: 600; min-width: 170px; z-index: 1; }
+table.ac-grid th.ac-person { background: #f8f9fc; }
+table.ac-grid .ac-dow { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+table.ac-grid .ac-wkend { background: #f1f2f6; }
+table.ac-grid .ac-today { box-shadow: inset 0 -3px 0 var(--blue-main); }
+table.ac-grid td.ac-miss { background: var(--red-light); color: var(--red); }
+table.ac-grid td.ac-total, table.ac-grid th.ac-total { font-weight: 800; background: #f8f9fc; }
+table.ac-grid tr.ac-sumrow td { font-weight: 800; background: #f8f9fc; }
+table.ac-list td.ac-left, table.ac-list th.ac-left { text-align: left; white-space: normal; }
+table.ac-list td a { color: var(--blue-main); font-weight: 700; text-decoration: none; cursor: pointer; }
+.ac-empty { text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 13.5px; }
 </style>
 </head>
 <body>
@@ -554,6 +586,9 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); marg
       </button>
       <button class="btn-request" onclick="openActivityReportModal()" id="activityReportBtn" style="display:none">
         <i class="bi bi-bar-chart-line"></i> Activity Report
+      </button>
+      <button class="btn-request" onclick="openActivityCalendar()" id="activityCalendarBtn" style="display:none">
+        <i class="bi bi-calendar3"></i> Activity Calendar
       </button>
       <button class="btn-request" onclick="openNewProjectModal()">
         <i class="bi bi-folder-plus"></i> New Project
@@ -711,6 +746,33 @@ body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); marg
         </tbody>
       </table>
     </div>
+  </div>
+
+  <div id="activityCalendarPanel" style="display:none">
+    <div class="ac-head">
+      <div>
+        <h2><i class="bi bi-calendar3"></i> Activity Calendar</h2>
+        <p id="acSub">Hours logged on tickets, by person and day</p>
+      </div>
+      <div class="ac-controls">
+        <button type="button" class="ac-btn" onclick="closeActivityCalendar()"><i class="bi bi-arrow-left"></i> Tickets</button>
+        <button type="button" class="ac-btn" onclick="acShiftMonth(-1)" title="Previous month">&lsaquo;</button>
+        <span class="ac-month" id="acMonthLabel"></span>
+        <button type="button" class="ac-btn" onclick="acShiftMonth(1)" title="Next month">&rsaquo;</button>
+        <div class="ac-tabs">
+          <button type="button" id="acTabPerson" class="active" onclick="acSetView('person')">By person and day</button>
+          <button type="button" id="acTabTicket" onclick="acSetView('ticket')">By ticket</button>
+        </div>
+        <select class="ac-select" id="acMetric" onchange="acSetMetric(this.value)" title="What to count">
+          <option value="hours">Hours logged</option>
+          <option value="activity">Activity count</option>
+        </select>
+        <button type="button" class="ac-btn" onclick="acExportCSV()"><i class="bi bi-download"></i> Export CSV</button>
+        <button type="button" class="ac-btn" onclick="acLoad(true)"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </div>
+    </div>
+    <div class="ac-note" id="acNote"></div>
+    <div class="ac-scroll" id="acBody"></div>
   </div>
 
 </main>
@@ -2886,6 +2948,192 @@ window.loadActivityReport = async function() {
     errEl.style.display = "block";
     list.innerHTML = "";
   }
+};
+
+/* ════════════════════════════════
+   ACTIVITY CALENDAR (Admin only)
+   Built from /api/admin/activity-report: hours are the amounts logged in
+   "hours" updates (new - old), activity count is every comment/update.
+════════════════════════════════ */
+const AC = { month: null, view: 'person', metric: 'hours', rows: [], loadedKey: null };
+const AC_MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const AC_DOW = ['S','M','T','W','T','F','S'];
+
+if (!isEmployee()) {
+  document.getElementById('activityCalendarBtn').style.display = '';
+}
+
+function acPad(n) { return String(n).padStart(2, '0'); }
+function acKey(d) { return `${d.getFullYear()}-${acPad(d.getMonth() + 1)}`; }
+function acFmt(v) {
+  if (AC.metric === 'activity') return v ? String(v) : '';
+  const mins = Math.round(v * 60);
+  if (mins <= 0) return '';
+  return `${Math.floor(mins / 60)}:${acPad(mins % 60)}`;
+}
+function acParseDay(s) {
+  const m = /(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/.exec(s || '');
+  if (!m) return null;
+  const mo = AC_MONTHS.indexOf(m[2].toLowerCase());
+  if (mo < 0) return null;
+  return { y: Number(m[3]), mo, d: Number(m[1]) };
+}
+function acValue(row) {
+  if (AC.metric === 'activity') return 1;
+  if (row.type !== 'hours') return 0;
+  const delta = (parseFloat(row.new_value) || 0) - (parseFloat(row.old_value) || 0);
+  return delta > 0 ? delta : 0;
+}
+
+window.openActivityCalendar = function () {
+  if (!AC.month) { const n = new Date(); AC.month = new Date(n.getFullYear(), n.getMonth(), 1); }
+  document.querySelector('main.ems-main').classList.add('ac-mode');
+  document.getElementById('activityCalendarPanel').style.display = '';
+  acLoad(false);
+};
+window.closeActivityCalendar = function () {
+  document.querySelector('main.ems-main').classList.remove('ac-mode');
+  document.getElementById('activityCalendarPanel').style.display = 'none';
+};
+window.acShiftMonth = function (delta) {
+  AC.month = new Date(AC.month.getFullYear(), AC.month.getMonth() + delta, 1);
+  acLoad(false);
+};
+window.acSetView = function (v) {
+  AC.view = v;
+  document.getElementById('acTabPerson').classList.toggle('active', v === 'person');
+  document.getElementById('acTabTicket').classList.toggle('active', v === 'ticket');
+  acRender();
+};
+window.acSetMetric = function (m) { AC.metric = m; acRender(); };
+
+window.acLoad = async function (force) {
+  const body = document.getElementById('acBody');
+  const key = acKey(AC.month);
+  document.getElementById('acMonthLabel').textContent =
+    AC.month.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+  if (!force && AC.loadedKey === key) { acRender(); return; }
+  body.innerHTML = `<div class="ac-empty"><i class="bi bi-hourglass-split"></i> Loading…</div>`;
+  const last = new Date(AC.month.getFullYear(), AC.month.getMonth() + 1, 0);
+  const params = new URLSearchParams({
+    from_date: `${key}-01`,
+    to_date: `${key}-${acPad(last.getDate())}`,
+  });
+  try {
+    const data = await apiFetch(`${ACTIVITY_REPORT_API}?${params.toString()}`);
+    AC.rows = (Array.isArray(data) ? data : (data.rows || []));
+    AC.loadedKey = key;
+    acRender();
+  } catch (e) {
+    AC.loadedKey = null;
+    body.innerHTML = `<div class="ac-empty">Couldn't load the calendar: ${esc(e.message)}</div>`;
+  }
+};
+
+function acAggregate() {
+  const y = AC.month.getFullYear(), mo = AC.month.getMonth();
+  const people = {};
+  const tickets = {};
+  AC.rows.forEach(r => {
+    const p = acParseDay(r.time);
+    if (!p || p.y !== y || p.mo !== mo) return;
+    const v = acValue(r);
+    const name = r.user || 'Unknown';
+    people[name] = people[name] || { days: {}, total: 0 };
+    people[name].days[p.d] = (people[name].days[p.d] || 0) + v;
+    people[name].total += v;
+    if (v > 0) {
+      const t = tickets[r.ticket_id] = tickets[r.ticket_id] || { id: r.ticket_id, title: r.ticket_title, total: 0, by: {} };
+      t.total += v;
+      t.by[name] = (t.by[name] || 0) + v;
+    }
+  });
+  return { people, tickets };
+}
+
+function acRender() {
+  const body = document.getElementById('acBody');
+  const note = document.getElementById('acNote');
+  const unit = AC.metric === 'hours' ? 'Hours:minutes logged through ticket "hours" updates.' : 'Number of comments and ticket updates.';
+  const { people, tickets } = acAggregate();
+  const names = Object.keys(people).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+  if (AC.view === 'person') {
+    note.textContent = `${unit} Shaded columns are weekends; red cells are past weekdays with nothing logged.`;
+    if (!names.length) { body.innerHTML = `<div class="ac-empty">No activity in this month.</div>`; return; }
+    const y = AC.month.getFullYear(), mo = AC.month.getMonth();
+    const days = new Date(y, mo + 1, 0).getDate();
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let head = `<tr><th class="ac-person">Person</th>`;
+    for (let d = 1; d <= days; d++) {
+      const dt = new Date(y, mo, d);
+      const wk = dt.getDay() === 0 || dt.getDay() === 6;
+      const isToday = dt.getTime() === today.getTime();
+      head += `<th class="${wk ? 'ac-wkend' : ''} ${isToday ? 'ac-today' : ''}">${d}<span class="ac-dow">${AC_DOW[dt.getDay()]}</span></th>`;
+    }
+    head += `<th class="ac-total">Total</th></tr>`;
+    const colTotals = new Array(days + 1).fill(0);
+    let grand = 0;
+    let rows = '';
+    names.forEach(n => {
+      let tr = `<tr><td class="ac-person">${esc(n)}</td>`;
+      for (let d = 1; d <= days; d++) {
+        const dt = new Date(y, mo, d);
+        const wk = dt.getDay() === 0 || dt.getDay() === 6;
+        const v = people[n].days[d] || 0;
+        colTotals[d] += v;
+        const miss = !wk && !v && dt <= today;
+        tr += `<td class="${wk ? 'ac-wkend' : ''} ${miss ? 'ac-miss' : ''}">${miss ? (AC.metric === 'hours' ? '0:00' : '0') : acFmt(v)}</td>`;
+      }
+      grand += people[n].total;
+      rows += tr + `<td class="ac-total">${acFmt(people[n].total) || '—'}</td></tr>`;
+    });
+    let sum = `<tr class="ac-sumrow"><td class="ac-person">Total</td>`;
+    for (let d = 1; d <= days; d++) {
+      const dt = new Date(y, mo, d);
+      const wk = dt.getDay() === 0 || dt.getDay() === 6;
+      sum += `<td class="${wk ? 'ac-wkend' : ''}">${acFmt(colTotals[d])}</td>`;
+    }
+    sum += `<td class="ac-total">${acFmt(grand) || '—'}</td></tr>`;
+    body.innerHTML = `<table class="ac-grid">${head}${rows}${sum}</table>`;
+  } else {
+    note.textContent = `${unit} Only tickets with something in this month are listed.`;
+    const list = Object.values(tickets).sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
+    if (!list.length) { body.innerHTML = `<div class="ac-empty">No ${AC.metric === 'hours' ? 'hours logged' : 'activity'} in this month.</div>`; return; }
+    body.innerHTML = `<table class="ac-grid ac-list"><tr>
+        <th class="ac-left">ID</th><th class="ac-left">Title</th><th>Total</th><th class="ac-left">By person</th></tr>` +
+      list.map(t => `<tr>
+        <td class="ac-left"><a onclick="openTicketModal('${esc(t.id)}')">${esc(t.id)}</a></td>
+        <td class="ac-left">${esc(t.title)}</td>
+        <td class="ac-total">${acFmt(t.total)}</td>
+        <td class="ac-left">${Object.keys(t.by).sort().map(n => `${esc(n)}: ${acFmt(t.by[n])}`).join('; ')}</td></tr>`).join('') +
+      `</table>`;
+  }
+}
+
+window.acExportCSV = function () {
+  const { people, tickets } = acAggregate();
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [];
+  if (AC.view === 'person') {
+    const y = AC.month.getFullYear(), mo = AC.month.getMonth();
+    const days = new Date(y, mo + 1, 0).getDate();
+    lines.push(['Person', ...Array.from({ length: days }, (_, i) => i + 1), 'Total'].map(q).join(','));
+    Object.keys(people).sort().forEach(n => {
+      lines.push([n, ...Array.from({ length: days }, (_, i) => acFmt(people[n].days[i + 1] || 0)), acFmt(people[n].total)].map(q).join(','));
+    });
+  } else {
+    lines.push(['ID', 'Title', 'Total', 'By person'].map(q).join(','));
+    Object.values(tickets).forEach(t => {
+      lines.push([t.id, t.title, acFmt(t.total), Object.keys(t.by).sort().map(n => `${n}: ${acFmt(t.by[n])}`).join('; ')].map(q).join(','));
+    });
+  }
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `activity-calendar-${AC.view}-${acKey(AC.month)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 </script>
 </body>
